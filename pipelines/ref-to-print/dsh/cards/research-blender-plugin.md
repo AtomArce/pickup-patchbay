@@ -43,7 +43,14 @@ print-ready, mated parts, using this plugin's own tools rather than hand-written
 - `## Headless vs GUI`: which ops need a ready GUI session and which run headless. A GUI session is
   connected on ciara; say what that allows.
 - `## Recipe for chain-chomp-blender`: a numbered step list (10 to 25 steps) with the exact op names and
-  key args an agent should call, from the doctor check to the exported files and manifests.
+  key args an agent should call, from the doctor check to the exported files and manifests, built as the
+  per-part scripts described under `## Modular build`.
+- `## Modular build`: Atom's design rule is that the design is **modular and its subcomponents are
+  independent**. Each part (body_upper, jaw_lower, hinge pins, teeth, eyes) gets its own script
+  `jobs/chain-chomp-blender/build/<part>.py` that rebuilds that part alone from a shared data file
+  `build/interface.json` (hinge axis, seats, dimensions, clearance) and nothing else. Say which plugin ops
+  or `bpy`/`bmesh` patterns suit a standalone, headless, rerunnable part script, and how the hinge and the
+  teeth seats stay matched when they are built separately (both derive from interface.json).
 - `## Unknowns`: what the sources do not settle.
 
 Put every op name in backticks exactly as the catalog spells it, for example `sculpt_scan`. The check

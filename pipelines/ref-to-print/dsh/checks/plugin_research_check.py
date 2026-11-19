@@ -18,6 +18,7 @@ SECTIONS = [
     "## Gates, verdicts and export",
     "## Headless vs GUI",
     "## Recipe for chain-chomp-blender",
+    "## Modular build",
     "## Unknowns",
 ]
 MIN_OPS = 12
