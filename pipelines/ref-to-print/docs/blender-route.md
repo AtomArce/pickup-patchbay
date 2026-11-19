@@ -40,5 +40,20 @@ An OBJ with normals or UVs has split vertices, and `checks.mesh_check` reads it 
 
 - The job folder is `jobs/chain-chomp-blender/`, at the same absolute path on the host and in the dsh container.
 - Blender writes `form/<part>.obj`, `form.manifest.json`, `parts/<part>.stl` and `parts.manifest.json`, to the existing schemas in `contracts/`.
-- The judge is `uv run python -m checks.blender_trial --job-dir jobs/chain-chomp-blender`: G1, G2 and silhouette IoU against `refs/ref-side.png`. It does not import bpy.
+- The judge is `uv run python -m checks.blender_trial --job-dir jobs/chain-chomp-blender --require-modular`: G0.modular, G1, G2 and silhouette IoU against `refs/ref-side.png`. It does not import bpy.
 - The cards are `dsh/cards/chomp-blender-loop.md` (a loop, team solo) and `dsh/cards/chomp-blender-team.md` (`scout-impl-check`, one-shot). The dsh runner refuses `loop: true` with a non-solo team (`dsh/src/dshops/run/loop.py:86`).
+
+## Modular build
+
+The Blender-made design must be modular and its subcomponents independent. The contract:
+
+- `jobs/<job>/build/interface.json` is the ONLY thing parts share. It is plain data, any JSON object: dimensions, wall, clearance, hinge axis point and direction, seat and eye positions.
+- `jobs/<job>/build/<part>.py` is one script per part name in `parts.manifest.json`. Run alone, it must write `<dir>/<part>.stl` (mm, Z up):
+
+  `<blender> -b --factory-startup --python build/<part>.py -- --interface <path/to/interface.json> --out <dir>`
+
+- A script may use `bpy`, `bmesh`, `mathutils`, the Python stdlib and the interface file only. It must not import a sibling script (no `importlib`, `runpy` or `exec(open(` either) and must not name another part's file (`<other>.stl`, `<other>.obj`, `parts/`, `form/`).
+
+Why: parts stay independent and share only `interface.json`, so each can be rebuilt alone. A loop can then fix one part without breaking the others, and later jobs (a walking toy, say) can reuse parts.
+
+The judge enforces it as stage `G0.modular`, run with `--require-modular` (and whenever `DIR/build/` exists). It checks the static rules, then runs every script in a fresh temp folder holding only that script and `interface.json` (cwd there, 60 s timeout, 4 in parallel) and compares the STL with `parts/<part>.stl`: bbox within 0.05 mm per axis, volume within 1% (bbox only if either mesh is not watertight). Blender is `--blender PATH`, else env `R2P_BLENDER`, else `/home/atom/opt/blender-4.2/blender`; if that is not executable the stage fails with "blender not found at ...". A missing `build/` with `--require-modular` fails with "no build/ folder: each part needs build/<part>.py (see docs/blender-route.md#modular-build)".

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -95,3 +96,95 @@ def test_missing_form_manifest_and_ref(job, capsys):
     (job / "form.manifest.json").unlink()
     assert trial(job) == 2
     assert "no form.manifest.json" in capsys.readouterr().err
+
+
+# ---- G0.modular -------------------------------------------------------------------------------
+
+BLENDER = "/home/atom/opt/blender-4.2/blender"
+NO_BLENDER = "/nonexistent/blender"
+
+CUBE = '''import argparse, json, sys, bpy
+argv = sys.argv[sys.argv.index("--") + 1:]
+ap = argparse.ArgumentParser()
+ap.add_argument("--interface"); ap.add_argument("--out")
+a = ap.parse_args(argv)
+size = json.load(open(a.interface))["{key}"]
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.mesh.primitive_cube_add(size=size)
+bpy.ops.wm.stl_export(filepath=a.out + "/{name}.stl")
+'''
+
+
+def modular_job(tmp_path: Path, scripts: dict[str, str]) -> Path:
+    """A job folder with a parts manifest naming `scripts`, an interface.json and build/<name>.py each."""
+    (tmp_path / "build").mkdir()
+    (tmp_path / "build" / "interface.json").write_text(json.dumps({"big": 10, "small": 6}))
+    for name, text in scripts.items():
+        (tmp_path / "build" / f"{name}.py").write_text(text)
+    (tmp_path / "parts.manifest.json").write_text(json.dumps(
+        {"schema": "parts.manifest/1", "job": "mod", "parts": [{"name": n} for n in scripts]}))
+    return tmp_path
+
+
+def messages(stage: dict) -> list[str]:
+    return [f"{r['part']}: {r['rule']}: {r['note']}" for r in stage["results"] if not r["passed"]]
+
+
+def test_static_rules_catch_sibling_import_file_name_and_missing_script(tmp_path):
+    job = modular_job(tmp_path, {"a": "import b\n", "b": "x = open('a.stl')\n", "c": "import bpy\n"})
+    stage = blender_trial.modular_stage(job, NO_BLENDER, ["a", "b", "c", "d"])
+    bad = messages(stage)
+    assert stage["passed"] is False
+    assert any(m.startswith("a: independent: imports sibling script b") for m in bad)
+    assert any(m.startswith("b: independent: mentions another part's file a.stl") for m in bad)
+    assert any(m.startswith("d: build_script: missing build/d.py") for m in bad)
+    assert not any(m.startswith("c: independent") for m in bad)
+    # c passed the static rules, so the missing Blender is what is reported for it
+    assert any("blender not found at /nonexistent/blender" in m for m in bad)
+
+
+@pytest.mark.parametrize("body, text", [
+    ("from importlib import import_module\n", "importlib"),
+    ("exec(open('b.py').read())\n", "exec(open("),
+    ("p = 'parts/b'\n", "parts/"),
+    ("p = 'form/x'\n", "form/"),
+])
+def test_static_rules_other_loaders(tmp_path, body, text):
+    job = modular_job(tmp_path, {"a": body, "b": "pass\n"})
+    bad = messages(blender_trial.modular_stage(job, NO_BLENDER, ["a", "b"]))
+    assert any(m.startswith("a: independent") and text in m for m in bad)
+
+
+def test_missing_build_and_interface_fail_not_exit_2(job, tmp_path, capsys):
+    stage = blender_trial.modular_stage(tmp_path, NO_BLENDER, ["a"])
+    assert messages(stage) == [f"build: build_folder: {blender_trial.NO_BUILD}"]
+    assert trial(job, "--require-modular") == 1
+    doc = json.loads((job / "reports" / "trial.json").read_text())
+    assert doc["stages"]["G0.modular"]["passed"] is False
+    assert any("G0.modular: build: build_folder - no build/ folder" in f for f in doc["failures"])
+    assert "#modular-build" in capsys.readouterr().out
+    (job / "build").mkdir()
+    assert trial(job) == 1  # build/ exists, so the stage runs without the flag
+    failures = json.loads((job / "reports" / "trial.json").read_text())["failures"]
+    assert any("missing build/interface.json" in f for f in failures)
+
+
+@pytest.mark.skipif(not Path(BLENDER).exists(), reason="Blender 4.2 not installed here")
+def test_isolated_build_with_real_blender(tmp_path):
+    scripts = {"big": CUBE.format(key="big", name="big"), "small": CUBE.format(key="small", name="small")}
+    job = modular_job(tmp_path, scripts)
+    (job / "parts").mkdir()
+    for name in scripts:  # fixture parts: the same scripts, run in place
+        subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(job / "build" / f"{name}.py"), "--",
+                        "--interface", str(job / "build" / "interface.json"), "--out", str(job / "parts")],
+                       check=True, capture_output=True, timeout=120)
+    stage = blender_trial.modular_stage(job, BLENDER, ["big", "small"])
+    assert stage["passed"] is True, messages(stage)
+    assert {r["part"] for r in stage["results"]} == {"big", "small"}
+
+    box((10, 10, 10.5), (0, 0, 0)).export(job / "parts" / "big.stl")  # alter one fixture STL
+    stage = blender_trial.modular_stage(job, BLENDER, ["big", "small"])
+    bad = messages(stage)
+    assert stage["passed"] is False
+    assert bad and all(m.startswith("big:") for m in bad)
+    assert any("isolated_bbox_Z" in m for m in bad)
