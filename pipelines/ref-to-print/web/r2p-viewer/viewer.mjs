@@ -79,7 +79,7 @@ async function getJson(url) {
   return r.json();
 }
 
-async function loadJob(name) {
+async function loadJob(name, keepCamera = false) {
   const token = ++loadToken;
   clearJob();
   const entry = jobs.find((j) => j.job === name);
@@ -125,7 +125,7 @@ async function loadJob(name) {
     buildPartsList();
     buildChecks();
     buildBed();
-    resetView();
+    if (!keepCamera) resetView();
     setStatus(errors.length ? `Loaded ${parts.size}/${total} parts; problems: ${errors.join("; ")}` : `Loaded ${parts.size} parts.`, errors.length > 0);
   } catch (e) {
     if (token === loadToken) setStatus(`Failed to load ${name}: ${e.message || e}`, true);
@@ -327,6 +327,17 @@ renderer.domElement.addEventListener("pointerup", (ev) => {
   select(pick(ev));
 });
 
+// ---- reload: re-fetch the job's files, keep the camera ----
+async function reloadJob() {
+  const name = $("job").value;
+  if (!name) return;
+  try {
+    const data = await getJson("/api/jobs");
+    jobs = data.jobs || jobs;
+  } catch (e) { /* keep the old list; loadJob reports real failures */ }
+  loadJob(name, true);
+}
+
 // ---- boot ----
 async function boot() {
   try {
@@ -340,13 +351,22 @@ async function boot() {
     }
     if (!jobs.length) { setStatus("No jobs with a parts.manifest.json found.", true); return; }
     const want = parseQuery(location.search).job;
-    sel.value = jobs.some((j) => j.job === want) ? want : jobs[0].job;
+    const known = jobs.some((j) => j.job === want);
+    sel.value = known ? want : jobs[0].job;
     sel.addEventListener("change", () => {
       const u = new URL(location.href);
       u.searchParams.set("job", sel.value);
       history.replaceState(null, "", u);
       loadJob(sel.value);
     });
+    $("reload").addEventListener("click", reloadJob);
+    if (want && !known) {
+      // keep the list usable: show the notice, open the panel, load nothing until a job is picked
+      sel.selectedIndex = -1;
+      $("panel").classList.remove("collapsed");
+      setStatus(`Unknown job "${want}". Pick one from the list.`, true);
+      return;
+    }
     loadJob(sel.value);
   } catch (e) {
     setStatus(`Could not load /api/jobs: ${e.message || e}`, true);
