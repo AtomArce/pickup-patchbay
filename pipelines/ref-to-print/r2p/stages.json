@@ -2,6 +2,7 @@
   "S1": {
     "cmd": null,
     "background": false,
+    "blender_route": "Blender route (trial): dsh drives Blender through dsh-blender-plugin; it writes form/*.obj + form.manifest.json and parts/*.stl + parts.manifest.json; judge with `python -m checks.blender_trial --job-dir jobs/JOB`.",
     "todo": "The Maya modelling script is not written yet. For a job made only of code-built parts, run: python -m gen.build --job-dir jobs/JOB --stage form, then: python -m r2p mark JOB S1 done"
   },
   "S2": {
@@ -13,6 +14,7 @@
       "{job_dir}"
     ],
     "background": false,
+    "blender_route": "Blender route (trial): dsh drives Blender through dsh-blender-plugin; it writes form/*.obj + form.manifest.json and parts/*.stl + parts.manifest.json; judge with `python -m checks.blender_trial --job-dir jobs/JOB`.",
     "note": "Code route: builds every part the brief names that a generator covers. The Fusion route is not written yet; when it is, it replaces this command."
   },
   "S3": {

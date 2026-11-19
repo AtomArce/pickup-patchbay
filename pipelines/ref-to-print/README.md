@@ -19,6 +19,7 @@ Reference images to 3D-printable parts. A skeleton, started 2026-11-16. The plan
 
 - **Code route (working):** `gen/` builds parts directly with booleans, no CAD program. It covers shapes that are simple to describe: the chain, the stake, and a ball head with a hinged jaw, teeth and eyes. It is not modelled from reference images.
 - **Maya and Fusion route (planned):** an agent models the form from images in Maya, and Fusion adds the joints. See [docs/plan.md](docs/plan.md).
+- **Blender route (trial):** dsh drives Blender through dsh-blender-plugin for S1 and S2, writing `form/*.obj` + `form.manifest.json` and `parts/*.stl` + `parts.manifest.json`. One command judges it: `uv run python -m checks.blender_trial --job-dir jobs/JOB` (G1, G2, then silhouette IoU against the reference; writes `reports/trial.json`).
 
 Both routes write the same `parts.manifest.json`, so the gates, the renderer and the slicer stage do not care which one made the parts.
 
@@ -29,6 +30,7 @@ Both routes write the same `parts.manifest.json`, so the gates, the renderer and
 | `coupon` | Clearance test: seven holes from 0.10 to 0.50 mm gap and one peg. Print it, then set the measured gap with `r2p set` | generated, checks pass, not printed |
 | `chain-m1` | Milestone M1: two chain links, printed in place | passes G1 and G2 |
 | `chain-chomp` | Head (second pass, from a side-view reference): Pac-Man jaw pivoting on pins at the sides of the ball, red mouth plates, two rows of interleaved teeth, domed eyes with pupils; six links, stake | passes G1 and G2. The chain is not yet hooked to the head or the stake |
+| `chain-chomp-blender` | Blender-route trial of the head only (M2 parts), judged against `refs/ref-side.png` (copy it in; refs are not committed) | brief only, no geometry yet |
 
 Rebuild any of them (geometry is not committed):
 
@@ -91,7 +93,7 @@ uv run python -m r2p status chain-chomp
 
 - `contracts/`: JSON schemas for every file that passes between stages.
 - `printer/`: printer profiles, each value marked verified or unverified.
-- `checks/`: mesh, fit and mate checks. Exit 0 pass, 1 fail, 2 bad input.
+- `checks/`: mesh, fit and mate checks, and `blender_trial` (all of them plus the silhouette score, in one report). Exit 0 pass, 1 fail, 2 bad input.
 - `slicer/`: slicer wrapper and profiles.
 - `r2p/`: the driver.
 - `gen/`: code-built parts (coupon, chain, head) and `gen.build`, the code route for stage S2.
