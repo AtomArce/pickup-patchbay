@@ -2,9 +2,12 @@
 
 Usage:
     python -m checks.blender_trial --job-dir DIR [--min-iou 0.6] [--ref refs/ref-side.png]
-                                   [--view side] [--out FILE]
+                                   [--view side] [--out FILE] [--require-modular] [--blender PATH]
 
 Stages, all run even when an earlier one fails (so a loop sees every failure at once):
+    G0.modular  (with --require-modular, or whenever DIR/build/ exists) each part has its own
+             build/<part>.py, no script uses a sibling or another part's file, and each script run
+             alone with only interface.json reproduces DIR/parts/<part>.stl (see docs/blender-route.md)
     G1.mesh  checks.mesh_check on form.manifest.json (watertight, winding, volume, brief limits)
     G2.fit   checks.fit_check on parts.manifest.json
     G2.mate  checks.mate_check on parts.manifest.json
@@ -30,11 +33,20 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import ast
 import io
 import json
+import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
+
+import trimesh
 
 from checks import fit_check, mate_check, mesh_check
 from checks.report import EXIT_ERROR, EXIT_FAIL, EXIT_PASS, load_json, make_report, result
@@ -76,6 +88,130 @@ def describe(stage: str, r: dict[str, Any]) -> str:
     return text
 
 
+DEFAULT_BLENDER = "/home/atom/opt/blender-4.2/blender"
+MODULAR_TIMEOUT_S = 60
+BBOX_TOL_MM = 0.05
+VOLUME_TOL = 0.01
+NO_BUILD = "no build/ folder: each part needs build/<part>.py (see docs/blender-route.md#modular-build)"
+DYNAMIC_LOAD = re.compile(r"\b(importlib|runpy)\b|\bexec\s*\(\s*open\s*\(")
+
+
+def static_problems(name: str, script: Path, part_names: list[str], stems: set[str]) -> list[str]:
+    """Rule failures for one build script: sibling imports, dynamic loading, other parts' files."""
+    text = script.read_text()
+    found: list[str] = []
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as exc:
+        return [f"build/{name}.py does not parse: {exc.msg} (line {exc.lineno})"]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            mods = [a.name.split(".")[0] for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            mods = [(node.module or "").split(".")[0]] if node.module else [a.name for a in node.names]
+        else:
+            continue
+        found += [f"imports sibling script {m}" for m in mods if m in stems - {name}]
+    if DYNAMIC_LOAD.search(text):
+        found.append("uses importlib/runpy/exec(open( to load code")
+    for other in part_names:
+        if other == name:
+            continue
+        for ext in ("stl", "obj"):
+            if re.search(rf"(?<!\w){re.escape(other)}\.{ext}\b", text):
+                found.append(f"mentions another part's file {other}.{ext}")
+    for folder in ("parts", "form"):
+        if re.search(rf"(?<!\w){folder}/", text):
+            found.append(f"mentions {folder}/ (only interface.json is shared)")
+    return found
+
+
+def build_one(blender: str, script: Path, interface: Path, name: str, expected: Path) -> list[dict[str, Any]]:
+    """Run one script alone in a fresh temp dir and compare its STL with the part's STL."""
+    rule = "isolated_build"
+    with tempfile.TemporaryDirectory(prefix=f"r2p-{name}-") as tmp:
+        work = Path(tmp)
+        shutil.copy(script, work / script.name)
+        shutil.copy(interface, work / "interface.json")
+        out = work / "out"
+        out.mkdir()
+        cmd = [blender, "-b", "--factory-startup", "--python", str(work / script.name), "--",
+               "--interface", str(work / "interface.json"), "--out", str(out)]
+        try:
+            proc = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=MODULAR_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            return [result(name, rule, False, note=f"timed out after {MODULAR_TIMEOUT_S} s")]
+        except OSError as exc:
+            return [result(name, rule, False, note=f"could not run blender: {exc}")]
+        produced = out / f"{name}.stl"
+        if proc.returncode != 0 or not produced.is_file():
+            tail = (proc.stderr.strip() or proc.stdout.strip()).splitlines()[-1:] or [""]
+            why = "no output" if proc.returncode == 0 else f"blender exit {proc.returncode}"
+            return [result(name, rule, False, note=f"{why}: expected {name}.stl in --out. {tail[0]}".strip())]
+        try:
+            got, want = trimesh.load(produced, force="mesh"), trimesh.load(expected, force="mesh")
+        except Exception as exc:
+            return [result(name, rule, False, note=f"cannot read STL: {exc}")]
+    results = [result(name, rule, True, note="built ok")]
+    for axis, g, w in zip("XYZ", got.extents, want.extents):
+        results.append(result(name, f"isolated_bbox_{axis}", abs(g - w) <= BBOX_TOL_MM, abs(g - w), BBOX_TOL_MM, "mm",
+                              f"isolated {g:.3f} vs parts/{name}.stl {w:.3f}"))
+    if got.is_watertight and want.is_watertight:
+        gv, wv = abs(float(got.volume)), abs(float(want.volume))
+        rel = abs(gv - wv) / wv if wv else float("inf")
+        results.append(result(name, "isolated_volume", rel <= VOLUME_TOL, rel, VOLUME_TOL, "",
+                              f"isolated {gv:.1f} vs parts/{name}.stl {wv:.1f} mm3"))
+    else:
+        results.append(result(name, "isolated_volume", True,
+                              note="volume not compared: a mesh is not watertight, bbox only"))
+    return results
+
+
+def modular_stage(job_dir: Path, blender: str, names: list[str]) -> dict[str, Any]:
+    """G0.modular: static rules, then every build script alone in Blender against parts/<part>.stl."""
+    build = job_dir / "build"
+    if not build.is_dir():
+        return {"passed": False, "exit_code": EXIT_FAIL,
+                "results": [result("build", "build_folder", False, note=NO_BUILD)]}
+    results: list[dict[str, Any]] = []
+    interface = build / "interface.json"
+    interface_ok = interface.is_file()
+    if interface_ok:
+        try:
+            json.loads(interface.read_text())
+        except ValueError as exc:
+            interface_ok = False
+            results.append(result("interface", "interface_json", False, note=f"build/interface.json is not JSON: {exc}"))
+    else:
+        results.append(result("interface", "interface_json", False, note="missing build/interface.json"))
+    stems = {p.stem for p in build.glob("*.py")}
+    runnable: list[str] = []
+    for name in names:
+        if not (build / f"{name}.py").is_file():
+            results.append(result(name, "build_script", False, note=f"missing build/{name}.py"))
+            continue
+        problems = static_problems(name, build / f"{name}.py", names, stems)
+        results += [result(name, "independent", False, note=msg) for msg in problems]
+        if not problems:
+            results.append(result(name, "independent", True, note="no sibling import, no other part's file"))
+            runnable.append(name)
+    if interface_ok and runnable:
+        if not (Path(blender).is_file() and os.access(blender, os.X_OK)):
+            results.append(result("blender", "blender_found", False, note=f"blender not found at {blender}"))
+        else:
+            def one(name: str) -> list[dict[str, Any]]:
+                want = job_dir / "parts" / f"{name}.stl"
+                if not want.is_file():
+                    return [result(name, "isolated_build", False, note=f"no parts/{name}.stl to compare with")]
+                return build_one(blender, build / f"{name}.py", interface, name, want)
+
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                for rs in pool.map(one, runnable):
+                    results += rs
+    passed = all(r["passed"] for r in results)
+    return {"passed": passed, "exit_code": EXIT_PASS if passed else EXIT_FAIL, "results": results}
+
+
 def run(args: argparse.Namespace) -> int:
     job_dir: Path = args.job_dir
     reports = job_dir / "reports"
@@ -95,7 +231,12 @@ def run(args: argparse.Namespace) -> int:
 
     reports.mkdir(parents=True, exist_ok=True)
     d = str(job_dir)
-    stages: dict[str, dict[str, Any]] = {
+    stages: dict[str, dict[str, Any]] = {}
+    if args.require_modular or (job_dir / "build").is_dir():
+        blender = args.blender or os.environ.get("R2P_BLENDER") or DEFAULT_BLENDER
+        names = [p["name"] for p in load_json(job_dir / "parts.manifest.json")["parts"]]
+        stages["G0.modular"] = modular_stage(job_dir, blender, names)
+    stages |= {
         "G1.mesh": run_stage("form", mesh_check.main, ["--job-dir", d, "--manifest", "form"],
                              reports / "trial.G1.mesh.json"),
         "G2.fit": run_stage("parts", fit_check.main, ["--job-dir", d], reports / "trial.G2.fit.json"),
@@ -139,7 +280,7 @@ def run(args: argparse.Namespace) -> int:
     print(f"blender_trial {job}: {'PASS' if passed else 'FAIL'}  (report {out})")
     for name, s in stages.items():
         bad = sum(not r["passed"] for r in s["results"])
-        print(f"  {name:8} {'pass' if s['passed'] else 'FAIL'}  ({len(s['results'])} rules, {bad} failed)")
+        print(f"  {name:10} {'pass' if s['passed'] else 'FAIL'}  ({len(s['results'])} rules, {bad} failed)")
     shown = "not measured" if iou is None else f"{iou:.3f}"
     print(f"  silhouette IoU {shown} against min {args.min_iou:g} (view {args.view}, ref {args.ref})")
     for line in failures:
@@ -154,6 +295,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-iou", type=float, default=0.6)
     parser.add_argument("--ref", default="refs/ref-side.png", help="reference image, relative to the job folder")
     parser.add_argument("--view", default="side", help="renderer view compared with the reference")
+    parser.add_argument("--require-modular", action="store_true",
+                        help="run G0.modular and fail when DIR/build/ is missing (it also runs whenever build/ exists)")
+    parser.add_argument("--blender", help="Blender executable (else env R2P_BLENDER, else " + DEFAULT_BLENDER + ")")
     parser.add_argument("--out", type=Path, help="write trial.json here instead of DIR/reports/trial.json")
     try:
         args = parser.parse_args(argv)
