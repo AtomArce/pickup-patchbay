@@ -110,6 +110,7 @@
     "Body is about 100 mm across (unverified)",
     "Functioning means the jaw opens on a hinge (unverified)",
     "Single-colour PLA, so colour comes from separate parts",
-    "Jaw range and the triangle cap are guesses"
+    "Jaw range and the triangle cap are guesses",
+    "Design rule (Atom, 2026-11-19): modular, with independent subcomponents. Each part is rebuilt alone by build/<part>.py from the shared data file build/interface.json (hinge axis, seats, dimensions, clearance); no script imports another or reads another part's mesh. See docs/blender-route.md#modular-build"
   ]
 }
