@@ -10,7 +10,7 @@ owns:
 check: "cd pipelines/ref-to-print && if [ -n \"$(git -C /home/atom/dev/pickup-patchbay status --porcelain -- pipelines/ref-to-print/jobs/chain-chomp-blender)\" ]; then echo 'FAILED: files were written into the main checkout /home/atom/dev/pickup-patchbay; write only under this worktree'; exit 1; fi; uv run python -m checks.blender_trial --job-dir jobs/chain-chomp-blender --require-modular --ref /home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp/refs/ref-side.png; rc=$?; uv run python -m viz.progress --job-dir jobs/chain-chomp-blender --label PPB-B01 --notify --viewer-url 'https://ciara-ai.taile7260b.ts.net:8445/web/r2p-viewer/?job=PPB-B01--chain-chomp-blender' >/dev/null 2>&1; exit $rc"
 title: Chain Chomp head in Blender, print prep (loop)
 model: flash                # the first tier: flash (IQ3_XXS, prod default)
-timeout_s: 3600             # wall budget for the WHOLE loop, all iterations together
+timeout_s: 5400             # wall budget for the WHOLE loop, all iterations together
 loop: true                  # delegated loop; team must stay solo (run/loop.py preflight)
 max_iterations: 6           # iterations including the first (1..20)
 stagnation_n: 2             # stop when the diff and the check output repeat this many iterations
@@ -20,6 +20,13 @@ frozen:
   - pipelines/ref-to-print/checks/blender_trial.py
   - pipelines/ref-to-print/tests/test_blender_trial.py
 ---
+## Read first: the plugin guide
+Before any Blender call, read `pipelines/ref-to-print/docs/blender-plugin-capabilities.md` (written from the
+plugin's own skill and catalog, checked for invented ops) and follow its **Recipe for chain-chomp-blender**
+(steps 1-25) and its **Modular build** rules. Use the plugin's ops where the guide names one (`audit_mesh`,
+`print_report`, `audit_interference`, `img_digest`, `img_measure`, ...) and read each op's `verdict`, not `ok`.
+When a check fails, fix the parts it names through `build/interface.json` and the part scripts, then rebuild.
+
 ## Where to write (hard rule)
 Your current working directory is this run's git worktree. Build every output path from it
 (`os.path.join(os.getcwd(), "pipelines/ref-to-print/jobs/chain-chomp-blender", ...)`) and pass those
