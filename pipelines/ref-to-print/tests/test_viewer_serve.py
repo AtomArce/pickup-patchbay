@@ -424,3 +424,85 @@ def test_main_tailnet_refusal_returns_2(monkeypatch, fake_root, capsys):
     assert "viewer.serve: port 8445 is already served" in capsys.readouterr().err
     assert not any("--bg" in call for call in fake.calls)
     assert not any("off" in call for call in fake.calls)
+
+
+
+# ------------------------------------------------------------- run globs
+
+
+@pytest.fixture
+def runs(tmp_path, fake_root):
+    """Two worktree-style runs under tmp/work/<CARD>/pipelines/ref-to-print."""
+    work = tmp_path / "work"
+    for card in ("PPB-B01", "PPB-B02"):
+        run = work / card / "pipelines" / "ref-to-print"
+        job = run / "jobs" / "chomp"
+        (job / "parts").mkdir(parents=True)
+        (job / "parts.manifest.json").write_text(json.dumps({"parts": [{"name": "a"}]}))
+        (job / "parts" / "a.stl").write_bytes(b"solid a\nendsolid a\n")
+        (job / "secret.json").write_text("{}")
+    run1 = work / "PPB-B01" / "pipelines" / "ref-to-print"
+    (tmp_path / "outside.stl").write_bytes(b"outside")
+    os.symlink(tmp_path / "outside.stl", run1 / "jobs" / "chomp" / "parts" / "escape.stl")
+    os.symlink(tmp_path / "ref" / "jobs" / "demo", run1 / "jobs" / "linked")
+    return str(work / "*" / "pipelines" / "ref-to-print")
+
+
+@pytest.fixture
+def run_server(fake_root, runs):
+    srv = make_server(fake_root, 0, (), (runs,))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_run_jobs_listed(run_server):
+    status, _, body = get(run_server, "/api/jobs")
+    assert status == 200
+    jobs = {j["job"]: j for j in json.loads(body)["jobs"]}
+    assert set(jobs) == {"demo", "PPB-B01--chomp", "PPB-B02--chomp"}
+    assert jobs["PPB-B01--chomp"]["run"] == "PPB-B01"
+    assert jobs["PPB-B01--chomp"]["parts"] == 1
+    assert "run" not in jobs["demo"]
+
+
+def test_run_job_files_served(run_server):
+    status, _, body = get(run_server, "/jobs/PPB-B01--chomp/parts.manifest.json")
+    assert status == 200 and json.loads(body)["parts"][0]["name"] == "a"
+    status, headers, _ = get(run_server, "/jobs/PPB-B02--chomp/parts/a.stl")
+    assert status == 200 and headers["content-type"] == "model/stl"
+    assert get(run_server, "/jobs/PPB-B01--chomp/secret.json")[0] == 404
+
+
+def test_run_escapes_are_404(run_server):
+    assert get(run_server, "/jobs/PPB-B01--chomp/parts/escape.stl")[0] == 404
+    assert get(run_server, "/jobs/PPB-B01--chomp/parts/../../../../../../pyproject.toml")[0] == 404
+    assert get(run_server, "/jobs/PPB-B01--chomp/parts/%2e%2e/%2e%2e/secret.json")[0] == 404
+    # a job folder that is a symlink out of the run is neither listed nor served
+    assert get(run_server, "/jobs/PPB-B01--linked/parts.manifest.json")[0] == 404
+    ids = [j["job"] for j in json.loads(get(run_server, "/api/jobs")[2])["jobs"]]
+    assert "PPB-B01--linked" not in ids
+
+
+def test_unknown_run_is_404(run_server):
+    assert get(run_server, "/jobs/PPB-B99--chomp/parts.manifest.json")[0] == 404
+    assert get(run_server, "/jobs/PPB-B01--nope/parts.manifest.json")[0] == 404
+
+
+def test_run_appears_while_serving(run_server, tmp_path):
+    new = tmp_path / "work" / "PPB-B03" / "pipelines" / "ref-to-print" / "jobs" / "late"
+    new.mkdir(parents=True)
+    (new / "parts.manifest.json").write_text('{"parts": []}')
+    assert get(run_server, "/jobs/PPB-B03--late/parts.manifest.json")[0] == 200
+
+
+def test_no_glob_unchanged(server):
+    ids = [j["job"] for j in json.loads(get(server, "/api/jobs")[2])["jobs"]]
+    assert ids == ["demo"]
+    assert get(server, "/jobs/PPB-B01--chomp/parts.manifest.json")[0] == 404
+
+
+def test_run_name_fallback_without_wildcard(tmp_path):
+    p = tmp_path / "RUNX" / "pipelines" / "ref-to-print"
+    assert serve._run_name(str(p), p) == "RUNX"

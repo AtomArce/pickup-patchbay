@@ -9,6 +9,7 @@ server on tailscale serve port 8445 and removes only that entry on exit.
 from __future__ import annotations
 
 import argparse
+import glob as _glob
 import json
 import re
 import signal
@@ -134,6 +135,28 @@ def _safe_file(root: Path, rel: str) -> Path | None:
     return target
 
 
+def _safe_in(allowed: Path, path: Path) -> Path | None:
+    """`path` resolved, if it is a file inside the resolved folder `allowed`, else None."""
+    try:
+        allowed = allowed.resolve(strict=True)
+        target = path.resolve()
+    except (OSError, RuntimeError):
+        return None
+    if not target.is_relative_to(allowed) or not target.is_file():
+        return None
+    return target
+
+
+def _read_json_at(allowed: Path, path: Path) -> object | None:
+    target = _safe_in(allowed, path)
+    if target is None:
+        return None
+    try:
+        return json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def _read_json(root: Path, rel: str) -> object | None:
     target = _safe_file(root, rel)
     if target is None:
@@ -144,63 +167,117 @@ def _read_json(root: Path, rel: str) -> object | None:
         return None
 
 
-def list_jobs(root: Path) -> dict:
-    """The /api/jobs payload: jobs with a parts.manifest.json, sorted by name."""
+def _describe(allowed: Path, jobdir: Path, name: str) -> dict | None:
+    """One /api/jobs entry for `jobdir`, reading only files that stay inside `allowed`."""
+    if _safe_in(allowed, jobdir / "parts.manifest.json") is None:
+        return None
+    manifest = _read_json_at(allowed, jobdir / "parts.manifest.json")
+    parts = manifest.get("parts") if isinstance(manifest, dict) else None
+    parts_count = len(parts) if isinstance(parts, list) else 0
+
+    brief = _read_json_at(allowed, jobdir / "brief.json")
+    printer = brief.get("printer") if isinstance(brief, dict) else None
+    if isinstance(printer, str) and printer.endswith(".json"):
+        printer = printer[: -len(".json")]
+    elif not isinstance(printer, str):
+        printer = None
+
+    state = _read_json_at(allowed, jobdir / "job.state.json")
+    steps = state.get("steps") if isinstance(state, dict) else None
+    if not isinstance(steps, dict):
+        steps = {}
+
+    def status(step: str, steps: dict = steps) -> str | None:
+        s = steps.get(step)
+        value = s.get("status") if isinstance(s, dict) else None
+        return value if isinstance(value, str) else None
+
+    next_step = None
+    if isinstance(state, dict):
+        next_step = next((s for s in STEPS if status(s) != "done"), None)
+    gates = {g: status(g) or "pending" for g in GATES}
+
+    reports: list[str] = []
+    rdir = jobdir / "reports"
+    if rdir.is_dir():
+        for f in sorted(rdir.glob("*.json"), key=lambda p: p.name):
+            if re.fullmatch(_SEG, f.name) and _safe_in(allowed, f):
+                reports.append(f"reports/{f.name}")
+
+    return {
+        "job": name,
+        "parts": parts_count,
+        "printer": printer,
+        "next": next_step,
+        "gates": gates,
+        "reports": reports,
+    }
+
+
+def _run_name(pattern: str, match: Path) -> str:
+    """RUN for a glob match: the match's path component at the position of the pattern's
+    first wildcard component (so '/w/*/pipelines/ref-to-print' gives the folder under /w/).
+    A pattern without a wildcard falls back to the match's 3rd-from-last path component."""
+    pparts = Path(pattern).parts
+    idx = next((i for i, c in enumerate(pparts) if _glob.has_magic(c)), None)
+    mparts = match.parts
+    if idx is not None and idx < len(mparts):
+        return mparts[idx]
+    return mparts[-3] if len(mparts) >= 3 else ""
+
+
+def _run_jobs(globs: tuple[str, ...]) -> dict[str, tuple[str, Path, Path]]:
+    """Rescan the run globs: job id '<RUN>--<job>' -> (run, matched folder, job folder).
+
+    Matched folders are resolved; a job folder that resolves outside its matched
+    folder (a symlink) is skipped. Names outside [A-Za-z0-9._-] are skipped."""
+    found: dict[str, tuple[str, Path, Path]] = {}
+    for pattern in globs:
+        for m in sorted(_glob.glob(pattern)):
+            match = Path(m)
+            try:
+                folder = match.resolve(strict=True)
+            except (OSError, RuntimeError):
+                continue
+            run = _run_name(pattern, match)
+            if not folder.is_dir() or not re.fullmatch(_SEG, run):
+                continue
+            jobs_dir = folder / "jobs"
+            if not jobs_dir.is_dir():
+                continue
+            for entry in sorted(jobs_dir.iterdir(), key=lambda e: e.name):
+                if not re.fullmatch(_SEG, entry.name) or not entry.is_dir():
+                    continue
+                try:
+                    if not entry.resolve().is_relative_to(folder):
+                        continue
+                except (OSError, RuntimeError):
+                    continue
+                found.setdefault(f"{run}--{entry.name}", (run, folder, entry))
+    return found
+
+
+def list_jobs(root: Path, runs_globs: tuple[str, ...] = ()) -> dict:
+    """The /api/jobs payload: jobs with a parts.manifest.json, sorted by name.
+
+    Run-glob jobs follow, as '<RUN>--<job>' with an extra "run" key."""
     jobs: list[dict] = []
     jobs_dir = root / "jobs"
-    if not jobs_dir.is_dir():
-        return {"jobs": jobs}
-    for entry in sorted(jobs_dir.iterdir(), key=lambda e: e.name):
-        name = entry.name
-        if not re.fullmatch(_SEG, name) or not entry.is_dir():
+    if jobs_dir.is_dir():
+        for entry in sorted(jobs_dir.iterdir(), key=lambda e: e.name):
+            if not re.fullmatch(_SEG, entry.name) or not entry.is_dir():
+                continue
+            item = _describe(root / "jobs", entry, entry.name)
+            if item:
+                jobs.append(item)
+    taken = {j["job"] for j in jobs}
+    for jid, (run, folder, jobdir) in sorted(_run_jobs(runs_globs).items()):
+        if jid in taken:
             continue
-        base = f"jobs/{name}"
-        if _safe_file(root, f"{base}/parts.manifest.json") is None:
-            continue
-
-        manifest = _read_json(root, f"{base}/parts.manifest.json")
-        parts = manifest.get("parts") if isinstance(manifest, dict) else None
-        parts_count = len(parts) if isinstance(parts, list) else 0
-
-        brief = _read_json(root, f"{base}/brief.json")
-        printer = brief.get("printer") if isinstance(brief, dict) else None
-        if isinstance(printer, str) and printer.endswith(".json"):
-            printer = printer[: -len(".json")]
-        elif not isinstance(printer, str):
-            printer = None
-
-        state = _read_json(root, f"{base}/job.state.json")
-        steps = state.get("steps") if isinstance(state, dict) else None
-        if not isinstance(steps, dict):
-            steps = {}
-
-        def status(step: str, steps: dict = steps) -> str | None:
-            s = steps.get(step)
-            value = s.get("status") if isinstance(s, dict) else None
-            return value if isinstance(value, str) else None
-
-        next_step = None
-        if isinstance(state, dict):
-            next_step = next((s for s in STEPS if status(s) != "done"), None)
-        gates = {g: status(g) or "pending" for g in GATES}
-
-        reports: list[str] = []
-        rdir = entry / "reports"
-        if rdir.is_dir():
-            for f in sorted(rdir.glob("*.json"), key=lambda p: p.name):
-                if re.fullmatch(_SEG, f.name) and _safe_file(root, f"{base}/reports/{f.name}"):
-                    reports.append(f"reports/{f.name}")
-
-        jobs.append(
-            {
-                "job": name,
-                "parts": parts_count,
-                "printer": printer,
-                "next": next_step,
-                "gates": gates,
-                "reports": reports,
-            }
-        )
+        item = _describe(folder, jobdir, jid)
+        if item:
+            item["run"] = run
+            jobs.append(item)
     return {"jobs": jobs}
 
 
@@ -210,6 +287,7 @@ def list_jobs(root: Path) -> dict:
 class _Handler(BaseHTTPRequestHandler):
     root: Path = DEFAULT_ROOT
     allowed_hosts: frozenset[str] = _LOOPBACK
+    runs_globs: tuple[str, ...] = ()
 
     def log_message(self, format: str, *args: object) -> None:
         sys.stderr.write(f"viewer: {format % args}\n")
@@ -241,11 +319,11 @@ class _Handler(BaseHTTPRequestHandler):
             self._reply(302, b"", "text/plain; charset=utf-8", [("Location", "/web/r2p-viewer/")], head)
             return
         if path == "/api/jobs":
-            body = (json.dumps(list_jobs(self.root), indent=2) + "\n").encode("utf-8")
+            body = (json.dumps(list_jobs(self.root, self.runs_globs), indent=2) + "\n").encode("utf-8")
             self._reply(200, body, "application/json", [], head)
             return
         rel = _map_path(path)
-        target = _safe_file(self.root, rel) if rel else None
+        target = self._resolve(rel) if rel else None
         ctype = _CTYPES.get(target.suffix.lower()) if target else None
         if target is None or ctype is None:
             self._reply(404, b"not found\n", "text/plain; charset=utf-8", [], head)
@@ -256,6 +334,17 @@ class _Handler(BaseHTTPRequestHandler):
             self._reply(404, b"not found\n", "text/plain; charset=utf-8", [], head)
             return
         self._reply(200, body, ctype, [], head)
+
+    def _resolve(self, rel: str) -> Path | None:
+        """The file for a mapped path; a run-glob job id resolves into its matched folder."""
+        m = re.fullmatch(r"jobs/([^/]+)/(.+)", rel)
+        if m and self.runs_globs and "--" in m.group(1) and not (self.root / "jobs" / m.group(1)).is_dir():
+            hit = _run_jobs(self.runs_globs).get(m.group(1))
+            if hit is None:
+                return None
+            _run, folder, jobdir = hit
+            return _safe_in(folder, jobdir / m.group(2))
+        return _safe_file(self.root, rel)
 
     def _reply(
         self,
@@ -278,7 +367,10 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 def make_server(
-    root: Path, port: int = 0, extra_hosts: tuple[str, ...] = ()
+    root: Path,
+    port: int = 0,
+    extra_hosts: tuple[str, ...] = (),
+    runs_globs: tuple[str, ...] = (),
 ) -> ThreadingHTTPServer:
     """A loopback server for the pipeline folder `root`. Port 0 picks a free port."""
     root = Path(root).resolve()
@@ -290,7 +382,7 @@ def make_server(
     handler = type(
         "ViewerHandler",
         (_Handler,),
-        {"root": root, "allowed_hosts": frozenset(allowed)},
+        {"root": root, "allowed_hosts": frozenset(allowed), "runs_globs": tuple(runs_globs)},
     )
     return ThreadingHTTPServer(("127.0.0.1", port), handler)
 
@@ -387,6 +479,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--tailnet", action="store_true", help=f"also publish on tailscale serve port {HTTPS_PORT}"
     )
+    parser.add_argument(
+        "--runs-glob",
+        action="append",
+        default=[],
+        metavar="GLOB",
+        help="repeatable; each match is a pipeline folder whose jobs/<job>/ is served as "
+        "<RUN>--<job> (RUN = folder name at the glob's first '*'); rescanned per request",
+    )
     args = parser.parse_args(argv)
 
     extra: tuple[str, ...] = ()
@@ -397,7 +497,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"viewer.serve: {exc}", file=sys.stderr)
             return 2
 
-    server = make_server(args.root, args.port, extra)
+    server = make_server(args.root, args.port, extra, tuple(args.runs_glob))
     port = server.server_address[1]
     tailnet_on = False
     try:
