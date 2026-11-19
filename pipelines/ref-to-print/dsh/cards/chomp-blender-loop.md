@@ -7,7 +7,7 @@ branch: ref-to-print/PPB-B01-chomp-blender-loop
 owns:
   - pipelines/ref-to-print/jobs/chain-chomp-blender/
 # The check is the stopping condition and the only judge. Keep it fast, deterministic and narrow.
-check: "cd pipelines/ref-to-print && uv run python -m checks.blender_trial --job-dir jobs/chain-chomp-blender --ref /home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp/refs/ref-side.png"
+check: "cd pipelines/ref-to-print && if [ -n \"$(git -C /home/atom/dev/pickup-patchbay status --porcelain -- pipelines/ref-to-print/jobs/chain-chomp-blender)\" ]; then echo 'FAILED: files were written into the main checkout /home/atom/dev/pickup-patchbay; write only under this worktree'; exit 1; fi; uv run python -m checks.blender_trial --job-dir jobs/chain-chomp-blender --require-modular --ref /home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp/refs/ref-side.png; rc=$?; uv run python -m viz.progress --job-dir jobs/chain-chomp-blender --label PPB-B01 --notify --viewer-url 'https://ciara-ai.taile7260b.ts.net:8445/web/r2p-viewer/?job=PPB-B01--chain-chomp-blender' >/dev/null 2>&1; exit $rc"
 title: Chain Chomp head in Blender, print prep (loop)
 model: flash                # the first tier: flash (IQ3_XXS, prod default)
 timeout_s: 3600             # wall budget for the WHOLE loop, all iterations together
@@ -20,6 +20,22 @@ frozen:
   - pipelines/ref-to-print/checks/blender_trial.py
   - pipelines/ref-to-print/tests/test_blender_trial.py
 ---
+## Where to write (hard rule)
+Your current working directory is this run's git worktree. Build every output path from it
+(`os.path.join(os.getcwd(), "pipelines/ref-to-print/jobs/chain-chomp-blender", ...)`) and pass those
+**absolute worktree paths** to Blender: headless Blender runs on the host with its own working directory.
+Never write under `/home/atom/dev/` (that is the main checkout, read-only; the check fails if anything
+appears there). The reference image path under `/home/atom/dev/` is for reading only.
+
+## Modular build (hard rule)
+The design is modular and its subcomponents are independent (Atom). For every part in parts.manifest.json
+write `jobs/chain-chomp-blender/build/<part>.py`, runnable alone as
+`blender -b --factory-startup --python build/<part>.py -- --interface build/interface.json --out DIR`,
+writing `DIR/<part>.stl`. Parts share only `build/interface.json` (plain numbers: sizes, hinge axis,
+seats, clearance; at most 16 KB). No script imports another or reads another part's mesh. Generate
+`parts/*.stl` and `form/*.obj` by running these scripts. The check rebuilds each part alone and compares
+(`G0.modular`). Details: `pipelines/ref-to-print/docs/blender-route.md#modular-build`.
+
 ## Goal
 Model the Chain Chomp head in Blender from `pipelines/ref-to-print/jobs/chain-chomp-blender/brief.json` and
 `refs/ref-side.png`, with print prep done in Blender, so that `checks.blender_trial` passes. Do not change the
