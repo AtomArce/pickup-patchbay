@@ -43,6 +43,8 @@ uv run python -m viz.render --job-dir jobs/chain-chomp --pose jaw_hinge=40 --out
 
 ## View a job
 
+After each judge run, `uv run python -m viz.progress --job-dir DIR --label NAME [--notify]` builds a phone-sized progress sheet (verdict, stages, IoU overlay, shaded render) under `~/dsh-work/progress/` and, with `--notify`, sends it to Telegram via `dsh-notify`.
+
 A browser viewer (three.js, no build step, the same pattern as morph-hanger's viewer; no code is shared):
 
 ```bash
