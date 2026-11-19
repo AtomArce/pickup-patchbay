@@ -14,7 +14,7 @@ timeout_s: 3600             # wall budget for the WHOLE loop, all iterations tog
 loop: true                  # delegated loop; team must stay solo (run/loop.py preflight)
 max_iterations: 6           # iterations including the first (1..20)
 stagnation_n: 2             # stop when the diff and the check output repeat this many iterations
-escalate: [flash-q4]        # no claude tier: this card is never handed to Claude from the queue
+escalate: []               # no escalation: flash-q4 would swap the GPU engine (ADR-0001) while Blender holds VRAM
 # no reviewer: the host check is the only judge
 frozen:
   - pipelines/ref-to-print/checks/blender_trial.py
