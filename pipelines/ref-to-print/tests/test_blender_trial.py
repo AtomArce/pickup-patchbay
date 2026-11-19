@@ -169,6 +169,16 @@ def test_missing_build_and_interface_fail_not_exit_2(job, tmp_path, capsys):
     assert any("missing build/interface.json" in f for f in failures)
 
 
+
+def test_interface_json_holding_geometry_fails(tmp_path):
+    build = tmp_path / "build"
+    build.mkdir()
+    (build / "a.py").write_text("import bpy\n")
+    (build / "interface.json").write_text(json.dumps({"verts": [[i, i, i] for i in range(2000)]}))
+    stage = blender_trial.modular_stage(tmp_path, NO_BLENDER, ["a"])
+    assert stage["passed"] is False
+    assert any("too big" in m for m in messages(stage))
+
 @pytest.mark.skipif(not Path(BLENDER).exists(), reason="Blender 4.2 not installed here")
 def test_isolated_build_with_real_blender(tmp_path):
     scripts = {"big": CUBE.format(key="big", name="big"), "small": CUBE.format(key="small", name="small")}

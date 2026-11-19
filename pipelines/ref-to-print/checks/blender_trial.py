@@ -92,6 +92,7 @@ DEFAULT_BLENDER = "/home/atom/opt/blender-4.2/blender"
 MODULAR_TIMEOUT_S = 60
 BBOX_TOL_MM = 0.05
 VOLUME_TOL = 0.01
+INTERFACE_MAX_BYTES = 16_384  # shared data only (sizes, axes, seats); a mesh in here would defeat independence
 NO_BUILD = "no build/ folder: each part needs build/<part>.py (see docs/blender-route.md#modular-build)"
 DYNAMIC_LOAD = re.compile(r"\b(importlib|runpy)\b|\bexec\s*\(\s*open\s*\(")
 
@@ -176,6 +177,10 @@ def modular_stage(job_dir: Path, blender: str, names: list[str]) -> dict[str, An
     results: list[dict[str, Any]] = []
     interface = build / "interface.json"
     interface_ok = interface.is_file()
+    if interface_ok and interface.stat().st_size > INTERFACE_MAX_BYTES:
+        interface_ok = False
+        results.append(result("interface", "interface_json", False, interface.stat().st_size, INTERFACE_MAX_BYTES, "bytes",
+                              "build/interface.json is too big: it holds shared numbers only, not geometry"))
     if interface_ok:
         try:
             json.loads(interface.read_text())
