@@ -11,7 +11,7 @@ check: "ls plan-out/*.yaml >/dev/null 2>&1 || { echo 'FAILED: a lead turn must l
 title: Design lead, $JOB ($PHASE, turn $TURN)
 model: $MODEL
 reasoning: high
-timeout_s: 2400
+timeout_s: 3600
 ---
 ## You are the lead of a design job
 Job: **$JOB**. Phase: **$PHASE**. Read `pipelines/ref-to-print/docs/design-process.md` once; it is the process.
@@ -28,6 +28,18 @@ The host copies your job files across and applies the drops after your turn. Nev
 
 Tasks right now:
 $OPEN
+
+## Turn discipline (a turn is at most 60 minutes; long work spans several turns)
+- **Within your first 10 tool calls**, write `plan-out/001-note.yaml` (`verb: note`, `id:` the task you are working
+  on, `text:` what you will do this turn). If the turn then runs out of time, that note still lands, and the next
+  turn knows where you were. A turn with no drop at all stops the lead until Atom resumes it.
+- **Keep work in the job folder, never only in scratch/.** The worktree is new each turn, but files under
+  `pipelines/ref-to-print/jobs/$JOB/` are copied to the live job folder after every turn (even a timed-out one):
+  `build/blockout.blend` (the blockout), `cameras.json` (one matched camera per ref), and `build/interface.json`
+  (the design parameters, e.g. the tooth-row params). Read them back from the live folder at the start of the turn
+  and continue; don't start over. Overlays go to `/home/atom/dsh-work/design/$JOB/overlay/`.
+- **About 45 minutes in**, stop starting new work. Write a `note` drop with what is done and what is next, and
+  end the turn. The pump starts the next turn within 2 minutes.
 
 ## What to do in this phase
 **align.** Agree with Atom what "done" means, and how the parts connect.
