@@ -8,7 +8,7 @@ owns:
   - scratch/
 $OWNS
 check: "ls plan-out/*.yaml >/dev/null 2>&1 || { echo 'FAILED: end with a plan-out drop (done, split, ask or gate)'; exit 1; }"
-title: Design task $TASK of $JOB - $TITLE
+title: $TITLE_FM
 model: $MODEL
 reasoning: high
 timeout_s: 2400
