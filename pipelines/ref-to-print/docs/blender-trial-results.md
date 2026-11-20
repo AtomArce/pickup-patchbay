@@ -10,6 +10,7 @@ This trial asked dsh, on the local `flash` model (qwen3.8-flash-next iq3_xxs) in
 | PPB-B01 cold loop (no guide, job 55) | n/a | **fail** (jaw and eyes not watertight, teeth walls too thin) | pass | not measured | 0.741 | 1 (cancelled) | cancelled | n/a | n/a | n/a |
 | PPB-B01 loop with guide (job 58) | **fail**: 1 of 6 scripts | no files | no files | no files | not measured | 1 of 6 | `loop_cap` (repeat-loop guard: bash 12 times in 31 calls) | 1 | 327k / 107k (18.0M cached), 249 steps | 39.9 min |
 | PPB-B02 team with guide (job 59) | not run | not run | not run | not run | not run | one-shot | implementer timeout after 3600 s; check rc 2 (no `parts.manifest.json`) | scout 1, implementer 1 | 434k / 216k (23.3M cached), 337 steps | 63.0 min |
+| PPB-B03 seeded loop, q4 + thinking (job 61; **seeded from the code route**, not like-for-like) | not run (killed) | 11 of 12 watertight (`body_upper` not) | pass | 1 overlap (`mouth_floor_seat` 3.1 mm3), 6 not measured (body not watertight) | **0.725** | 1 (killed in it) | error: host out of memory | 1 | not recorded (killed) | 76 min |
 
 The cold run is invalid: it wrote into the main checkout through a read-write mount. Since then the mount is read-only and the cards carry a tripwire check. Its numbers were judged in place and are only indicative. The main checkout stayed clean for jobs 58 and 59.
 
@@ -42,3 +43,24 @@ The cold run is invalid: it wrote into the main checkout through a read-write mo
 4. Try a stronger tier for the implementer (35B or a Claude tier) to see whether the problem is the model or the task size. ADR-0001 means a local engine swap needs Atom's OK.
 
 Next step: the walking-toy redesign stays out of scope until a Blender run passes G0 to G2.
+
+## Third run: seeded, staged, q4 with thinking (PPB-B03, 2026-11-19)
+- **Setup:**
+  - The card is `dsh/cards/chomp-blender-seeded.md`: `model: flash-q4`, `reasoning: high`, the committed `interface.json` seed, a 12-part build order, and the bpy verifier `checks/blender_part_check.py` after each part.
+  - Two dsh fixes were needed first: the card field `reasoning`, and the batch provider patch dropping the per-run q4 model (job 60 failed with `UNKNOWN_MODEL`).
+- **Result:**
+  - In 76 minutes the model wrote all 12 build scripts and exported all 12 parts. 11 of the 12 pass the per-part verifier.
+  - No reference measuring this time; it ported `gen/head.py` part by part.
+  - The parts, judged on the host from a copy without `build/` (manifests generated from the spec, because the run had not written them yet):
+    - G0.spec passes for all 12.
+    - G2.fit passes.
+    - IoU is 0.725.
+    - `body_upper` is not watertight, so 6 mates could not be measured.
+    - `mouth_floor_seat` overlaps by 3.1 mm3.
+- **Why it stopped:**
+  - The model's `body_upper.py` rebuild grew to 74 GB of RAM in one headless Blender job.
+  - The kernel's OOM killer then stopped `dsh-queue-worker`, and the run and the q4 engine (which ran inside the worker's cgroup) went with it.
+  - The engine restore was refused, and the queue was left on hold.
+- **Findings:**
+  - The plugin did not deliver `blender_run` `args` to the verifier the way `blender_part_check.py` expects (`DSH_ARGS`). The model worked around it with `scratch/run_check.py`, which reads the part name from a JSON file. The verifier needs fixing.
+  - Headless Blender jobs need a memory cap (for example `systemd-run --user -p MemoryMax=16G` around the Gateway, or `ulimit -v`) so that one bad boolean cannot take the host down.
