@@ -36,7 +36,10 @@ Repeated features are one element plus an array. For teeth, use `tools/tooth_row
 {"name": "CHOMP_teeth_upper", "n": 4, "arc_deg": [-55, 55], "rim_radius": 44, "thickness": 5,
  "z_base": 6, "direction": "down", "heights": [11, 14, 14, 11], "tip_width": 1.0}
 ```
-**CAD variant (trial, 2026-11-20):** `tools/tooth_row_b123d.py` takes the same parameters and builds the row with build123d, an exact BREP CAD kernel. It adds true arcs, filleted tips, a STEP export and the matching **glue-seat cutter** (the strip grown by `glue_gap`; measured gap 0.150 mm when 0.15 was asked). It is about 5 s per row against Blender's 0.7 s, and build123d is an 830 MB dependency that is not installed in the project or in Blender yet.
+**CAD variant (installed 2026-11-20):** `tools/tooth_row_b123d.py` builds the same row from the same parameters with build123d, an exact BREP CAD kernel. It gives true arcs, filleted tips, a STEP export and the matching **glue-seat cutter** (the strip grown by `glue_gap`; measured gap 0.150 mm when 0.15 was asked). Subtract the cutter from the mouth plate, so the seat fits by construction. From Blender, use `ns["build_cad"](params, workdir)` (after `ns = runpy.run_path(".../tools/tooth_row.py")`), which returns `(row, seat_cutter)` imported into the scene.
+- **Where it runs:** build123d lives in its own venv, `/home/atom/opt/b123d-venv` (Python 3.12, numpy 2). It runs as a child process of Blender, so Blender's numpy 1.24 is never touched, and the child inherits the Landlock sandbox. `workdir` must be under `/home/atom/dsh-work`.
+- **Cost:** about 5 s per row against 0.7 s for `build`.
+- **Which to use:** `build_cad` for engineered features (tooth rows and their seats, later pins and keys), and plain Blender for organic shapes.
 
 The lower row is the same with `direction: "up"` and its own `n`, `heights`, and `stagger` (0.5 puts its tips between the upper tips). Keep these parameters in `build/interface.json` (shared numbers), so the modelled parts use exactly what Atom approved.
 

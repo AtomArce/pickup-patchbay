@@ -5,7 +5,8 @@ How a modeller does stylised teeth: model one tooth, array it along the rim, and
 (tools/refmatch.py). A lead agent should tune these parameters, not sculpt teeth one by one.
 
 In a live session (blender_py):   import runpy; ns = runpy.run_path(".../tools/tooth_row.py")
-                                  ob = ns["build"]({...params...})
+                                  ob = ns["build"]({...params...})            # Blender mesh booleans
+                                  ob, seat = ns["build_cad"]({...}, workdir)  # build123d: exact, + glue-seat cutter
 Headless:   blender -b --factory-startup --python tools/tooth_row.py -- --params p.json --out teeth.stl
 
 Frame: mm, Z up, the mouth faces +X; azimuth is measured round +Z from +X (left is +Y).
@@ -141,6 +142,41 @@ def build(p: dict):
     strip.data.name = name
     strip["tooth_row_params"] = json.dumps(p)
     return strip
+
+
+CAD_PYTHON = os.environ.get("R2P_B123D_PYTHON", "/home/atom/opt/b123d-venv/bin/python")
+CAD_TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tooth_row_b123d.py")
+
+
+def build_cad(p: dict, workdir: str, seat: bool = True):
+    """The same row from build123d (exact CAD), imported into the scene; also the glue-seat cutter if `seat`.
+
+    build123d lives in its own venv (numpy 2) and runs as a child process, so Blender's numpy is never touched;
+    the child inherits Blender's Landlock sandbox. `workdir` must be writable (under ~/dsh-work).
+    Returns (row object, seat cutter object or None)."""
+    import subprocess
+
+    import bpy
+
+    name = p.get("name", "CHOMP_teeth")
+    os.makedirs(workdir, exist_ok=True)
+    row_stl, seat_stl = os.path.join(workdir, f"{name}.stl"), os.path.join(workdir, f"{name}_seat.stl")
+    cmd = [CAD_PYTHON, CAD_TOOL, "--params", json.dumps(p), "--out", row_stl] + (["--seat", seat_stl] if seat else [])
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    if r.returncode != 0:
+        raise RuntimeError(f"tooth_row_b123d failed: {(r.stderr or r.stdout)[-600:]}")
+
+    def imp(path, nm):
+        before = set(bpy.data.objects)
+        bpy.ops.wm.stl_import(filepath=path)
+        ob = next(o for o in bpy.data.objects if o not in before)
+        ob.name = ob.data.name = nm
+        return ob
+
+    row = imp(row_stl, name)
+    row["tooth_row_params"] = json.dumps(p)
+    cutter = imp(seat_stl, f"{name}_seat_cutter") if seat else None
+    return row, cutter
 
 
 def main(argv: list[str]) -> None:

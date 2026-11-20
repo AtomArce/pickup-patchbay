@@ -42,3 +42,19 @@ def test_built_row_is_one_watertight_body(tmp_path):
     m = trimesh.load(out)
     assert m.is_watertight and m.body_count == 1
     assert m.bounds[1][2] == pytest.approx(-6 + 12, abs=0.05)  # tallest tip, pointing up from z_base
+
+
+@pytest.mark.skipif(not (os.access(BLENDER, os.X_OK) and os.access(tr.CAD_PYTHON, os.X_OK)), reason="needs Blender + b123d venv")
+def test_build_cad_imports_the_row_and_its_seat_cutter(tmp_path):
+    script = tmp_path / "go.py"
+    script.write_text(
+        "import json, runpy, bpy\n"
+        f"ns = runpy.run_path({str(TOOL)!r})\n"
+        "p = {'name': 'CHOMP_teeth_upper', 'n': 4, 'arc_deg': [-55, 55], 'rim_radius': 44, 'thickness': 5,\n"
+        "     'z_base': 6, 'direction': 'down', 'heights': [11, 14, 14, 11]}\n"
+        f"row, seat = ns['build_cad'](p, {str(tmp_path)!r})\n"
+        "print('NAMES', row.name, seat.name)\n")
+    r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(script)], capture_output=True, text=True,
+                       timeout=300)
+    assert "NAMES CHOMP_teeth_upper CHOMP_teeth_upper_seat_cutter" in r.stdout, r.stderr[-800:]
+    assert trimesh.load(tmp_path / "CHOMP_teeth_upper.stl").is_watertight

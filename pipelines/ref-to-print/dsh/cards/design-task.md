@@ -34,6 +34,10 @@ timeout_s: 2400
   Use the geometry kernel (`G = __import__('sys').modules['dsh_rt_kernel'].dsh_geo_api`: `box`, `cyl`, `boolean`,
   `hole_cut`, `slots_cut`, `mirror`, `join`, `bevel`). Coordinates are mm. Cut before joining, and use one
   cutter per boolean.
+- Repeated features and their seats come from the parametric tools, not hand modelling: tooth rows with
+  `runpy.run_path("<W>/pipelines/ref-to-print/tools/tooth_row.py")["build_cad"](params, "/home/atom/dsh-work/design/$JOB/cad")`.
+  It returns `(row, seat_cutter)`: the row is the part, and the cutter is subtracted from the plate it glues into, which
+  gives an exact glue gap. The params are the approved ones in `build/interface.json` (docs/align-recipe.md step 4).
 - Make every joint exactly as the spec's connection table says: the method and its numbers. A `glue_seat` needs a
   recess or lip of `seat_depth_mm` with `glue_gap_mm` clearance; a `pin` needs a hole of `pin_d_mm` plus the
   clearance; a `notch_key` must fit only one way.

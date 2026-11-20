@@ -175,6 +175,9 @@ def _meshes(stls: list[str]) -> list[tuple[str, np.ndarray, np.ndarray]]:
     """(name, verts (N,3), tris (M,3)) for every visible mesh object plus the STLs, modifiers applied."""
     import bpy
 
+    if not bpy.data.filepath:  # no .blend opened: drop the factory-startup cube, light and camera
+        for ob in list(bpy.data.objects):
+            bpy.data.objects.remove(ob, do_unlink=True)
     for s in stls:
         bpy.ops.wm.stl_import(filepath=s)
     out = []
