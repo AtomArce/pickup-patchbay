@@ -1,24 +1,33 @@
-"""Read-only loopback web server for the ref-to-print viewer.
+"""Loopback web server for the ref-to-print viewer.
 
 Serves the page in web/r2p-viewer/, printer profiles, and job files under
-jobs/ (manifests, reports, meshes, renderer PNGs) plus /api/jobs. Nothing is
-written and no stage is run. The optional --tailnet flag publishes the
-server on tailscale serve port 8445 and removes only that entry on exit.
+jobs/ (manifests, reports, meshes, renderer PNGs) plus /api/jobs. The only write is
+POST /api/review: it appends one line to jobs/<job>/review/comments.jsonl or
+approvals.jsonl (for a run, the run's job folder) and, for a verdict with a task,
+runs `r2p plan gate` through an injectable runner. It needs the per-start token
+(X-Review-Token header or ?t=) and a same-origin Origin. The optional --tailnet flag
+publishes the server on tailscale serve port 8445 and removes only that entry on exit.
 """
 
 from __future__ import annotations
 
 import argparse
 import glob as _glob
+import hmac
 import json
+import os
 import re
+import secrets
 import signal
 import subprocess
 import sys
+import threading
+import time
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from typing import Callable
+from urllib.parse import parse_qs, unquote, urlsplit
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 HTTPS_PORT = 8445
@@ -41,6 +50,11 @@ _CTYPES = {
     ".stl": "model/stl",
     ".png": "image/png",
 }
+
+
+MAX_REVIEW_BYTES = 16 * 1024
+_TASK = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+_review_lock = threading.Lock()
 
 
 class LaunchError(RuntimeError):
@@ -281,6 +295,141 @@ def list_jobs(root: Path, runs_globs: tuple[str, ...] = ()) -> dict:
     return {"jobs": jobs}
 
 
+# ---------------------------------------------------------------- review (POST)
+
+
+class ReviewError(Exception):
+    """A refused review request: carries the HTTP status and a one-line reason."""
+
+    def __init__(self, status: int, message: str) -> None:
+        super().__init__(message)
+        self.status, self.message = status, message
+
+
+Runner = Callable[[list[str], Path], CmdResult]
+
+
+def default_runner(cmd: list[str], cwd: Path) -> CmdResult:
+    """Run the plan command in the pipeline folder (it may take a while: uv can sync)."""
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False, cwd=cwd)
+    except FileNotFoundError as exc:
+        return CmdResult(127, "", f"{cmd[0]}: not found ({exc})")
+    except subprocess.TimeoutExpired as exc:
+        return CmdResult(124, _text(exc.stdout), _text(exc.stderr) or "timed out after 120s")
+    except OSError as exc:
+        return CmdResult(126, "", f"{cmd[0]}: {exc}")
+    return CmdResult(proc.returncode, proc.stdout, proc.stderr)
+
+
+def _job_folder(root: Path, runs_globs: tuple[str, ...], job: object) -> Path:
+    """The resolved folder of a served job (plain or '<RUN>--<job>'); ReviewError if bad or unknown."""
+    if not isinstance(job, str) or not re.fullmatch(_SEG, job):
+        raise ReviewError(400, "bad job name")
+    plain = root / "jobs" / job
+    if plain.is_dir():
+        allowed, folder = root / "jobs", plain
+    else:
+        hit = _run_jobs(runs_globs).get(job) if runs_globs and "--" in job else None
+        if hit is None:
+            raise ReviewError(404, "unknown job")
+        allowed, folder = hit[1], hit[2]
+    try:
+        resolved = folder.resolve(strict=True)
+        if not resolved.is_relative_to(allowed.resolve(strict=True)):
+            raise ReviewError(400, "bad job path")
+    except (OSError, RuntimeError):
+        raise ReviewError(404, "unknown job") from None
+    return resolved
+
+
+def _short(value: object, limit: int, what: str, required: bool = False) -> str | None:
+    if value is None or value == "":
+        if required:
+            raise ReviewError(400, f"{what} is required")
+        return None
+    if not isinstance(value, str) or len(value) > limit or "\x00" in value:
+        raise ReviewError(400, f"bad {what}")
+    return value
+
+
+def parse_review(doc: object) -> dict:
+    """Validate a review body: {job, part, joint?, xyz?, text?, verdict?, task?, gate?}."""
+    if not isinstance(doc, dict):
+        raise ReviewError(400, "body must be a JSON object")
+    out: dict = {
+        "job": _short(doc.get("job"), 200, "job", True),
+        "part": _short(doc.get("part"), 200, "part", True),
+        "joint": _short(doc.get("joint"), 200, "joint"),
+        "text": _short(doc.get("text"), 4000, "text"),
+        "gate": _short(doc.get("gate"), 32, "gate"),
+        "task": _short(doc.get("task"), 64, "task"),
+        "verdict": doc.get("verdict"),
+        "xyz": doc.get("xyz"),
+    }
+    if out["verdict"] is not None and out["verdict"] not in ("approve", "revise"):
+        raise ReviewError(400, "verdict must be approve or revise")
+    if out["task"] is not None and not _TASK.fullmatch(out["task"]):
+        raise ReviewError(400, "bad task id")
+    xyz = out["xyz"]
+    if xyz is not None and not (
+        isinstance(xyz, list) and len(xyz) == 3
+        and all(isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) < 1e6 for v in xyz)
+    ):
+        raise ReviewError(400, "xyz must be three numbers")
+    if out["verdict"] is None and not out["text"]:
+        raise ReviewError(400, "need text or a verdict")
+    return out
+
+
+def _append_line(folder: Path, name: str, line: dict) -> None:
+    review = folder / "review"
+    review.mkdir(exist_ok=True)
+    if not review.resolve().is_relative_to(folder):
+        raise ReviewError(400, "bad review folder")
+    data = (json.dumps(line, ensure_ascii=False) + "\n").encode("utf-8")
+    with _review_lock:
+        try:
+            fd = os.open(review / name, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o644)
+        except OSError:
+            raise ReviewError(400, "bad review file") from None
+        try:
+            os.write(fd, data)
+        finally:
+            os.close(fd)
+
+
+def handle_review(doc: object, root: Path, runs_globs: tuple[str, ...], runner: Runner) -> dict:
+    """Record one review action and return the JSON reply. Raises ReviewError for a refusal."""
+    req = parse_review(doc)
+    folder = _job_folder(root, runs_globs, req["job"])
+    ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    if req["verdict"] is None:
+        _append_line(folder, "comments.jsonl", {
+            "ts": ts, "job": req["job"], "part": req["part"], "joint": req["joint"],
+            "xyz": req["xyz"], "text": req["text"], "by": "viewer"})
+        return {"ok": True, "recorded": "comments"}
+    _append_line(folder, "approvals.jsonl", {
+        "ts": ts, "job": req["job"], "task": req["task"], "gate": req["gate"], "part": req["part"],
+        "joint": req["joint"], "verdict": req["verdict"], "comment": req["text"] or "", "by": "viewer"})
+    reply: dict = {"ok": True, "recorded": "approvals"}
+    if req["task"] is None:
+        reply["plan"] = "skipped"
+        return reply
+    cmd = ["uv", "run", "python", "-m", "r2p.cli", "plan", "gate", "--job-dir", str(folder), "--task", req["task"],
+           "--verdict", req["verdict"], "--comment", req["text"] or "", "--by", "viewer"]
+    res = runner(cmd, Path(root))
+    err = res.stderr or ""
+    if res.returncode == 0:
+        reply["plan"] = "ok"
+    elif res.returncode == 2 and "invalid choice" in err and "plan" in err:
+        reply["plan"] = "skipped"   # r2p plan is not written yet: the verdict is recorded only
+    else:
+        reply["plan"] = "failed"
+        reply["detail"] = (err.strip() or res.stdout.strip())[-300:]
+    return reply
+
+
 # ----------------------------------------------------------------- HTTP server
 
 
@@ -288,6 +437,8 @@ class _Handler(BaseHTTPRequestHandler):
     root: Path = DEFAULT_ROOT
     allowed_hosts: frozenset[str] = _LOOPBACK
     runs_globs: tuple[str, ...] = ()
+    token: str = ""
+    runner: Runner = staticmethod(default_runner)
 
     def log_message(self, format: str, *args: object) -> None:
         sys.stderr.write(f"viewer: {format % args}\n")
@@ -299,6 +450,8 @@ class _Handler(BaseHTTPRequestHandler):
         if _host_name(self.headers.get("Host") or "") not in self.allowed_hosts:
             self._reply(403, b"forbidden host\n", "text/plain; charset=utf-8")
             return False
+        if self.command == "POST" and urlsplit(self.path).path == "/api/review":
+            return True
         if self.command not in ("GET", "HEAD"):
             self._reply(
                 405, b"method not allowed\n", "text/plain; charset=utf-8", [("Allow", "GET, HEAD")]
@@ -311,6 +464,46 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_HEAD(self) -> None:
         self._route()
+
+    def do_POST(self) -> None:
+        """POST /api/review only (parse_request lets nothing else through)."""
+        query = parse_qs(urlsplit(self.path).query)
+        given = self.headers.get("X-Review-Token") or (query.get("t") or [""])[0]
+        if not self.token or not hmac.compare_digest(given.encode("utf-8"), self.token.encode("utf-8")):
+            self._json(403, {"ok": False, "error": "bad or missing review token"})
+            return
+        origin = self.headers.get("Origin")
+        if origin is not None and (
+            origin == "null" or urlsplit(origin).netloc.lower() != (self.headers.get("Host") or "").strip().lower()
+        ):
+            self._json(403, {"ok": False, "error": "foreign origin"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or "")
+        except ValueError:
+            self._json(411, {"ok": False, "error": "Content-Length required"})
+            return
+        if length < 0 or length > MAX_REVIEW_BYTES:
+            self.close_connection = True
+            self._json(413, {"ok": False, "error": f"body over {MAX_REVIEW_BYTES} bytes"})
+            return
+        try:
+            doc = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            self._json(400, {"ok": False, "error": "body is not JSON"})
+            return
+        try:
+            reply = handle_review(doc, self.root, self.runs_globs, type(self).runner)
+        except ReviewError as exc:
+            self._json(exc.status, {"ok": False, "error": exc.message})
+            return
+        except OSError as exc:
+            self._json(500, {"ok": False, "error": f"could not write: {exc}"})
+            return
+        self._json(200, reply)
+
+    def _json(self, status: int, doc: dict) -> None:
+        self._reply(status, (json.dumps(doc) + "\n").encode("utf-8"), "application/json")
 
     def _route(self) -> None:
         path = unquote(self.path.split("?", 1)[0])
@@ -371,8 +564,13 @@ def make_server(
     port: int = 0,
     extra_hosts: tuple[str, ...] = (),
     runs_globs: tuple[str, ...] = (),
+    token: str | None = None,
+    runner: Runner | None = None,
 ) -> ThreadingHTTPServer:
-    """A loopback server for the pipeline folder `root`. Port 0 picks a free port."""
+    """A loopback server for the pipeline folder `root`. Port 0 picks a free port.
+
+    `token` (default: random) is the review token, kept as server.review_token. `runner(cmd, cwd)`
+    runs the plan command; tests inject a fake."""
     root = Path(root).resolve()
     allowed = set(_LOOPBACK)
     for host in extra_hosts:
@@ -382,9 +580,12 @@ def make_server(
     handler = type(
         "ViewerHandler",
         (_Handler,),
-        {"root": root, "allowed_hosts": frozenset(allowed), "runs_globs": tuple(runs_globs)},
+        {"root": root, "allowed_hosts": frozenset(allowed), "runs_globs": tuple(runs_globs),
+         "token": token or secrets.token_urlsafe(24), "runner": staticmethod(runner or default_runner)},
     )
-    return ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server.review_token = handler.token  # type: ignore[attr-defined]
+    return server
 
 
 # --------------------------------------------------------------------- tailnet
@@ -501,8 +702,10 @@ def main(argv: list[str] | None = None) -> int:
     port = server.server_address[1]
     tailnet_on = False
     try:
-        print(f"viewer: http://127.0.0.1:{port}/", flush=True)
-        print(f"from the Mac: ssh -N -L {port}:127.0.0.1:{port} ciara-ai", flush=True)
+        tok = server.review_token  # type: ignore[attr-defined]
+        print(f"viewer: http://127.0.0.1:{port}/web/r2p-viewer/?t={tok}", flush=True)
+        print(f"from the Mac: ssh -N -L {port}:127.0.0.1:{port} ciara-ai  (then open the URL above)", flush=True)
+        print(f"review token: {tok}  (add &t=TOKEN to a ?job= link to comment or approve)", flush=True)
         if args.tailnet:
             try:
                 url = tailnet_up(port)
@@ -510,7 +713,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"viewer.serve: {exc}", file=sys.stderr)
                 return 2
             tailnet_on = True
-            print(f"tailnet: {url}", flush=True)
+            print(f"tailnet: {url}web/r2p-viewer/?t={tok}", flush=True)
             signal.signal(signal.SIGTERM, _raise_interrupt)
         server.serve_forever()
     except KeyboardInterrupt:

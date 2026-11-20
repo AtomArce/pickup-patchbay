@@ -28,6 +28,20 @@
     <div id="selected">Click a part to select it.</div>
   </section>
   <section>
+    <h2>Joints</h2>
+    <ul id="joints"><li class="muted">none declared</li></ul>
+  </section>
+  <section id="review" hidden>
+    <h2>Review <span id="rv-target" class="muted"></span></h2>
+    <textarea id="rv-text" rows="3" maxlength="4000" placeholder="Comment (needed for Send back)"></textarea>
+    <div class="buttons">
+      <button id="rv-comment" type="button">Comment</button>
+      <button id="rv-approve" type="button">Approve</button>
+      <button id="rv-revise" type="button">Send back</button>
+    </div>
+    <div id="rv-status" class="muted" role="status"></div>
+  </section>
+  <section>
     <h2>Hinges</h2>
     <div id="hinges"><span class="muted">none</span></div>
   </section>
@@ -40,6 +54,8 @@
     <label><input type="checkbox" id="t-bed" checked> Bed outline</label>
     <label><input type="checkbox" id="t-axes"> Axes</label>
     <label><input type="checkbox" id="t-wire"> Wireframe</label>
+    <label><input type="checkbox" id="t-joints" checked> Joints</label>
+    <label>Explode <input type="range" id="explode" min="0" max="1.5" step="0.05" value="0"></label>
     <div class="buttons">
       <button id="reset-view">Reset view</button>
       <button id="screenshot">Screenshot</button>

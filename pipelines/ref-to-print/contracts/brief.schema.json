@@ -52,6 +52,21 @@
         }
       }
     },
+    "joints": {
+      "type": "array",
+      "description": "How each mate is joined: the planned method per motion entry",
+      "items": {
+        "type": "object",
+        "required": ["mate", "method", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "mate": {"type": "string"},
+          "method": {"enum": ["glue_seat", "pin", "notch_key"]},
+          "why": {"type": "string"}
+        }
+      }
+    },
+    "assembly_order": {"type": "array", "items": {"type": "string"}, "description": "Assembly steps, in order"},
     "milestones": {
       "type": "array",
       "items": {

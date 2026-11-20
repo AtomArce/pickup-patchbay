@@ -45,12 +45,55 @@
           "clearance_mm": {"type": "number", "minimum": 0, "description": "Required smallest gap between a and b. 0 for a glued fixed mate"},
           "axis_origin": {"$ref": "#/$defs/vec3"},
           "axis_direction": {"$ref": "#/$defs/vec3"},
-          "range_deg": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+          "range_deg": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+          "joint": {"$ref": "#/$defs/joint"}
         }
       }
     }
   },
   "$defs": {
+    "joint": {
+      "description": "How the two parts of a mate are joined; measured by checks.joint_check (G2.joints)",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["method", "seat_depth_mm", "glue_gap_mm", "locating"],
+          "additionalProperties": false,
+          "properties": {
+            "method": {"const": "glue_seat"},
+            "seat_depth_mm": {"type": "number", "minimum": 0.8, "description": "How far b sits into the recess or lip of a, along the seat normal"},
+            "glue_gap_mm": {"type": "number", "minimum": 0.1, "maximum": 0.2, "description": "Gap between a and b along the seat, left for glue"},
+            "locating": {"enum": ["lip", "recess"]}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["method", "pin_d_mm", "hole_clearance_mm", "fixed_end", "axis_origin", "axis_direction"],
+          "additionalProperties": false,
+          "properties": {
+            "method": {"const": "pin"},
+            "pin_d_mm": {"type": "number", "exclusiveMinimum": 0},
+            "hole_clearance_mm": {"type": "number", "minimum": 0.2, "maximum": 1.0, "description": "Diametral clearance between pin and hole (contract 0.2 to 0.4 for a press or glue fit; up to 1.0 for a free hinge pin)"},
+            "fixed_end": {"enum": ["a", "b", "none"], "description": "Which mate part the pin is fixed to (that part is the pin part)"},
+            "axis_origin": {"$ref": "#/$defs/vec3"},
+            "axis_direction": {"$ref": "#/$defs/vec3"}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["method", "key_w_mm", "key_depth_mm", "clearance_mm", "asymmetric", "glue"],
+          "additionalProperties": false,
+          "properties": {
+            "method": {"const": "notch_key"},
+            "key_w_mm": {"type": "number", "exclusiveMinimum": 0},
+            "key_depth_mm": {"type": "number", "exclusiveMinimum": 0},
+            "clearance_mm": {"type": "number", "minimum": 0.1, "maximum": 0.3},
+            "asymmetric": {"type": "boolean", "description": "true: b fits a one way only"},
+            "glue": {"type": "boolean"}
+          }
+        }
+      ]
+    },
     "vec3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
     "bbox": {
       "type": "object",

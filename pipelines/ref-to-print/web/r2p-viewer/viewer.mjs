@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
-import { displayColour, hinges, failedParts, reportSummary, jobLabel, parseQuery } from "./viewer-core.mjs";
+import {
+  displayColour, hinges, failedParts, reportSummary, jobLabel, parseQuery,
+  jointsOf, contactCentroid, pinSpan, explodeOffset, bboxCentre, parseReviewQuery, reviewBody,
+} from "./viewer-core.mjs";
 
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1); // Z up, millimetres
 
@@ -50,6 +53,7 @@ resize();
 (function loop() {
   requestAnimationFrame(loop);
   controls.update();
+  if (st) for (const m of st.markers) if (m.billboard) m.obj.quaternion.copy(camera.quaternion); // rings face the viewer
   renderer.render(scene, camera);
 })();
 
@@ -61,13 +65,21 @@ const jobGroup = new THREE.Group();
 scene.add(jobGroup);
 let bedGroup = null;
 let selectedName = null;
+let selectedJoint = null;   // joint (mate) name, or null
+let pickPoint = null;       // [x, y, z] of the last click on a part, sent as xyz with a comment
 const RED = new THREE.Color(0xd03a3a);
+const query = parseReviewQuery(location.search); // t = review token, task = plan task a verdict answers
 
 function clearJob() {
   for (const o of [...jobGroup.children]) jobGroup.remove(o);
-  if (st) for (const p of st.parts.values()) { p.mesh.geometry.dispose(); p.mesh.material.dispose(); }
+  if (st) {
+    for (const m of st.markers) m.obj.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    for (const p of st.parts.values()) { p.mesh.geometry.dispose(); p.mesh.material.dispose(); }
+  }
   if (bedGroup) { scene.remove(bedGroup); bedGroup = null; }
-  st = null; selectedName = null;
+  st = null; selectedName = null; selectedJoint = null; pickPoint = null;
+  $("joints").innerHTML = '<li class="muted">none declared</li>';
+  $("review").hidden = true;
   $("parts").innerHTML = ""; $("hinges").innerHTML = '<span class="muted">none</span>';
   $("checks").innerHTML = '<li class="muted">none</li>';
   $("selected").textContent = "Click a part to select it.";
@@ -118,10 +130,12 @@ async function loadJob(name, keepCamera = false) {
     }));
     if (token !== loadToken) return;
 
-    st = { name, manifest, printer, reports: goodReports, failed, parts, pivots: [] };
+    st = { name, manifest, printer, reports: goodReports, failed, parts, pivots: [], markers: [] };
     buildHinges(manifest);
     for (const p of parts.values()) if (!p.mesh.parent) jobGroup.add(p.mesh);
-    for (const p of parts.values()) applyMaterial(p);
+    for (const p of parts.values()) { applyMaterial(p); p.base = p.mesh.position.clone(); }
+    buildJoints(manifest);
+    applyExplode();
     buildPartsList();
     buildChecks();
     buildBed();
@@ -161,6 +175,7 @@ function buildHinges(manifest) {
     const update = () => {
       const deg = Number(slider.value);
       pivot.quaternion.setFromAxisAngle(axis, THREE.MathUtils.degToRad(deg));
+      applyExplode();
       text.textContent = `${h.name} ${h.range[0]}°…${h.range[1]}° = ${deg.toFixed(1)}°`;
     };
     slider.addEventListener("input", update);
@@ -170,6 +185,150 @@ function buildHinges(manifest) {
     update();
   }
 }
+
+// ---- explode: parts move outward from the assembly centre; markers ride on their part b ----
+function applyExplode() {
+  if (!st) return;
+  const amount = Number($("explode").value) || 0;
+  const boxes = [...st.parts.values()].map((p) => p.info.bbox_mm).filter(Boolean);
+  if (!boxes.length) return;
+  const lo = [0, 1, 2].map((i) => Math.min(...boxes.map((b) => b.min[i])));
+  const hi = [0, 1, 2].map((i) => Math.max(...boxes.map((b) => b.max[i])));
+  const centre = bboxCentre({ min: lo, max: hi });
+  for (const p of st.parts.values()) {
+    if (!p.base) continue;
+    const off = new THREE.Vector3(...explodeOffset(centre, bboxCentre(p.info.bbox_mm), amount));
+    const parent = p.mesh.parent;
+    if (parent && parent !== jobGroup) off.applyQuaternion(parent.quaternion.clone().invert()); // into the pivot's frame
+    p.mesh.position.copy(p.base).add(off);
+  }
+}
+$("explode").addEventListener("input", applyExplode);
+
+// ---- joints: a marker per declared joint, drawn in assembled coordinates as a child of part b ----
+const MARK = { glue_seat: 0xe8a317, pin: 0x2f6fdb, notch_key: 0x9b59d0 };
+
+function buildJoints(manifest) {
+  const list = jointsOf(manifest);
+  if (!list.length) return;
+  const ul = $("joints");
+  ul.innerHTML = "";
+  const size = [...st.parts.values()].reduce((m, p) => {
+    const b = p.info.bbox_mm;
+    return b ? Math.max(m, ...b.max.map((v, i) => v - b.min[i])) : m;
+  }, 20);
+  const s = Math.max(size * 0.03, 1.5);
+  const positions = (name) => st.parts.get(name)?.mesh.geometry.getAttribute("position")?.array;
+  for (const j of list) {
+    const pa = st.parts.get(j.a), pb = st.parts.get(j.b);
+    if (!pa || !pb) continue;
+    const colour = MARK[j.method] || 0xffffff;
+    const mat = new THREE.MeshBasicMaterial({ color: colour, depthTest: false, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+    const line = new THREE.LineBasicMaterial({ color: colour, depthTest: false });
+    const contact = contactCentroid(positions(j.a) || [], positions(j.b) || [], 1.0).centroid
+      || bboxCentre(pb.info.bbox_mm);
+    let obj, billboard = false;
+    if (j.method === "pin") {
+      const [p0, p1] = pinSpan(j.joint, (j.joint.fixed_end === "b" ? pb : pa).info.bbox_mm);
+      obj = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p0), new THREE.Vector3(...p1)]), line);
+    } else if (j.method === "notch_key") {
+      const from = new THREE.Vector3(...bboxCentre(pb.info.bbox_mm));
+      const dir = new THREE.Vector3(...contact).sub(from);
+      const len = Math.max(dir.length(), 1e-6);
+      obj = new THREE.ArrowHelper(dir.normalize(), from, Math.max(len, s * 3), colour, s, s * 0.6);
+      obj.line.material.depthTest = false; obj.cone.material.depthTest = false;
+    } else {
+      obj = new THREE.Mesh(new THREE.RingGeometry(s * 0.7, s, 32), mat);
+      obj.position.set(...contact);
+      billboard = true;
+    }
+    obj.renderOrder = 10;
+    obj.userData.joint = j.name;
+    if (!billboard) obj.traverse((o) => { o.userData.joint = j.name; });
+    pb.mesh.add(obj);
+    const marker = { name: j.name, obj, billboard, centre: contact, part: j.b };
+    st.markers.push(marker);
+    const li = document.createElement("li");
+    li.dataset.joint = j.name;
+    const nm = document.createElement("span");
+    nm.className = "jname"; nm.textContent = j.name;
+    nm.addEventListener("click", () => selectJoint(j.name));
+    const method = document.createElement("span");
+    method.className = "method"; method.textContent = ` ${j.method} (${j.a} / ${j.b})`;
+    li.append(nm, method);
+    ul.append(li);
+  }
+  setJointsVisible($("t-joints").checked);
+}
+
+function setJointsVisible(on) {
+  if (st) for (const m of st.markers) m.obj.visible = on;
+}
+$("t-joints").addEventListener("change", (e) => setJointsVisible(e.target.checked));
+
+function selectJoint(name) {
+  const m = st && st.markers.find((x) => x.name === name);
+  if (!m) return;
+  const prev = selectedName && st.parts.get(selectedName);
+  selectedName = null;
+  if (prev) applyMaterial(prev);
+  selectedJoint = name;
+  pickPoint = m.centre;
+  for (const li of $("parts").children) li.classList.remove("sel");
+  for (const li of $("joints").children) li.classList.toggle("sel", li.dataset.joint === name);
+  const j = jointsOf(st.manifest).find((x) => x.name === name);
+  const fails = [...(st.failed.get(name) || []), ...(st.failed.get(j.b) || [])];
+  $("selected").textContent = `${name}: ${j.method} joint, ${j.a} / ${j.b}\n` + Object.entries(j.joint)
+    .filter(([k]) => k !== "method").map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(", ")
+    + (fails.length ? `\nFails: ${fails.join("; ")}` : "");
+  $("selected").style.whiteSpace = "pre-wrap";
+  showReview(`joint ${name}`, j.b);
+}
+
+// ---- review: Comment / Approve / Send back on the selected part or joint ----
+let reviewPart = null;
+
+function showReview(label, part) {
+  reviewPart = part;
+  $("review").hidden = false;
+  $("rv-target").textContent = label;
+  const ok = !!query.token;
+  for (const id of ["rv-comment", "rv-approve", "rv-revise"]) $(id).disabled = !ok;
+  setReviewStatus(ok ? "" : "Open the link with &t=TOKEN (printed by viewer.serve) to review.", !ok);
+}
+
+function setReviewStatus(msg, isErr = false, isOk = false) {
+  const el = $("rv-status");
+  el.textContent = msg;
+  el.classList.toggle("err", isErr);
+  el.classList.toggle("ok", isOk);
+}
+
+async function sendReview(verdict) {
+  if (!st || !reviewPart) return;
+  const text = $("rv-text").value.trim();
+  if (verdict === "revise" && !text) { setReviewStatus("Write what to change first.", true); return; }
+  if (!verdict && !text) { setReviewStatus("Write a comment first.", true); return; }
+  const body = reviewBody({ job: st.name, part: reviewPart, joint: selectedJoint, xyz: pickPoint, text, verdict, task: query.task });
+  setReviewStatus("Sending…");
+  try {
+    const r = await fetch("/api/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Review-Token": query.token || "" },
+      body: JSON.stringify(body),
+    });
+    const reply = await r.json().catch(() => ({}));
+    if (!r.ok || !reply.ok) { setReviewStatus(`Not saved: ${reply.error || "HTTP " + r.status}`, true); return; }
+    $("rv-text").value = "";
+    const plan = reply.plan ? ` (plan: ${reply.plan}${reply.detail ? ", " + reply.detail : ""})` : "";
+    setReviewStatus(`Saved ${reply.recorded}${plan}.`, reply.plan === "failed", reply.plan !== "failed");
+  } catch (e) {
+    setReviewStatus(`Not saved: ${e.message || e}`, true);
+  }
+}
+$("rv-comment").addEventListener("click", () => sendReview(null));
+$("rv-approve").addEventListener("click", () => sendReview("approve"));
+$("rv-revise").addEventListener("click", () => sendReview("revise"));
 
 // ---- parts ----
 function applyMaterial(p) {
@@ -215,11 +374,15 @@ $("show-all").addEventListener("click", (ev) => {
 function select(name) {
   const prev = selectedName && st.parts.get(selectedName);
   selectedName = name;
+  selectedJoint = null;
+  pickPoint = null;
   if (prev) applyMaterial(prev);
   const p = name && st.parts.get(name);
   for (const li of $("parts").children) li.classList.toggle("sel", li.dataset.part === name);
-  if (!p) { $("selected").textContent = "Click a part to select it."; return; }
+  for (const li of $("joints").children) li.classList.remove("sel");
+  if (!p) { $("selected").textContent = "Click a part to select it."; $("review").hidden = true; return; }
   applyMaterial(p);
+  showReview(name, name);
   const b = p.info.bbox_mm;
   const size = b ? b.max.map((v, i) => (v - b.min[i]).toFixed(1)).join(" × ") : "?";
   const vol = p.info.volume_mm3 != null ? `${Math.round(p.info.volume_mm3)} mm³` : "?";
@@ -304,14 +467,24 @@ if (window.innerWidth <= 700) $("panel").classList.add("collapsed");
 // ---- picking ----
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
-function pick(ev) {
+function pickHit(ev) {
   if (!st) return null;
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const meshes = [...st.parts.values()].filter((p) => p.visible).map((p) => p.mesh);
-  const hit = ray.intersectObjects(meshes, false)[0];
+  return ray.intersectObjects(meshes, false)[0] || null;
+}
+function pick(ev) {
+  const hit = pickHit(ev);
   return hit ? hit.object.userData.part : null;
+}
+/** A joint marker under the pointer, if the markers are shown. Lines get a wide threshold so a thin pin is clickable. */
+function pickJoint(ev) {
+  if (!st || !st.markers.length || !$("t-joints").checked) return null;
+  ray.params.Line.threshold = 1.5;
+  const hit = ray.intersectObjects(st.markers.map((m) => m.obj), true)[0]; // ray was set by pickHit's last call
+  return hit ? hit.object.userData.joint || (hit.object.parent && hit.object.parent.userData.joint) || null : null;
 }
 const hover = $("hover");
 renderer.domElement.addEventListener("pointermove", (ev) => {
@@ -324,7 +497,11 @@ let down = null;
 renderer.domElement.addEventListener("pointerdown", (ev) => { down = [ev.clientX, ev.clientY]; });
 renderer.domElement.addEventListener("pointerup", (ev) => {
   if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 4) return; // a drag, not a click
-  select(pick(ev));
+  const hit = pickHit(ev); // also aims the ray for pickJoint
+  const joint = pickJoint(ev);
+  if (joint) { selectJoint(joint); return; }
+  select(hit ? hit.object.userData.part : null);
+  if (hit && selectedName) pickPoint = ray.ray.at(hit.distance, new THREE.Vector3()).toArray();
 });
 
 // ---- reload: re-fetch the job's files, keep the camera ----
