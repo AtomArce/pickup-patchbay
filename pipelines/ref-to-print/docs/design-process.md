@@ -106,7 +106,7 @@ A drop that names an unknown id, exceeds the budget, or tries to edit a task out
 | method | fields | meaning |
 |---|---|---|
 | `glue_seat` | `seat_depth_mm` (≥ 0.8), `glue_gap_mm` (0.1 to 0.2), `locating`: `lip`\|`recess` | part b sits in a recess or lip on part a, with a glue gap |
-| `pin` | `pin_d_mm`, `hole_clearance_mm` (diametral, 0.2 to 0.4), `fixed_end`: `a`\|`b`\|`none`, `axis_origin`, `axis_direction` | a separate pin part, or a pin on one part, in a hole |
+| `pin` | `pin_d_mm`, `hole_clearance_mm` (diametral: 0.2 to 0.4 for a pin fixed by friction, up to 1.0 for a free-running hinge; the code route uses 0.8), `fixed_end`: `a`\|`b`\|`none`, `axis_origin`, `axis_direction` | a separate pin part, or a pin on one part, in a hole |
 | `notch_key` | `key_w_mm`, `key_depth_mm`, `clearance_mm` (0.1 to 0.3), `asymmetric`: true, `glue`: true\|false | a key on b fits a notch in a; it fits one way only |
 
 The brief gains:

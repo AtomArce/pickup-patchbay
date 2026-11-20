@@ -37,7 +37,7 @@ $OPEN
    - `## Motion`.
    - `## Connection table`: one row per pair of parts that touch. Columns: mate | parts | method | numbers | why.
      The method is one of `glue_seat` (seat_depth_mm ≥ 0.8, glue_gap_mm 0.1 to 0.2, locating lip|recess),
-     `pin` (pin_d_mm, hole_clearance_mm 0.2 to 0.4 diametral, fixed_end), or `notch_key` (key_w_mm, key_depth_mm,
+     `pin` (pin_d_mm, hole_clearance_mm diametral, 0.2 to 0.4 for a friction-fixed pin or up to 1.0 for a free hinge (the code route uses 0.8), fixed_end), or `notch_key` (key_w_mm, key_depth_mm,
      clearance_mm 0.1 to 0.3, asymmetric true, glue yes|no).
    - `## Assembly order`: numbered steps.
    - `## Open questions`.
