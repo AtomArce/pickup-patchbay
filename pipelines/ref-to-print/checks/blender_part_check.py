@@ -7,20 +7,21 @@ network to install it). This script runs where Blender runs, on the host, throug
     blender -b --factory-startup --python checks/blender_part_check.py -- \
         --job-dir jobs/chain-chomp-blender --part eye_left [--spec checks/chomp_part_spec.json]
 
-Through the plugin (absolute worktree paths; `args` arrives in env DSH_ARGS):
+Through the plugin, with absolute worktree paths. Pass the arguments in `env`, because the plugin drops `args`:
 
     blender_run(action="submit", kind="headless",
                 script_file="<worktree>/pipelines/ref-to-print/checks/blender_part_check.py",
-                args=["--job-dir", "<worktree>/pipelines/ref-to-print/jobs/chain-chomp-blender", "--part", "eye_left"])
+                env={"R2P_PART_ARGS": "--job-dir <worktree>/pipelines/ref-to-print/jobs/chain-chomp-blender --part eye_left"})
     blender_run(action="collect", id=<jobId>)   # read the VERIFY line
 
 What it checks, the same way the host judge does:
-  1. build/<part>.py and build/interface.json exist; interface.json is at most 16 KB.
-  2. The script builds alone: a fresh temp folder holding only the script and interface.json, a new
-     Blender (`--factory-startup`), 120 s timeout, must write <out>/<part>.stl.
-  3. That mesh: no non-manifold edges (watertight), outward normals (signed volume > 0), triangles under
+  1. build/<part>.blend (round 4) or build/<part>.py exists; build/interface.json is at most 16 KB.
+  2. .blend: copied alone into a temp folder with interface.json, then inspected by checks/blend_export.py
+     (no linked libraries, exactly one visible mesh CHOMP_<part>, mm units, no code text blocks) and exported
+     (modifiers applied). .py: the script builds alone there (`--factory-startup`), 120 s timeout.
+  3. The mesh: no non-manifold edges (watertight), outward normals (signed volume > 0), triangles under
      the spec's max, bbox within the spec's tolerance per axis, volume within the spec's tolerance.
-  4. If parts/<part>.stl exists: its bbox matches the isolated build within 0.05 mm (G0.modular).
+  4. If parts/<part>.stl exists: its bbox matches the isolated export within 0.05 mm (G0.modular).
 It writes reports/parts/<part>.json and ends with one line `VERIFY <part> PASS` or `VERIFY <part> FAIL`.
 It does not check mates (overlaps, clearances, the hinge sweep) or the silhouette: the host judge does.
 """
@@ -43,9 +44,18 @@ MODULAR_TOL_MM = 0.05
 
 
 def _args(argv: list[str]) -> argparse.Namespace:
-    if "--" in argv:
-        argv = argv[argv.index("--") + 1:]
-    elif os.environ.get("DSH_ARGS"):  # the plugin's blender_run headless passes `args` here, as a JSON array
+    """Arguments: after `--`, else env R2P_PART_ARGS (shell words), else DSH_ARGS if a non-empty JSON array.
+
+    The plugin's blender_run declares `args` as a string, and its job builder keeps only arrays, so
+    `args` never arrives (lib/runtime/execution/jobs/script/args.js, 3.1.0-alpha.1). `env` does arrive."""
+    import shlex
+
+    tail = argv[argv.index("--") + 1:] if "--" in argv else []
+    if os.environ.get("R2P_PART_ARGS", "").strip():  # first: the plugin's wrapper leaves a bare `--` in argv
+        argv = shlex.split(os.environ["R2P_PART_ARGS"])
+    elif tail:
+        argv = tail
+    elif os.environ.get("DSH_ARGS", "[]") not in ("", "[]"):
         argv = [str(x) for x in json.loads(os.environ["DSH_ARGS"])]
     else:
         argv = argv[1:]
@@ -105,33 +115,63 @@ def run(a: argparse.Namespace) -> int:
     want = spec["parts"].get(name)
     rule("in_spec", want is not None, f"part {name!r} is in the spec" if want else
          f"part {name!r} is not in the spec; spec parts: {', '.join(spec['parts'])}")
-    script, iface = job / "build" / f"{name}.py", job / "build" / "interface.json"
-    rule("build_script", script.is_file(), f"build/{name}.py" + (" exists" if script.is_file() else " is missing"))
+    build = job / "build"
+    blend, script, iface = build / f"{name}.blend", build / f"{name}.py", build / "interface.json"
+    mode = "blend" if blend.is_file() else "py"
+    src = blend if mode == "blend" else script
+    rule("build_source", src.is_file(),
+         f"build/{src.name} exists" if src.is_file() else f"build/{name}.blend (or build/{name}.py) is missing")
     size = iface.stat().st_size if iface.is_file() else None
     rule("interface", size is not None and size <= INTERFACE_MAX_BYTES,
          "build/interface.json missing" if size is None else f"interface.json is {size} bytes", size, INTERFACE_MAX_BYTES)
+    exporter = job.parent.parent / "checks" / "blend_export.py"
 
     stats = None
-    if want and script.is_file() and size is not None:
+    if want and src.is_file() and size is not None:
         import bpy
 
         tmp = Path(tempfile.mkdtemp(prefix=f"partcheck-{name}-"))
+        # children get their arguments after `--`; our own R2P_PART_ARGS / DSH_ARGS would override those
+        child_env = {k: v for k, v in os.environ.items() if k not in ("R2P_PART_ARGS", "DSH_ARGS")}
         try:
-            shutil.copy(script, tmp / script.name)
+            shutil.copy(src, tmp / src.name)
             shutil.copy(iface, tmp / "interface.json")
             (tmp / "out").mkdir()
-            cmd = [bpy.app.binary_path, "-b", "--factory-startup", "--python", str(tmp / script.name), "--",
-                   "--interface", str(tmp / "interface.json"), "--out", str(tmp / "out")]
+            stl = tmp / "out" / f"{name}.stl"
+            if mode == "blend":
+                base = [bpy.app.binary_path, "-b", str(tmp / src.name), "--factory-startup", "--python", str(exporter), "--"]
+                try:
+                    ins = subprocess.run(base + ["--inspect", "--part", name], cwd=tmp, env=child_env, capture_output=True,
+                                         text=True, timeout=a.timeout)
+                    line = next((ln for ln in ins.stdout.splitlines() if ln.startswith("INSPECT ")), None)
+                    info = json.loads(line[8:]) if line else None
+                except subprocess.TimeoutExpired:
+                    info = None
+                if info is None:
+                    rule("inspect", False, f"blend_export.py --inspect gave nothing (is {exporter} there?)")
+                else:
+                    rule("no_libraries", not info.get("libraries"), f"linked libraries: {info.get('libraries') or 'none'}")
+                    vis = info.get("visible_meshes") or []
+                    rule("one_visible_mesh", vis == [f"CHOMP_{name}"],
+                         f"visible meshes {vis}; want exactly ['CHOMP_{name}'] (helpers go in a hidden 'cutters' collection)")
+                    u = info.get("units") or {}
+                    mm = abs(float(u.get("scale_length", 0)) - 0.001) < 1e-6 and u.get("length_unit") == "MILLIMETERS"
+                    rule("units_mm", mm, f"units {u}; want METRIC, scale_length 0.001, MILLIMETERS")
+                    bad = [t.get("name") for t in info.get("text_blocks") or [] if t.get("flagged")]
+                    rule("no_code_text", not bad, f"text blocks that import/exec: {bad or 'none'}")
+                cmd = base + ["--part", name, "--out", str(tmp / "out")]
+            else:
+                cmd = [bpy.app.binary_path, "-b", "--factory-startup", "--python", str(tmp / src.name), "--",
+                       "--interface", str(tmp / "interface.json"), "--out", str(tmp / "out")]
             try:
-                p = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True, timeout=a.timeout)
+                p = subprocess.run(cmd, cwd=tmp, env=child_env, capture_output=True, text=True, timeout=a.timeout)
                 log = (p.stdout + p.stderr)[-1500:]
-                stl = tmp / "out" / f"{name}.stl"
                 rule("isolated_build", p.returncode == 0 and stl.is_file(),
-                     f"built alone in {tmp.name}" if stl.is_file() else f"no {name}.stl written (rc {p.returncode}); log tail:\n{log}")
+                     f"{'exported' if mode == 'blend' else 'built'} alone in {tmp.name}" if stl.is_file()
+                     else f"no {name}.stl written (rc {p.returncode}); log tail:\n{log}")
             except subprocess.TimeoutExpired:
-                stl = None
                 rule("isolated_build", False, f"timed out after {a.timeout}s")
-            if stl is not None and stl.is_file():
+            if stl.is_file():
                 stats = mesh_stats(stl)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)

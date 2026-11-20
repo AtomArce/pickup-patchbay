@@ -22,8 +22,8 @@ Stages, all run even when an earlier one fails (so a loop sees every failure at 
              DIR/<ref>. ADVISORY by default: the IoU is reported (reference value 0.6) but does not
              count toward `passed`; trial.json marks the stage "advisory": true. It gates only when
              --min-iou is given.
-    G3.features  checks.feature_check on the job, with --features FILE, or by default when
-             checks/chomp_features.json exists and the job has parts.manifest.json (--no-features
+    G3.features  checks.feature_check on the job, only with --features FILE (the Chain Chomp head's
+             features are checks/chomp_features.json; they are job-specific, so never a default) (--no-features
              skips it; skipped silently if checks.feature_check is not importable)
 The existing modules are called in-process through their main(argv); nothing is re-implemented.
 
@@ -408,8 +408,6 @@ def run(args: argparse.Namespace) -> int:
         iou_stage["advisory"] = True
 
     features = None if args.no_features else args.features
-    if features is None and not args.no_features and DEFAULT_FEATURES.is_file():
-        features = DEFAULT_FEATURES
     if features is not None and (job_dir / "parts.manifest.json").is_file():
         try:
             from checks import feature_check  # written by another lane; skip when absent
@@ -460,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-iou", type=float, default=None,
                         help="fail below this silhouette IoU; without it G2.iou is advisory (reference 0.6)")
     parser.add_argument("--features", type=Path,
-                        help="features JSON for stage G3.features (default checks/chomp_features.json when it exists)")
+                        help="features JSON for stage G3.features, e.g. checks/chomp_features.json (off without it)")
     parser.add_argument("--no-features", action="store_true", help="skip stage G3.features")
     parser.add_argument("--ref", default="refs/ref-side.png", help="reference image, relative to the job folder")
     parser.add_argument("--view", default="side", help="renderer view compared with the reference")

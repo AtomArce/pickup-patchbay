@@ -26,10 +26,12 @@ CODE = re.compile(r"import|exec|eval|__import__")
 
 
 def get_argv() -> list[str]:
-    if "--" in sys.argv:
-        return sys.argv[sys.argv.index("--") + 1:]
+    # R2P_PART_ARGS first: the plugin's headless wrapper leaves a bare `--` in sys.argv
     if os.environ.get("R2P_PART_ARGS", "").strip():
         return shlex.split(os.environ["R2P_PART_ARGS"])
+    tail = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if tail:
+        return tail
     try:
         raw = json.loads(os.environ.get("DSH_ARGS", "") or "null")
     except ValueError:

@@ -84,7 +84,7 @@ The model now builds parts in the live session, with primitives, modifiers, edit
 - `blender -b build/<part>.blend --factory-startup --python checks/blend_export.py -- --part <part> --out DIR` writes `DIR/<part>.stl` from the evaluated mesh of `CHOMP_<part>`, in mm and Z up, then prints `EXPORTED <path> tris=<n>`. It exits 1 with a reason if the object is missing.
 - `--inspect` prints one JSON line `INSPECT {...}` with `libraries`, `visible_meshes`, `units`, `text_blocks` and `modifiers`, and exports nothing.
 
-**Plugin arguments.** The plugin's `blender_run` `args` field is a string, and jobs drop it (`lib/runtime/execution/jobs/script/args.js` keeps only arrays). Pass arguments in `env`, for example `env={"R2P_PART_ARGS": "--job-dir <abs> --part <name>"}`. Our scripts read their arguments in this order: after `--`, then `R2P_PART_ARGS` (shell words), then `DSH_ARGS` if it is a non-empty JSON array.
+**Plugin arguments.** The plugin's `blender_run` `args` field is a string, and jobs drop it (`lib/runtime/execution/jobs/script/args.js` keeps only arrays). Pass arguments in `env`, for example `env={"R2P_PART_ARGS": "--job-dir <abs> --part <name>"}`. Our scripts read their arguments in this order: `R2P_PART_ARGS` (shell words) first, because the plugin's wrapper leaves a bare `--` in `sys.argv`; then the words after `--`; then `DSH_ARGS` if it is a non-empty JSON array. Child Blender processes get their arguments after `--`, with `R2P_PART_ARGS` removed from their environment. Verified through the live Gateway on 2026-11-19.
 
 **Features** (`checks/chomp_features.json`, `checks.feature_check`, judge stage `G3.features`):
 `{"schema": "chomp.features/1", "features": [{"name", "parts": [...], "measure": "<kind>", "target", "tol", "unit", "source"}]}`.
