@@ -48,6 +48,16 @@ $OPEN
      combine the views. Look at each ref image more than once if a feature is small. If two views disagree, or you
      are not sure, ask Atom with the candidate counts as options; never pick a number silently. (Pilot,
      2026-11-20: the spec said 4 + 4 teeth where the refs show 4 upper and 6 lower.)
+   - **Measuring from the references: proportions, then overlays.** A pixel-to-mm scale from one image is
+     wrong away from the silhouette plane: features on a sphere are foreshortened toward the edges, near
+     features look bigger, and stylised artwork has no real camera. So write feature sizes as **proportions**
+     (a tooth's share of the mouth rim in degrees round the head, its height as a fraction of the head radius,
+     upper:lower size ratios), not mm read off pixels. Then **verify by overlay**: build the blockout from those
+     numbers, render it from a camera roughly matched to each ref (the plugin's `shapesolve_solve` fits
+     camera and parameters to silhouettes; see `docs/blender-plugin-capabilities.md`), and composite the
+     render's outline over the ref. Save one overlay per ref to `/home/atom/dsh-work/design/$JOB/overlay-<ref>.png`,
+     and attach them to the spec gate's `images`, so Atom judges the match by eye. Where an overlay and a ref
+     disagree, fix the proportion, not the overlay. (Pilot, 2026-11-20.)
 3. Anything you cannot decide from the refs and brief is a question for Atom. Write one `ask` drop per question,
    with 2 to 4 `options` where you can. Atom answers on Telegram. Ask at most 4 questions per turn, the important
    ones first.
