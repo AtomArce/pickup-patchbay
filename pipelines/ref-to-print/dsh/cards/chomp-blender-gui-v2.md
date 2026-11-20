@@ -1,6 +1,6 @@
 ---
 # Round 4b (PPB-B06): PPB-B04 with less reading. Easy parts first, 10 min per part, a kernel cheat sheet,
-# what the check measures in plain words, every number in interface.json, thinking medium (Atom, 2026-11-20).
+# what the check measures in plain words, every number in interface.json (Atom, 2026-11-20).
 id: PPB-B06
 repo: pickup-patchbay
 branch: ref-to-print/PPB-B06-chomp-blender-gui
@@ -9,7 +9,7 @@ owns:
 check: "cd pipelines/ref-to-print && if [ -n \"$(git -C /home/atom/dev/pickup-patchbay status --porcelain -- pipelines/ref-to-print/jobs/chain-chomp-blender)\" ]; then echo 'FAILED: files were written into the main checkout /home/atom/dev/pickup-patchbay; write only under this worktree'; exit 1; fi; uv run python -m checks.blender_trial --job-dir jobs/chain-chomp-blender --require-modular --spec checks/chomp_part_spec.json --features checks/chomp_features.json --ref /home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp/refs/ref-side.png; rc=$?; uv run python -m viz.progress --job-dir jobs/chain-chomp-blender --label PPB-B06 --notify --viewer-url 'https://ciara-ai.taile7260b.ts.net:8445/web/r2p-viewer/?job=PPB-B06--chain-chomp-blender' >/dev/null 2>&1; exit $rc"
 title: Chain Chomp head in the live Blender session, easy parts first (loop, q4)
 model: flash-q4
-reasoning: medium
+reasoning: high             # this engine has only off|high (one enable_thinking flag); medium fails UNSUPPORTED_REASONING_EFFORT
 timeout_s: 10800
 loop: true
 max_iterations: 8
