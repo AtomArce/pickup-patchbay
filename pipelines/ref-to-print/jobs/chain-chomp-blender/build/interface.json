@@ -113,5 +113,90 @@
   "eye_right",
   "pupil_left",
   "pupil_right"
- ]
+ ],
+ "derived": {
+  "_about": "Numbers the code route computes (gen/head.py), precomputed so no part needs that file. mm, frame as above.",
+  "mouth": {
+   "lip_z_upper": 0.2,
+   "plate_z": [
+    0.2,
+    3.4
+   ],
+   "plate_r": 47.378,
+   "strip_r": [
+    38.878,
+    45.878
+   ],
+   "strip_t": 1.4,
+   "groove_extra": 0.1,
+   "lower_is_upper_mirrored_in_z_then_turned_by_rest_deg": true
+  },
+  "teeth": {
+   "upper_centres_az_deg": [
+    -55.0,
+    -41.25,
+    -27.5,
+    -13.75,
+    0.0,
+    13.75,
+    27.5,
+    41.25,
+    55.0
+   ],
+   "lower_centres_az_deg": [
+    -48.125,
+    -34.375,
+    -20.625,
+    -6.875,
+    6.875,
+    20.625,
+    34.375,
+    48.125
+   ],
+   "half_width_deg": 5.775,
+   "tip_radius_frac": "tip at r_s1 - 0.45*(r_s1-r_s0), reaching tooth_reach_deg round the hinge axis",
+   "min_tip_width_mm": 0.8,
+   "edge_round_r": 0.7
+  },
+  "eye": {
+   "flange_r": 12.5,
+   "flange_dist": [
+    44.426,
+    45.826
+   ],
+   "dome_rim_dist": 49.375,
+   "apex_dist": 53.0,
+   "dome_sphere_centre_dist": 34.498,
+   "dome_sphere_r": 18.502,
+   "dir_left": [
+    0.59081,
+    0.65616,
+    0.46947
+   ],
+   "_dir_note": "right eye = left with y negated; distances are along the eye direction from the ball centre"
+  },
+  "pupil": {
+   "r": 4.5,
+   "hole_r": 4.6,
+   "depth": 4.0,
+   "proud": 0.6,
+   "shift_toward_front_low": 3.5
+  },
+  "body": {
+   "inner_layer": [
+    44.8,
+    47.2
+   ],
+   "pin_hole_r": 2.6,
+   "eye_hole_r": 11.1
+  },
+  "jaw": {
+   "sector_alpha_closed": [
+    -60.0,
+    5.0
+   ],
+   "pin_hole_r": 2.7,
+   "cap_half_angle_deg": 10.0
+  }
+ }
 }
