@@ -5,6 +5,7 @@ repo: pickup-patchbay
 branch: $BRANCH
 owns:
   - plan-out/
+  - scratch/
 $OWNS
 check: "ls plan-out/*.yaml >/dev/null 2>&1 || { echo 'FAILED: end with a plan-out drop (done, split, ask or gate)'; exit 1; }"
 title: Design task $TASK of $JOB - $TITLE
@@ -51,5 +52,7 @@ timeout_s: 2400
 - **Blocked on a decision only Atom can make:** write an `ask` drop with 2 to 4 options, and stop.
 
 ## Rules
+- Helper scripts and throwaway files (zoom crops, probes, notes) go in `scratch/` at the worktree root. Anything
+  else outside `owns` fails the run, even when the work itself is good.
 Files only through the write and edit tools or Blender. Bash only for `pwd`, `ls` and `git status`. Nothing under
 `/home/atom/dev/`. Do not edit anything outside `owns`.

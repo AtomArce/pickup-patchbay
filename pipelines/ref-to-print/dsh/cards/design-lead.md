@@ -5,6 +5,7 @@ repo: pickup-patchbay
 branch: $BRANCH
 owns:
   - plan-out/
+  - scratch/
   - pipelines/ref-to-print/jobs/$JOB/
 check: "ls plan-out/*.yaml >/dev/null 2>&1 || { echo 'FAILED: a lead turn must leave at least one plan-out/*.yaml drop'; exit 1; }"
 title: Design lead, $JOB ($PHASE, turn $TURN)
@@ -75,6 +76,8 @@ Part tasks must end with a `gate: part` (the task's worker does that). Then writ
 - Otherwise write a `note` that summarises the result and a `phase` drop `set: done`.
 
 ## Rules
+- Helper scripts and throwaway files (zoom crops, probes, notes) go in `scratch/` at the worktree root. Anything
+  else outside `owns` fails the run, even when the work itself is good.
 - Make files only with the write and edit tools, or with Blender save and export. Bash is only for `pwd`, `ls` and
   `git status`.
 - Do not model the final parts yourself; workers do that. A blockout for the spec gate is fine.
