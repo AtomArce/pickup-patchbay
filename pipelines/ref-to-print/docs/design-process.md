@@ -50,7 +50,7 @@ parent: null
 title: Connection design
 kind: spec              # spec|question|model|check|review|fix|verify
 contract: spec.md has a connection table row for every mate in brief.motion, each with method and numbers
-check: uv run python -m r2p.speccheck --job-dir jobs/chain-chomp-v2   # shell command run on the host, or "human"
+check: cd pipelines/ref-to-print && uv run python -m r2p.speccheck --job-dir jobs/chain-chomp-v2   # shell, run from the repo root (host and dsh alike), or "human"
 owns: [jobs/chain-chomp-v2/spec.md]
 deps: []
 status: open            # open|claimed|done|failed|needs_human|blocked

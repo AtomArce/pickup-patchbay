@@ -22,7 +22,10 @@ import yaml
 
 from r2p.state import UserError
 
-ROOT = Path(__file__).resolve().parent.parent  # pipelines/ref-to-print: where task checks run
+ROOT = Path(__file__).resolve().parent.parent  # pipelines/ref-to-print
+# Task checks run from the repo root, the same cwd a dsh card check gets in its worktree, so one
+# check string works in both places (write "cd pipelines/ref-to-print && ..." for pipeline commands).
+CHECK_CWD = ROOT.parent.parent
 PHASES = ["align", "plan", "implement", "verify", "done"]
 KINDS = ["spec", "question", "model", "check", "review", "fix", "verify"]
 GATE_NAMES = ["spec", "part"]
@@ -245,7 +248,7 @@ def _done(plan: Plan, task_id: str, result: str | None, run: bool, by: str = "pl
     t = _live(plan, task_id, "open", "claimed")
     cmd = (t.get("check") or "human").strip()
     if run and cmd != "human":
-        rc, out = run_check(cmd, ROOT)
+        rc, out = run_check(cmd, CHECK_CWD)
         if rc != 0:
             tail = " ".join(out.strip().splitlines()[-3:])[:300]
             t["status"], t["result"] = "failed", f"check failed (exit {rc}): {tail}"

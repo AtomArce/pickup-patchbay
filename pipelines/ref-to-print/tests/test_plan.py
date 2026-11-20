@@ -128,8 +128,9 @@ def test_done_runs_check(jd: Path) -> None:
         plan.done(jd, ok)  # already done
 
 
-def test_check_runs_in_project_root(jd: Path) -> None:
-    t = mk(jd, check="test -f r2p/plan.py")
+def test_check_runs_in_repo_root(jd: Path) -> None:
+    """Same cwd as a dsh card check in its worktree (the pickup-patchbay root)."""
+    t = mk(jd, check="test -f pipelines/ref-to-print/r2p/plan.py")
     assert plan.done(jd, t)["status"] == "done"
 
 
