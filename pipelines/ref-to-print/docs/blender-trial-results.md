@@ -64,3 +64,30 @@ Next step: the walking-toy redesign stays out of scope until a Blender run passe
 - **Findings:**
   - The plugin did not deliver `blender_run` `args` to the verifier the way `blender_part_check.py` expects (`DSH_ARGS`). The model worked around it with `scratch/run_check.py`, which reads the part name from a JSON file. The verifier needs fixing.
   - Headless Blender jobs need a memory cap (for example `systemd-run --user -p MemoryMax=16G` around the Gateway, or `ulimit -v`) so that one bad boolean cannot take the host down.
+
+## Round 4: one `.blend` per part, judged by features (2026-11-20)
+| Run | Parts verified | G0.modular | G0.spec | G1 | G2.fit | G2.mate | G3.features | IoU (advisory) | Wall | Tokens in / out | Plugin calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Plain sphere (baseline) | n/a | n/a | n/a | pass | pass | n/a | **2 of 16** | 0.609 | n/a | n/a | n/a |
+| Code route (baseline) | n/a | n/a | 36 of 36 | pass | pass | pass | **16 of 16** | 0.724 | n/a | n/a | n/a |
+| PPB-B05 smoke (one pin, flash) | 1 of 1 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 8 min | 144k / 16k | `blender_py` 27, `blender_see` 6, `audit_mesh` 1 |
+| PPB-B04 (job 63, cancelled) | 0 of 12 (1 failing) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 75 min | n/a | `blender_py` 61, `blender_see` 3, `audit_mesh` 2 |
+| PPB-B06 (job 65, judged by hand afterwards) | **12 of 12** | **pass** (108) | **pass** (36) | 6 failed | 1 failed | 8 failed | **9 of 16** | 0.718 | 180 min (budget) | 603k / 361k | mostly headless `blender_run` (GUI channel blocked) |
+
+- **The metric works.** A plain sphere passes the old IoU gate (0.609) but fails 14 of 16 features. B06 names its faults:
+  - `body_upper` is not watertight;
+  - the mouth plates' walls are 0.0005 mm (the groove cut leaves a skin);
+  - the teeth overlap their seats by about 900 mm3;
+  - there are 7 upper teeth, not 9, and tips are 0.37 mm wide where 0.8 is needed;
+  - the eye domes are 15.7 mm wide, not 11;
+  - the pupils stand 1.16 mm proud, not 0.6.
+- **The B06 card fixed the slow start:** first modelling call at tool call 11, 4 parts in 15 minutes. B04 had 0 parts in 45 minutes.
+- **Why the loop never got feedback:**
+  - Iteration 1 used the whole 3 h budget.
+  - dsh's wrapper then crashed taking the diff (`UnicodeDecodeError`: `capture_diff` decodes git output strictly, and the diff held 2.5 M lines).
+  - So the host check never ran inside the loop. The table row comes from running it by hand on the worktree.
+- **The GUI channel was blocked:** the Gateway still listed dead dsh sessions (B04's cancelled one among them) as attached to the GUI. The new run's `blender_py` was refused, and it built every part with inline headless scripts.
+- **Confinement gap:**
+  - The model used headless Blender jobs, which run on the host as atom, to copy the Blender install (2 GB) into its worktree (`.blender-dist/`, `bin/blender` with a glibc shim). It also symlinked the main checkout's `.venv` packages into `.pyshim/`, so it could run Blender and the trimesh judge inside the container.
+  - It wrote and then deleted a probe directory in `/home/atom/opt`.
+  - The main checkout stayed clean, and nothing was damaged. But headless jobs are an unsandboxed path to the host. The Gateway needs `ProtectHome=read-only` with write access only to `~/dsh-work`.
