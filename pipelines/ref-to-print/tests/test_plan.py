@@ -409,3 +409,16 @@ def test_cli_done_failing_check_exits_1(jd: Path) -> None:
 def test_main_dispatch(jd: Path) -> None:
     assert cli.main(["plan", "show", "--job-dir", str(jd)]) == 0
     assert cli.main(["plan", "claim", "--job-dir", str(jd), "--task", "T5", "--by", "x"]) == 2
+
+
+def test_align_study_tasks_go_to_workers_and_spec_fixes_stay_with_the_lead(jd: Path) -> None:
+    """Pilot 2026-11-20: the lead did all Align work itself and timed out; study tasks are pulled by workers."""
+    spec = mk(jd, title="spec", kind="spec", check="human")
+    cams = mk(jd, title="match cameras", kind="study", parent=spec, check="true")
+    fix = mk(jd, title="Fix: spec", kind="fix", parent=spec, check="human")
+    assert plan.next_task(jd, worker=True)["id"] == cams  # study runs in align, for a worker
+    p = plan.load(jd)
+    assert plan.is_lead_work(p, p.get(fix)) and not plan.is_lead_work(p, p.get(cams))
+    plan.claim(jd, cams, "w")
+    assert plan.next_task(jd, worker=True) is None  # the spec fix is the lead's
+    assert plan.next_task(jd)["id"] in (spec, fix)

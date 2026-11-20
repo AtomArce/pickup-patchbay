@@ -48,7 +48,7 @@ created: 2026-11-20T14:00:00Z
 id: T1
 parent: null
 title: Connection design
-kind: spec              # spec|question|model|check|review|fix|verify
+kind: spec              # spec|question|study|model|check|review|fix|verify  (lead: spec, question, verify; workers: the rest)
 contract: spec.md has a connection table row for every mate in brief.motion, each with method and numbers
 check: cd pipelines/ref-to-print && uv run python -m r2p.speccheck --job-dir jobs/chain-chomp-v2   # shell, run from the repo root (host and dsh alike), or "human"
 owns: [jobs/chain-chomp-v2/spec.md]

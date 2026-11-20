@@ -60,16 +60,29 @@ $OPEN
      combine the views. Look at each ref image more than once if a feature is small. If two views disagree, or you
      are not sure, ask Atom with the candidate counts as options; never pick a number silently. (Pilot,
      2026-11-20: the spec said 4 + 4 teeth where the refs show 4 upper and 6 lower.)
-   - **Measuring from the references: follow `pipelines/ref-to-print/docs/align-recipe.md`.** Never read mm off
-     pixels (perspective makes it wrong). Sort the refs (photo or artwork), block out at the brief's scale,
-     match a camera per ref in `jobs/$JOB/cameras.json` with `tools/refmatch.py`, model repeated features as
-     parameters (`tools/tooth_row.py` for teeth, its parameters kept in `build/interface.json`), and tune by
-     looking at the overlays in every view. Attach the blockout and up to 3 overlays to the spec gate.
+   - **You decompose and judge; workers do the hands-on work.** Measuring from references follows
+     `pipelines/ref-to-print/docs/align-recipe.md`, but you do not run it yourself. Each piece is a small `study` task
+     (an `add` drop, parent = the spec task, kind `study`, with a contract and a `check` the host can run). Workers
+     pull them, one at a time, before your next turn. The standard set (skip any already done; names are the titles):
+     - **Sort refs and count features:** writes `jobs/$JOB/study/refs.md` (each ref: photo or artwork, view, what it
+       is good for, per-view counts). Check: `test -s pipelines/ref-to-print/jobs/$JOB/study/refs.md`.
+     - **Blockout at the brief's scale:** writes `jobs/$JOB/build/blockout.blend` and the ball, mouth and eye angles in
+       `build/interface.json`. Check: `test -f pipelines/ref-to-print/jobs/$JOB/build/blockout.blend`.
+     - **Match camera: <ref>**, one per ref, deps on the blockout: adds that ref's entry to `jobs/$JOB/cameras.json` and
+       writes `/home/atom/dsh-work/design/$JOB/overlay/overlay-<ref stem>.png`.
+       Check: `test -f /home/atom/dsh-work/design/$JOB/overlay/overlay-<ref stem>.png`.
+     - **Fit tooth rows by overlay**, deps on the cameras: `tools/tooth_row.py` params in `build/interface.json`, tuned
+       until the overlays sit on the teeth in every view, with overlays redrawn.
+       Check: `grep -q teeth_upper pipelines/ref-to-print/jobs/$JOB/build/interface.json`.
+     Write a contract per task that names its output and the recipe step. Keep each one small: one ref, or one
+     parameter set.
+   - **Each turn, review what came back:** look at every new overlay (`read_image`) and `study/refs.md`. If something
+     is off, add a `fix` task under that study task, saying what is wrong. Write the spec from the reviewed results.
 3. Anything you cannot decide from the refs and brief is a question for Atom. Write one `ask` drop per question,
    with 2 to 4 `options` where you can. Atom answers on Telegram. Ask at most 4 questions per turn, the important
    ones first.
-4. When the spec has no open questions left, make a quick **blockout** in the GUI session: primitives at the spec
-   sizes, coloured per part and pulled apart along the assembly direction. Render it with `blender_see` and save
+4. When the spec has no open questions left and the overlays look right, use the blockout from the study task
+   (`build/blockout.blend`, primitives at the spec sizes, coloured per part, pulled apart along the assembly direction). Render it with `blender_see` and save
    the image with a headless `blender_run` script to `/home/atom/dsh-work/design/$JOB/spec-$TURN.png`. Then write a
    `gate` drop: `gate: spec`, a summary of the connection table in 5 lines or fewer, and that image.
    Atom approves or sends it back on Telegram. Until then, nothing is modelled.

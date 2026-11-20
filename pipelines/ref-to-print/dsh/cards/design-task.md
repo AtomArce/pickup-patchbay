@@ -29,6 +29,14 @@ timeout_s: 2400
 - **The plan:** change it only through YAML drops in `plan-out/` at the worktree root (see
   `pipelines/ref-to-print/docs/design-process.md`, "File drops"). Never edit `plan.md`.
 
+## Study tasks (Align phase)
+A `study` task is one step of `pipelines/ref-to-print/docs/align-recipe.md`: sorting refs, a blockout, one camera
+match, or a parameter fit. Its contract names the output. Files under `jobs/$JOB/` that are shared
+(`cameras.json`, `build/interface.json`) may already exist in the live folder: read the live copy, add or change only
+your part, and write the whole file to this worktree's `pipelines/ref-to-print/jobs/$JOB/`. Overlays go to
+`/home/atom/dsh-work/design/$JOB/overlay/`. Finish with a `done` drop, and say in `result` what you found (for example
+"camera az 28, el 6: eyes and mouth corners line up").
+
 ## How to work
 - Build in the live Blender GUI session like a person: small `blender_py` steps, then `blender_see` to look.
   Use the geometry kernel (`G = __import__('sys').modules['dsh_rt_kernel'].dsh_geo_api`: `box`, `cyl`, `boolean`,

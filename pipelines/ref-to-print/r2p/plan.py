@@ -27,12 +27,15 @@ ROOT = Path(__file__).resolve().parent.parent  # pipelines/ref-to-print
 # check string works in both places (write "cd pipelines/ref-to-print && ..." for pipeline commands).
 CHECK_CWD = ROOT.parent.parent
 PHASES = ["align", "plan", "implement", "verify", "done"]
-KINDS = ["spec", "question", "model", "check", "review", "fix", "verify"]
+KINDS = ["spec", "question", "study", "model", "check", "review", "fix", "verify"]
+# The lead does spec, question and verify tasks (and fixes under a spec task); workers pull the rest.
+LEAD_KINDS = {"spec", "question", "verify"}
 GATE_NAMES = ["spec", "part"]
 LEADS = ["dsh:flash-q4", "dsh:flash", "dsh:deepseek", "claude"]
 # Which kinds may be pulled in each phase. `plan` belongs to the lead; `done` has no work.
 PHASE_KINDS: dict[str, set[str]] = {
-    "align": {"spec", "question"}, "plan": set(), "implement": set(KINDS),
+    # align: the lead's spec work, plus `study` tasks (references, cameras, blockout, parameter fits) that workers pull
+    "align": {"spec", "question", "study", "check", "fix"}, "plan": set(), "implement": set(KINDS),
     "verify": {"verify", "check", "fix", "review"}, "done": set(),
 }
 TASK_KEYS = ["id", "parent", "title", "kind", "contract", "check", "owns", "deps", "status",
@@ -197,6 +200,14 @@ def is_ready(plan: Plan, t: dict[str, Any]) -> bool:
     return par is None or plan.get(par)["status"] not in ("needs_human", "failed")
 
 
+def is_lead_work(plan: Plan, t: dict[str, Any]) -> bool:
+    """spec/question/verify tasks, and any fix whose parent is lead work (e.g. a spec sent back at its gate)."""
+    if t["kind"] in LEAD_KINDS:
+        return True
+    par = t.get("parent")
+    return t["kind"] == "fix" and par is not None and is_lead_work(plan, plan.get(par))
+
+
 def _next(plan: Plan) -> dict[str, Any] | None:
     ready = [t for t in plan.tasks if is_ready(plan, t)]
     return min(ready, key=lambda t: natural_key(t["id"])) if ready else None
@@ -282,8 +293,13 @@ def init(job_dir: Path, lead: str = "dsh:flash-q4", gates: list[str] | None = No
         return plan
 
 
-def next_task(job_dir: Path) -> dict[str, Any] | None:
-    return _next(load(job_dir))
+def next_task(job_dir: Path, worker: bool = False) -> dict[str, Any] | None:
+    """The next ready task; `worker=True` skips lead work (spec, question, verify, and fixes to them)."""
+    plan = load(job_dir)
+    if not worker:
+        return _next(plan)
+    ready = [t for t in plan.tasks if is_ready(plan, t) and not is_lead_work(plan, t)]
+    return min(ready, key=lambda t: natural_key(t["id"])) if ready else None
 
 
 def claim(job_dir: Path, task_id: str, by: str) -> dict[str, Any]:
@@ -560,7 +576,7 @@ def add_parser(sub: Any) -> None:
     verb("init", ("--lead", {"default": "dsh:flash-q4"}), ("--gates", {"nargs": "*", "default": None}),
          ("--max-tasks", {"type": int, "default": 300}), ("--max-depth", {"type": int, "default": 10}))
     verb("show")
-    verb("next")
+    verb("next", ("--worker", {"action": "store_true", "help": "skip lead work (spec/question/verify and their fixes)"}))
     verb("claim", task, ("--by", {"required": True}))
     verb("done", task, ("--result", {"default": None}), ("--no-check", {"action": "store_true"}), by)
     verb("fail", task, ("--result", {"required": True}), by)
@@ -593,7 +609,7 @@ def run(a: argparse.Namespace) -> int:
         p = load(jd)
         out = {"header": p.header, "tasks": p.tasks}
     elif c == "next":
-        out = next_task(jd)
+        out = next_task(jd, a.worker)
     elif c == "claim":
         out = claim(jd, a.task, a.by)
     elif c == "done":
