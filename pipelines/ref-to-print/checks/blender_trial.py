@@ -3,11 +3,15 @@
 Usage:
     python -m checks.blender_trial --job-dir DIR [--min-iou 0.6] [--ref refs/ref-side.png]
                                    [--view side] [--out FILE] [--require-modular] [--blender PATH]
+                                   [--spec checks/chomp_part_spec.json]
 
 Stages, all run even when an earlier one fails (so a loop sees every failure at once):
     G0.modular  (with --require-modular, or whenever DIR/build/ exists) each part has its own
              build/<part>.py, no script uses a sibling or another part's file, and each script run
              alone with only interface.json reproduces DIR/parts/<part>.stl (see docs/blender-route.md)
+    G0.spec  (with --spec FILE) every part the spec names is in parts.manifest.json with its STL, its
+             bbox within the spec's bbox_tol_mm per axis, its volume within volume_tol, its triangles
+             under max_triangles (checks/chomp_part_spec.json is the Chain Chomp head's spec)
     G1.mesh  checks.mesh_check on form.manifest.json (watertight, winding, volume, brief limits)
     G2.fit   checks.fit_check on parts.manifest.json
     G2.mate  checks.mate_check on parts.manifest.json
@@ -217,6 +221,42 @@ def modular_stage(job_dir: Path, blender: str, names: list[str]) -> dict[str, An
     return {"passed": passed, "exit_code": EXIT_PASS if passed else EXIT_FAIL, "results": results}
 
 
+def spec_stage(job_dir: Path, spec: dict[str, Any]) -> dict[str, Any]:
+    """G0.spec: each spec part exists in parts.manifest.json and its STL lies near the spec's bbox and volume."""
+    listed = {p["name"]: p for p in load_json(job_dir / "parts.manifest.json")["parts"]}
+    tol, vtol = float(spec.get("bbox_tol_mm", 3.0)), float(spec.get("volume_tol", 0.25))
+    max_tri = int(spec.get("max_triangles", 20000))
+    results: list[dict[str, Any]] = []
+    for name, want in spec["parts"].items():
+        entry = listed.get(name)
+        if entry is None:
+            results.append(result(name, "listed", False, note="not in parts.manifest.json (the spec needs every part)"))
+            continue
+        stl = job_dir / entry.get("stl", f"parts/{name}.stl")
+        if not stl.is_file():
+            results.append(result(name, "listed", False, note=f"no {stl.relative_to(job_dir)}"))
+            continue
+        try:
+            mesh = trimesh.load(stl, force="mesh")
+        except Exception as exc:  # unreadable mesh: a failed rule, never bad usage
+            results.append(result(name, "listed", False, note=f"cannot read {stl.name}: {exc}"))
+            continue
+        lo, hi = mesh.bounds
+        worst = max(max(abs(lo[i] - want["bbox_mm"]["min"][i]), abs(hi[i] - want["bbox_mm"]["max"][i])) for i in range(3))
+        results.append(result(name, "spec_bbox", worst <= tol, round(float(worst), 3), tol, "mm",
+                              f"bbox {[round(float(v), 1) for v in lo]}..{[round(float(v), 1) for v in hi]}, spec "
+                              f"{want['bbox_mm']['min']}..{want['bbox_mm']['max']}"))
+        vol, ev = abs(float(mesh.volume)), float(want["volume_mm3"])
+        results.append(result(name, "spec_volume", abs(vol - ev) <= vtol * ev, round(vol, 1), ev, "mm3",
+                              f"within {vtol:.0%} of the spec"))
+        results.append(result(name, "spec_triangles", len(mesh.faces) <= max_tri, len(mesh.faces), max_tri))
+    extra = sorted(set(listed) - set(spec["parts"]))
+    if extra:
+        results.append(result("parts", "spec_only", False, note=f"not in the spec: {', '.join(extra)}"))
+    passed = all(r["passed"] for r in results)
+    return {"passed": passed, "exit_code": EXIT_PASS if passed else EXIT_FAIL, "results": results}
+
+
 def run(args: argparse.Namespace) -> int:
     job_dir: Path = args.job_dir
     reports = job_dir / "reports"
@@ -241,6 +281,8 @@ def run(args: argparse.Namespace) -> int:
         blender = args.blender or os.environ.get("R2P_BLENDER") or DEFAULT_BLENDER
         names = [p["name"] for p in load_json(job_dir / "parts.manifest.json")["parts"]]
         stages["G0.modular"] = modular_stage(job_dir, blender, names)
+    if args.spec:
+        stages["G0.spec"] = spec_stage(job_dir, load_json(args.spec))
     stages |= {
         "G1.mesh": run_stage("form", mesh_check.main, ["--job-dir", d, "--manifest", "form"],
                              reports / "trial.G1.mesh.json"),
@@ -303,6 +345,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--require-modular", action="store_true",
                         help="run G0.modular and fail when DIR/build/ is missing (it also runs whenever build/ exists)")
     parser.add_argument("--blender", help="Blender executable (else env R2P_BLENDER, else " + DEFAULT_BLENDER + ")")
+    parser.add_argument("--spec", type=Path, help="part spec JSON (bbox, volume per part); adds stage G0.spec")
     parser.add_argument("--out", type=Path, help="write trial.json here instead of DIR/reports/trial.json")
     try:
         args = parser.parse_args(argv)

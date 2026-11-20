@@ -198,3 +198,35 @@ def test_isolated_build_with_real_blender(tmp_path):
     assert stage["passed"] is False
     assert bad and all(m.startswith("big:") for m in bad)
     assert any("isolated_bbox_Z" in m for m in bad)
+
+
+def spec_for(job: Path, **over) -> Path:
+    """A spec that matches the fixture's two boxes exactly."""
+    parts = {}
+    for name in ("big", "small"):
+        m = trimesh.load(job / "parts" / f"{name}.stl", force="mesh")
+        parts[name] = {"bbox_mm": {"min": m.bounds[0].tolist(), "max": m.bounds[1].tolist()},
+                       "volume_mm3": float(m.volume)}
+    doc = {"bbox_tol_mm": 1.0, "volume_tol": 0.1, "max_triangles": 20000, "parts": parts, **over}
+    path = job / "spec.json"
+    path.write_text(json.dumps(doc))
+    return path
+
+
+def test_spec_stage_passes_on_matching_parts(job):
+    assert trial(job, "--spec", str(spec_for(job))) == 0
+    doc = json.loads((job / "reports" / "trial.json").read_text())
+    assert doc["stages"]["G0.spec"]["passed"] is True
+
+
+def test_spec_stage_names_wrong_size_missing_and_extra_parts(job, capsys):
+    path = spec_for(job)
+    doc = json.loads(path.read_text())
+    doc["parts"]["big"]["bbox_mm"]["max"][0] += 5          # big is now 5 mm too short in x
+    doc["parts"]["big"]["volume_mm3"] *= 2                 # and half the volume
+    doc["parts"]["eye"] = doc["parts"].pop("small")        # small is not in the spec, eye is not built
+    path.write_text(json.dumps(doc))
+    assert trial(job, "--spec", str(path)) == 1
+    out = capsys.readouterr().out
+    assert "G0.spec: big: spec_bbox" in out and "G0.spec: big: spec_volume" in out
+    assert "G0.spec: eye: listed" in out and "not in the spec: small" in out

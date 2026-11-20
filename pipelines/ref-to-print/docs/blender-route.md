@@ -57,3 +57,10 @@ The Blender-made design must be modular and its subcomponents independent. The c
 Why: parts stay independent and share only `interface.json`, so each can be rebuilt alone. A loop can then fix one part without breaking the others, and later jobs (a walking toy, say) can reuse parts.
 
 The judge enforces it as stage `G0.modular`, run with `--require-modular` (and whenever `DIR/build/` exists). It checks the static rules, then runs every script in a fresh temp folder holding only that script and `interface.json` (cwd there, 60 s timeout, 4 in parallel) and compares the STL with `parts/<part>.stl`: bbox within 0.05 mm per axis, volume within 1% (bbox only if either mesh is not watertight). Blender is `--blender PATH`, else env `R2P_BLENDER`, else `/home/atom/opt/blender-4.2/blender`; if that is not executable the stage fails with "blender not found at ...". A missing `build/` with `--require-modular` fails with "no build/ folder: each part needs build/<part>.py (see docs/blender-route.md#modular-build)".
+
+## Seeded run (PPB-B03)
+After PPB-B01 and PPB-B02 spent their budgets measuring the reference ([results](blender-trial-results.md)), the third card (`dsh/cards/chomp-blender-seeded.md`) is seeded and staged:
+- **Seed:** `jobs/chain-chomp-blender/build/interface.json` is committed with the code route's numbers (`gen/head.py`).
+- **Spec:** `checks/chomp_part_spec.json` gives the target bbox and volume of each of the 12 parts, from the code-route baseline. The judge's `--spec` flag adds stage `G0.spec` to check them.
+- **Verifier between steps:** `checks/blender_part_check.py` is pure bpy, because dsh-staging has no trimesh. The model runs it after each part through `blender_run` headless, with `args` arriving in env `DSH_ARGS`. It rebuilds the part alone, then checks watertightness, normals, triangles, the spec bbox and volume, and the match with `parts/<part>.stl`.
+- **Model:** `model: flash-q4` (UD-Q4_K_XL, engine swapped by the worker) with `reasoning: high`, a dsh card field added on `blender-staging`.

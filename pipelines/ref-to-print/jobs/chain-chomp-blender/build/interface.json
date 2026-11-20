@@ -1,0 +1,117 @@
+{
+ "_about": "Seed for PPB-B03, the numbers of the code route's design (gen/head.py, which passes every check). Frame: ball centre at the origin, +X is the face, +Z up, mm. alpha = angle in the XZ plane from +X towards +Z (alpha 0 = front of the mouth plane, -90 = straight down). The jaw turns about the Y axis through the origin; +angle drops the front of the jaw. Shared numbers only; each build/<part>.py reads this file and nothing else.",
+ "units": "mm",
+ "up_axis": "Z",
+ "ball": {
+  "R": 50.0,
+  "wall": 2.4,
+  "r_wall": 47.6,
+  "inner_layer_r_out": 47.2,
+  "inner_layer_r_in": 44.8
+ },
+ "clearance_mm": 0.3,
+ "gap_extra_mm": 0.1,
+ "glue_gap_mm": 0.1,
+ "moving_gap_mm": 0.4,
+ "hinge": {
+  "axis_origin": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "axis_direction": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "rest_deg": 25.0,
+  "max_deg": 65.0,
+  "range_deg": [
+   0.0,
+   40.0
+  ],
+  "pin_r": 2.5,
+  "pin_y_inner": 43.3,
+  "pin_y_outer": 49.7372,
+  "body_pin_hole_r": 2.6,
+  "jaw_pin_hole_r": 2.9,
+  "pin_hole_y_from": 41.8,
+  "pin_hole_y_to": 51.0
+ },
+ "body_upper": {
+  "outer_keep": "z >= moving_gap/2, plus the wedge alpha 175..(360 + back_edge)",
+  "back_edge_alpha": -130.0,
+  "inner_band_alpha": [
+   -136.0,
+   -81.0
+  ],
+  "bridge_alpha": [
+   -136.0,
+   -130.0
+  ],
+  "bridge_r": [
+   48.1,
+   45.1
+  ],
+  "cap_hole_deg": 11.0,
+  "inner_cap_deg": 15.0,
+  "chain_ring": {
+   "dir_alpha": 190.0,
+   "distance": 57.5,
+   "major_r": 8.0,
+   "minor_r": 2.5,
+   "axis": "Y"
+  }
+ },
+ "jaw_lower": {
+  "closed_frame": "outer shell with z <= -moving_gap/2 and alpha -60..5, plus a cap of half-angle cap_deg round each Y pole; then rotate +rest_deg about Y",
+  "span_deg": 60.0,
+  "cap_deg": 10.0
+ },
+ "mouth": {
+  "plate_t": 3.2,
+  "strip_w": 7.0,
+  "strip_t": 1.4,
+  "plate_x_min": 1.0,
+  "y_lim": 42.442
+ },
+ "teeth": {
+  "n_upper": 9,
+  "n_lower": 8,
+  "lower_staggered_half_pitch": true,
+  "spread_deg": 55.0,
+  "tooth_reach_deg": 21.0,
+  "edge_round_r": 0.7,
+  "half_width_frac_of_pitch": 0.42
+ },
+ "eye": {
+  "r": 11.0,
+  "flange_t": 1.4,
+  "flange_extra_r": 1.5,
+  "bulge": 3.0,
+  "elevation_deg": 28.0,
+  "azimuth_deg": 48.0,
+  "left_is_plus_y": true,
+  "hole_r": 11.1
+ },
+ "pupil": {
+  "r": 4.5,
+  "shift": 3.5,
+  "depth": 4.0,
+  "proud": 0.6
+ },
+ "part_list": [
+  "body_upper",
+  "jaw_lower",
+  "hinge_pin_left",
+  "hinge_pin_right",
+  "mouth_roof",
+  "mouth_floor",
+  "teeth_upper",
+  "teeth_lower",
+  "eye_left",
+  "eye_right",
+  "pupil_left",
+  "pupil_right"
+ ]
+}

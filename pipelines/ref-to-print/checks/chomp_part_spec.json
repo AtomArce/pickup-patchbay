@@ -1,0 +1,372 @@
+{
+ "schema": "chomp.part_spec/1",
+ "source": "code route gen/head.py, baseline that passes G1, G2 and IoU 0.724 (2026-11-19)",
+ "bbox_tol_mm": 3.0,
+ "volume_tol": 0.25,
+ "max_triangles": 20000,
+ "parts": {
+  "body_upper": {
+   "colour": "black",
+   "bbox_mm": {
+    "min": [
+     -67.13,
+     -49.08,
+     -47.2
+    ],
+    "max": [
+     49.99,
+     49.08,
+     50.0
+    ]
+   },
+   "volume_mm3": 55606.2,
+   "print_up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "baseline_triangles": 15012
+  },
+  "jaw_lower": {
+   "colour": "black",
+   "bbox_mm": {
+    "min": [
+     -8.67,
+     -49.9,
+     -49.76
+    ],
+    "max": [
+     45.22,
+     49.9,
+     8.66
+    ]
+   },
+   "volume_mm3": 12661.2,
+   "print_up": [
+    -0.4226,
+    0.0,
+    -0.9063
+   ],
+   "baseline_triangles": 3488
+  },
+  "hinge_pin_left": {
+   "colour": "black",
+   "bbox_mm": {
+    "min": [
+     -2.5,
+     43.3,
+     -2.5
+    ],
+    "max": [
+     2.5,
+     49.74,
+     2.5
+    ]
+   },
+   "volume_mm3": 126.2,
+   "print_up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "baseline_triangles": 256
+  },
+  "hinge_pin_right": {
+   "colour": "black",
+   "bbox_mm": {
+    "min": [
+     -2.5,
+     -49.74,
+     -2.5
+    ],
+    "max": [
+     2.5,
+     -43.3,
+     2.5
+    ]
+   },
+   "volume_mm3": 126.2,
+   "print_up": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "baseline_triangles": 256
+  },
+  "mouth_roof": {
+   "colour": "red",
+   "bbox_mm": {
+    "min": [
+     1.0,
+     -42.44,
+     0.2
+    ],
+    "max": [
+     47.38,
+     42.44,
+     3.4
+    ]
+   },
+   "volume_mm3": 9512.0,
+   "print_up": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "baseline_triangles": 552
+  },
+  "mouth_floor": {
+   "colour": "red",
+   "bbox_mm": {
+    "min": [
+     -0.53,
+     -42.44,
+     -23.1
+    ],
+    "max": [
+     42.85,
+     42.44,
+     -0.6
+    ]
+   },
+   "volume_mm3": 9629.2,
+   "print_up": [
+    0.4226,
+    -0.0,
+    0.9063
+   ],
+   "baseline_triangles": 520
+  },
+  "teeth_upper": {
+   "colour": "white",
+   "bbox_mm": {
+    "min": [
+     18.62,
+     -40.26,
+     -15.06
+    ],
+    "max": [
+     45.88,
+     40.26,
+     1.8
+    ]
+   },
+   "volume_mm3": 2570.2,
+   "print_up": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "baseline_triangles": 1824
+  },
+  "teeth_lower": {
+   "colour": "white",
+   "bbox_mm": {
+    "min": [
+     19.78,
+     -37.34,
+     -20.84
+    ],
+    "max": [
+     43.21,
+     37.34,
+     -2.39
+    ]
+   },
+   "volume_mm3": 2357.4,
+   "print_up": [
+    0.4226,
+    -0.0,
+    0.9063
+   ],
+   "baseline_triangles": 1636
+  },
+  "eye_left": {
+   "colour": "white",
+   "bbox_mm": {
+    "min": [
+     16.17,
+     19.72,
+     9.82
+    ],
+    "max": [
+     38.04,
+     40.7,
+     32.89
+    ]
+   },
+   "volume_mm3": 2487.8,
+   "print_up": [
+    -0.5908,
+    -0.6562,
+    -0.4695
+   ],
+   "baseline_triangles": 2798
+  },
+  "eye_right": {
+   "colour": "white",
+   "bbox_mm": {
+    "min": [
+     16.17,
+     -40.7,
+     9.82
+    ],
+    "max": [
+     38.04,
+     -19.72,
+     32.89
+    ]
+   },
+   "volume_mm3": 2487.8,
+   "print_up": [
+    -0.5908,
+    0.6562,
+    -0.4695
+   ],
+   "baseline_triangles": 2790
+  },
+  "pupil_left": {
+   "colour": "black",
+   "bbox_mm": {
+    "min": [
+     27.77,
+     27.65,
+     17.06
+    ],
+    "max": [
+     36.91,
+     37.28,
+     26.9
+    ]
+   },
+   "volume_mm3": 274.3,
+   "print_up": [
+    -0.5908,
+    -0.6562,
+    -0.4695
+   ],
+   "baseline_triangles": 376
+  },
+  "pupil_right": {
+   "colour": "black",
+   "bbox_mm": {
+    "min": [
+     27.77,
+     -37.28,
+     17.06
+    ],
+    "max": [
+     36.91,
+     -27.65,
+     26.9
+    ]
+   },
+   "volume_mm3": 274.3,
+   "print_up": [
+    -0.5908,
+    0.6562,
+    -0.4695
+   ],
+   "baseline_triangles": 378
+  }
+ },
+ "mates": [
+  {
+   "name": "jaw_hinge",
+   "type": "hinge",
+   "a": "body_upper",
+   "b": "jaw_lower",
+   "clearance_mm": 0.3,
+   "axis_origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis_direction": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range_deg": [
+    0.0,
+    40.0
+   ]
+  },
+  {
+   "name": "pin_left_in_upper",
+   "type": "fixed",
+   "a": "body_upper",
+   "b": "hinge_pin_left",
+   "clearance_mm": 0
+  },
+  {
+   "name": "pin_left_in_jaw",
+   "type": "link",
+   "a": "hinge_pin_left",
+   "b": "jaw_lower",
+   "clearance_mm": 0.24
+  },
+  {
+   "name": "pin_right_in_upper",
+   "type": "fixed",
+   "a": "body_upper",
+   "b": "hinge_pin_right",
+   "clearance_mm": 0
+  },
+  {
+   "name": "pin_right_in_jaw",
+   "type": "link",
+   "a": "hinge_pin_right",
+   "b": "jaw_lower",
+   "clearance_mm": 0.24
+  },
+  {
+   "name": "mouth_roof_seat",
+   "type": "fixed",
+   "a": "body_upper",
+   "b": "mouth_roof"
+  },
+  {
+   "name": "mouth_floor_seat",
+   "type": "fixed",
+   "a": "jaw_lower",
+   "b": "mouth_floor"
+  },
+  {
+   "name": "teeth_upper_seat",
+   "type": "fixed",
+   "a": "mouth_roof",
+   "b": "teeth_upper"
+  },
+  {
+   "name": "teeth_lower_seat",
+   "type": "fixed",
+   "a": "mouth_floor",
+   "b": "teeth_lower"
+  },
+  {
+   "name": "eye_left_seat",
+   "type": "fixed",
+   "a": "body_upper",
+   "b": "eye_left"
+  },
+  {
+   "name": "eye_right_seat",
+   "type": "fixed",
+   "a": "body_upper",
+   "b": "eye_right"
+  },
+  {
+   "name": "pupil_left_seat",
+   "type": "fixed",
+   "a": "eye_left",
+   "b": "pupil_left"
+  },
+  {
+   "name": "pupil_right_seat",
+   "type": "fixed",
+   "a": "eye_right",
+   "b": "pupil_right"
+  }
+ ]
+}
