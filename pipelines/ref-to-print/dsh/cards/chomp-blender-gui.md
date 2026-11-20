@@ -74,13 +74,15 @@ Limits that keep memory low:
    it. Set the custom property `interface_keys` to the interface keys you used.
 3. `blender_see` to look at it, then `audit_mesh`.
 4. Save `<W>/pipelines/ref-to-print/jobs/chain-chomp-blender/build/<part>.blend` (absolute path; `W` = `pwd`).
-5. Export: `blender_run(action="submit", kind="headless", file="<W>/.../build/<part>.blend", script_file="<W>/pipelines/ref-to-print/checks/blend_export.py", env={"R2P_PART_ARGS": "--part <part> --out <W>/pipelines/ref-to-print/jobs/chain-chomp-blender/parts"})`, then collect it.
-6. Verify: `blender_run(action="submit", kind="headless", script_file="<W>/pipelines/ref-to-print/checks/blender_part_check.py", env={"R2P_PART_ARGS": "--job-dir <W>/pipelines/ref-to-print/jobs/chain-chomp-blender --part <part>"})`,
-   then collect it and read `VERIFY <part> PASS|FAIL`. On FAIL, reopen the `.blend` in the GUI
-   (`bpy.ops.wm.open_mainfile`), fix it, and save, export and verify again. After 3 failures, note the part in
-   `jobs/chain-chomp-blender/NOTES.md` and move on.
-
-The plugin drops `blender_run`'s `args` field. Always pass arguments in `env` as `R2P_PART_ARGS`.
+5. Export, with an inline script. Through `blender_run`, neither `args` nor `env` reaches the script (PPB-B05
+   showed both arrive as `None`), so set `sys.argv` yourself and run our script with `runpy`:
+   `blender_run(action="submit", kind="headless", file="<W>/pipelines/ref-to-print/jobs/chain-chomp-blender/build/<part>.blend", script="import sys, runpy\nsys.argv = [sys.argv[0], '--', '--part', '<part>', '--out', '<W>/pipelines/ref-to-print/jobs/chain-chomp-blender/parts']\nrunpy.run_path('<W>/pipelines/ref-to-print/checks/blend_export.py', run_name='__main__')")`,
+   then `blender_run(action="wait", id=...)` and `collect`. Look for `EXPORTED`.
+6. Verify the same way:
+   `blender_run(action="submit", kind="headless", script="import sys, runpy\nsys.argv = [sys.argv[0], '--', '--job-dir', '<W>/pipelines/ref-to-print/jobs/chain-chomp-blender', '--part', '<part>']\nrunpy.run_path('<W>/pipelines/ref-to-print/checks/blender_part_check.py', run_name='__main__')")`,
+   then wait, collect, and read `VERIFY <part> PASS|FAIL`. A FAIL also makes the job exit 1, which is expected. On
+   FAIL, reopen the `.blend` in the GUI (`bpy.ops.wm.open_mainfile`), fix it, and save, export and verify again.
+   After 3 failures, note the part in `jobs/chain-chomp-blender/NOTES.md` and move on.
 
 ## Manifests and forms (after the first part passes, extend as you go)
 - `parts.manifest.json` (contract `contracts/parts.manifest.schema.json`): job `chain-chomp-blender`, units mm,
