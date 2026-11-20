@@ -64,3 +64,35 @@ After PPB-B01 and PPB-B02 spent their budgets measuring the reference ([results]
 - **Spec:** `checks/chomp_part_spec.json` gives the target bbox and volume of each of the 12 parts, from the code-route baseline. The judge's `--spec` flag adds stage `G0.spec` to check them.
 - **Verifier between steps:** `checks/blender_part_check.py` is pure bpy, because dsh-staging has no trimesh. The model runs it after each part through `blender_run` headless, with `args` arriving in env `DSH_ARGS`. It rebuilds the part alone, then checks watertightness, normals, triangles, the spec bbox and volume, and the match with `parts/<part>.stl`.
 - **Model:** `model: flash-q4` (UD-Q4_K_XL, engine swapped by the worker) with `reasoning: high`, a dsh card field added on `blender-staging`.
+
+## Round 4 contract (PPB-B04): one `.blend` per part, judged by features
+The model now builds parts in the live session, with primitives, modifiers, edit-mode tools and the plugin's ops, instead of writing CSG scripts. Lanes A, B and C build against this section and do not edit it.
+
+**Part file.** `jobs/<job>/build/<part>.blend`, one per part in `parts.manifest.json`.
+- It has exactly one visible mesh object, named `CHOMP_<part>`, and that object is the part. Modifiers may stay live; the export applies them.
+- Helper and cutter objects live in a collection named `cutters`, hidden for viewport and render. They are never exported.
+- Units: `scene.unit_settings.system = 'METRIC'`, `scale_length = 0.001`, `length_unit = 'MILLIMETERS'`, so 1 BU = 1 mm. Z up.
+- The object's custom property `interface_keys` lists the `interface.json` keys the part uses, for example `["ball.R", "hinge.pin_r"]`.
+
+**Independence.**
+- `bpy.data.libraries` is empty: nothing is linked or appended at load.
+- No text block runs code that imports or execs.
+- No other part's `.blend`, STL or OBJ is referenced.
+- The only shared data is `build/interface.json`, at most 16 KB.
+
+**Export.** `checks/blend_export.py` exports a part without a GUI:
+- `blender -b build/<part>.blend --factory-startup --python checks/blend_export.py -- --part <part> --out DIR` writes `DIR/<part>.stl` from the evaluated mesh of `CHOMP_<part>`, in mm and Z up, then prints `EXPORTED <path> tris=<n>`. It exits 1 with a reason if the object is missing.
+- `--inspect` prints one JSON line `INSPECT {...}` with `libraries`, `visible_meshes`, `units`, `text_blocks` and `modifiers`, and exports nothing.
+
+**Plugin arguments.** The plugin's `blender_run` `args` field is a string, and jobs drop it (`lib/runtime/execution/jobs/script/args.js` keeps only arrays). Pass arguments in `env`, for example `env={"R2P_PART_ARGS": "--job-dir <abs> --part <name>"}`. Our scripts read their arguments in this order: after `--`, then `R2P_PART_ARGS` (shell words), then `DSH_ARGS` if it is a non-empty JSON array.
+
+**Features** (`checks/chomp_features.json`, `checks.feature_check`, judge stage `G3.features`):
+`{"schema": "chomp.features/1", "features": [{"name", "parts": [...], "measure": "<kind>", "target", "tol", "unit", "source"}]}`.
+- `measure` is one of `sphere_diameter`, `jaw_rest_angle`, `tooth_count`, `tooth_reach_deg`, `tip_width_min`, `eye_direction`, `eye_radius`, `pupil_proud`, `min_wall`, `pin_on_axis`.
+- `source` is `brief`, `interface` or `code-route`.
+- Each result is a `checks.report.result` whose part is the feature name, rule the measure, and value, limit and note filled.
+- `python -m checks.feature_check --job-dir DIR [--features FILE] [--out FILE]` exits 0 when every feature passes, 1 when one fails, and 2 on bad input.
+
+**IoU.** `G2.iou` stays in the report as advisory. It fails the run only when `--min-iou` is given explicitly.
+
+**Memory.** `dsh-blender-gateway.service` runs with `MemoryMax=20G`, `MemorySwapMax=0` and `OOMPolicy=continue`. A runaway job is killed alone; verified 2026-11-19 with a 24 GB allocation test.
