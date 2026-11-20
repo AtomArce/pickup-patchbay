@@ -79,6 +79,7 @@ Sessions have no network and cannot run host commands, so they write YAML files 
 | `ask` | `id`, `question`, `options` (optional list) | the task becomes `needs_human`; the bot posts the question |
 | `gate` | `id`, `gate` (spec\|part), `summary`, `images` (paths under `~/dsh-work` or the job), `link` | the task becomes `needs_human`; the bot posts the gate with buttons |
 | `note` | `id`, `text` | appends to `notes` |
+| `phase` | `set` (align\|plan\|implement\|verify\|done) | changes the plan header's phase; lead turns only (a run with no `--task`) |
 
 A drop that names an unknown id, exceeds the budget, or tries to edit a task outside the run's own task subtree is rejected. Ingest writes the reason to `jobs/<job>/inbox/ingest-errors.json`, and the rest of the drops still apply.
 

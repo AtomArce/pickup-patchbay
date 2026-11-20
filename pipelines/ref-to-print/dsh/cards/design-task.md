@@ -1,0 +1,55 @@
+---
+# Worker task of the design process (docs/design-process.md). Rendered by `dsh-design pump` from a plan task.
+id: $CARD_ID
+repo: pickup-patchbay
+branch: $BRANCH
+owns:
+  - plan-out/
+$OWNS
+check: "ls plan-out/*.yaml >/dev/null 2>&1 || { echo 'FAILED: end with a plan-out drop (done, split, ask or gate)'; exit 1; }"
+title: Design task $TASK of $JOB - $TITLE
+model: $MODEL
+reasoning: high
+timeout_s: 2400
+---
+## Your task: $TASK ($KIND, depth $DEPTH)
+**$TITLE**
+
+**Done means:** $CONTRACT
+
+**The host checks this after your run:** `$CHECK`
+
+## Where things are
+- **Live job state, read-only:** `/home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/$JOB/`. That holds
+  `spec.md` (the approved spec; its **Connection table** is binding), `plan.md`, `build/interface.json`, `build/*.blend`,
+  `parts/`, `refs/`, and `review/comments.jsonl` (Atom's comments; a `fix` task quotes the one it answers).
+- **Your outputs:** under `pipelines/ref-to-print/jobs/$JOB/` in this worktree. The host copies them across after
+  the run.
+- **The plan:** change it only through YAML drops in `plan-out/` at the worktree root (see
+  `pipelines/ref-to-print/docs/design-process.md`, "File drops"). Never edit `plan.md`.
+
+## How to work
+- Build in the live Blender GUI session like a person: small `blender_py` steps, then `blender_see` to look.
+  Use the geometry kernel (`G = __import__('sys').modules['dsh_rt_kernel'].dsh_geo_api`: `box`, `cyl`, `boolean`,
+  `hole_cut`, `slots_cut`, `mirror`, `join`, `bevel`). Coordinates are mm. Cut before joining, and use one
+  cutter per boolean.
+- Make every joint exactly as the spec's connection table says: the method and its numbers. A `glue_seat` needs a
+  recess or lip of `seat_depth_mm` with `glue_gap_mm` clearance; a `pin` needs a hole of `pin_d_mm` plus the
+  clearance; a `notch_key` must fit only one way.
+- One part is one `build/<part>.blend`, with one visible mesh `CHOMP_<part>` and helpers in a hidden `cutters`
+  collection, in mm units. Export and verify it with inline `blender_run` scripts (they set `sys.argv` and call
+  `runpy.run_path` on `checks/blend_export.py` and `checks/blender_part_check.py`), as in
+  `dsh/cards/chomp-blender-gui-v2.md`, steps 5 and 6.
+
+## How to finish (always end with a drop)
+- **Done:** write `plan-out/001-done.yaml` with `id: $TASK` and a one-line `result`. For a part, first render
+  3 views and write a `gate` drop (`gate: part`, `images: [...]` under `/home/atom/dsh-work/design/$JOB/`, and a
+  one-line `summary`) instead of `done`. Atom approves the part on Telegram or in the viewer.
+- **Too big for one run** (more than about 25 tool calls of work left): write `NNN-add.yaml` drops for the child
+  tasks (parent `$TASK`, each with its own contract and check) and `NNN-split.yaml` for `$TASK`. Then stop.
+  The children are pulled next.
+- **Blocked on a decision only Atom can make:** write an `ask` drop with 2 to 4 options, and stop.
+
+## Rules
+Files only through the write and edit tools or Blender. Bash only for `pwd`, `ls` and `git status`. Nothing under
+`/home/atom/dev/`. Do not edit anything outside `owns`.
