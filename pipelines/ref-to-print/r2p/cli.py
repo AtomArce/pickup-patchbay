@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from checks.report import load_json, make_report, result
+from r2p import plan as plan_mod
 from r2p import state as st
 from r2p.state import GATES, ORDER, UserError
 
@@ -370,12 +371,15 @@ def build_parser() -> argparse.ArgumentParser:
         ("--note", {"default": None}))
     add("set", cmd_set, ("pairs", {"nargs": "+", "metavar": "KEY=VALUE"}))
     add("resume", cmd_resume, ("--note", {"required": True}))
+    plan_mod.add_parser(sub)
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "plan":
+            return plan_mod.run(args)
         return args.fn(Ctx(args.jobs_dir, args.job), args)
     except UserError as e:
         print(str(e), file=sys.stderr)
@@ -383,3 +387,7 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as e:
         print(f"file error: {e}", file=sys.stderr)
         return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
