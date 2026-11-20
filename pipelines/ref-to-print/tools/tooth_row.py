@@ -21,7 +21,7 @@ Params (JSON object):
   base_frac       tooth base width as a fraction of the pitch (0..1, default 0.9)
   tip_width       flat tip width (mm, >= 0.8 so it prints; default 1.0)
   strip_height    height of the base strip behind the teeth (mm, default 3)
-  strip_pad_deg   strip extends this far past the first and last tooth (default 4)
+  strip_pad_deg   strip extends at least this far past the first and last tooth's full base (default 4)
   stagger         shift every tooth by this fraction of the pitch (lower row vs upper: 0.5)
   segments        strip segments per tooth pitch (default 6)
 The result is one watertight mesh (teeth unioned to the strip one at a time, EXACT solver, no use_self).
@@ -61,6 +61,15 @@ def layout(p: dict) -> list[dict]:
     return [{"az": a0 + i * pitch + shift, "height": float(heights[i]), "base": base, "tip": tip} for i in range(n)]
 
 
+def strip_span(p: dict, teeth: list[dict]) -> tuple[float, float]:
+    """Azimuth range of the base strip: it covers every tooth's full base plus the pad (end teeth never overhang)."""
+    r_in = float(p["rim_radius"]) - float(p["thickness"])
+    half = max(math.degrees(t["base"] / 2.0 / r_in) for t in teeth)
+    pad = max(float(p.get("strip_pad_deg", 4.0)), half + 1.0)
+    azs = [t["az"] for t in teeth]
+    return min(azs) - pad, max(azs) + pad
+
+
 def build(p: dict):
     """Build the row in the current scene; returns the object (named p['name'])."""
     import bmesh
@@ -84,9 +93,7 @@ def build(p: dict):
         return ob
 
     # strip: an annular sector from first-pad to last+pad, radial r_out-t..r_out, z from zb (base) away from the tips
-    pad = float(p.get("strip_pad_deg", 4.0))
-    azs = [tt["az"] for tt in teeth]
-    s0, s1 = min(azs) - pad, max(azs) + pad
+    s0, s1 = strip_span(p, teeth)
     seg = max(2, int(p.get("segments", 6)) * max(1, len(teeth)))
     z0, z1 = (zb, zb - sign * sh)  # the strip lies on the side opposite the tips
     zlo, zhi = min(z0, z1), max(z0, z1)

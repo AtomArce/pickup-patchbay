@@ -36,6 +36,8 @@ Repeated features are one element plus an array. For teeth, use `tools/tooth_row
 {"name": "CHOMP_teeth_upper", "n": 4, "arc_deg": [-55, 55], "rim_radius": 44, "thickness": 5,
  "z_base": 6, "direction": "down", "heights": [11, 14, 14, 11], "tip_width": 1.0}
 ```
+**CAD variant (trial, 2026-11-20):** `tools/tooth_row_b123d.py` takes the same parameters and builds the row with build123d, an exact BREP CAD kernel. It adds true arcs, filleted tips, a STEP export and the matching **glue-seat cutter** (the strip grown by `glue_gap`; measured gap 0.150 mm when 0.15 was asked). It is about 5 s per row against Blender's 0.7 s, and build123d is an 830 MB dependency that is not installed in the project or in Blender yet.
+
 The lower row is the same with `direction: "up"` and its own `n`, `heights`, and `stagger` (0.5 puts its tips between the upper tips). Keep these parameters in `build/interface.json` (shared numbers), so the modelled parts use exactly what Atom approved.
 
 ## 5. Tune by looking
