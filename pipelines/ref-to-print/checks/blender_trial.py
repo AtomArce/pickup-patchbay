@@ -18,6 +18,7 @@ Stages, all run even when an earlier one fails (so a loop sees every failure at 
     G1.mesh  checks.mesh_check on form.manifest.json (watertight, winding, volume, brief limits)
     G2.fit   checks.fit_check on parts.manifest.json
     G2.mate  checks.mate_check on parts.manifest.json
+    G2.joints  checks.joint_check, only when a mate in parts.manifest.json declares a joint
     G2.iou   viz.render of --view into DIR/views/trial/, then viz.compare silhouette IoU against
              DIR/<ref>. ADVISORY by default: the IoU is reported (reference value 0.6) but does not
              count toward `passed`; trial.json marks the stage "advisory": true. It gates only when
@@ -60,7 +61,7 @@ from typing import Any, Callable
 
 import trimesh
 
-from checks import fit_check, mate_check, mesh_check
+from checks import fit_check, joint_check, mate_check, mesh_check
 from checks.report import EXIT_ERROR, EXIT_FAIL, EXIT_PASS, load_json, make_report, result
 from viz import compare, render
 
@@ -379,6 +380,10 @@ def run(args: argparse.Namespace) -> int:
         "G2.fit": run_stage("parts", fit_check.main, ["--job-dir", d], reports / "trial.G2.fit.json"),
         "G2.mate": run_stage("parts", mate_check.main, ["--job-dir", d], reports / "trial.G2.mate.json"),
     }
+
+    parts_manifest = load_json(job_dir / "parts.manifest.json")
+    if any("joint" in m for m in parts_manifest.get("mates", [])):
+        stages["G2.joints"] = run_stage("joints", joint_check.main, ["--job-dir", d], reports / "trial.G2.joints.json")
 
     views = job_dir / "views" / "trial"
     iou: float | None = None

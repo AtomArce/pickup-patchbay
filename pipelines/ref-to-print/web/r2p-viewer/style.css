@@ -37,6 +37,15 @@ ul { list-style: none; margin: 0; padding: 0; }
 .buttons { display: flex; gap: 6px; margin-top: 6px; }
 #selected { margin-top: 8px; padding: 6px; border: 1px dashed var(--line); border-radius: 4px; color: var(--muted); }
 #hover { position: fixed; pointer-events: none; padding: 2px 6px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); z-index: 4; }
+#joints li { padding: 1px 0; }
+#joints .jname { cursor: pointer; }
+#joints li.sel { font-weight: 600; }
+#joints .method { color: var(--muted); }
+#review textarea { width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 4px; resize: vertical; }
+#review .buttons button:disabled { opacity: .5; cursor: not-allowed; }
+#rv-status.err { color: var(--bad); }
+#rv-status.ok { color: var(--good); }
+#explode { width: 100%; }
 @media (max-width: 700px) {
   #panel { width: min(300px, 85vw); }
   #panel-toggle { display: block; padding: 8px 12px; }

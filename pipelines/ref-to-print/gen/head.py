@@ -54,6 +54,12 @@ TEETH_SPREAD = 55.0  # outermost upper tooth, degrees of azimuth from the front
 EYE_R, FLANGE_T, EYE_BULGE = 11.0, 1.4, 3.0
 EYE_EL, EYE_AZ = 28.0, 48.0
 PUPIL_R, PUPIL_SHIFT = 4.5, 3.5
+GROOVE_DEPTH = STRIP_T + 0.2     # the plate groove that seats a teeth strip
+PUPIL_DEPTH = 4.0                # the pupil plug sits this deep in its eye hole
+# Measured gap (median distance of b's near points to a) on the built head, as declared in the joints:
+# strip in groove 0.134 (0.1 at the sides, 0.2 under the groove ceiling), eye in body 0.12 to 0.14
+# (0.1 nominal plus faceting of the sphere), pupil in eye 0.10.
+STRIP_SEAT_GAP, EYE_SEAT_GAP = 0.13, 0.13
 
 
 # ---------------------------------------------------------------- primitives
@@ -195,7 +201,7 @@ def _eye(side: int, r_wall: float, R: float):
     centre = d * c
     n_p = d * np.cos(PUPIL_SHIFT / rho) + lat * np.sin(PUPIL_SHIFT / rho)
     top = centre + n_p * rho
-    depth = 4.0
+    depth = PUPIL_DEPTH
     eye = difference(eye, [cylinder_between(top - n_p * (depth + 0.2), top + n_p * 3, PUPIL_R + GLUE_GAP, 64)])
     pupil = intersection([cylinder_between(top - n_p * depth, top + n_p * 3, PUPIL_R, 64), _sphere(rho + 0.6, centre)])
     hole = cylinder_between(d * (r_wall - 8), d * (R + 5), EYE_R + GLUE_GAP, 96)
@@ -285,21 +291,30 @@ def build_head(diameter: float = 100.0, wall: float = 2.4, clearance: float = 0.
         {"name": "jaw_hinge", "type": "hinge", "a": "body_upper", "b": "jaw_lower", "clearance_mm": c,
          **axis, "range_deg": [0.0, float(full - rest)]},
     ]
+    def seat(depth: float, locating: str, gap: float = GLUE_GAP) -> dict[str, Any]:
+        return {"method": "glue_seat", "seat_depth_mm": depth, "glue_gap_mm": gap, "locating": locating}
+
+    def pin_joint(side: str) -> dict[str, Any]:
+        # the pin is glued in the body's cap (fixed_end a) and free in the jaw's hole, g round it
+        return {"method": "pin", "pin_d_mm": 2 * PIN_R, "hole_clearance_mm": round(2 * g, 3), "fixed_end": "a",
+                "axis_origin": [0.0, 0.0, 0.0], "axis_direction": [0.0, 1.0, 0.0]}
+
     for side in ("left", "right"):
         mates += [
             {"name": f"pin_{side}_in_upper", "type": "fixed", "a": "body_upper", "b": f"hinge_pin_{side}", "clearance_mm": 0},
             # the jaw hole gives g; ask for 0.8 c because the mesh is faceted
-            {"name": f"pin_{side}_in_jaw", "type": "link", "a": f"hinge_pin_{side}", "b": "jaw_lower", "clearance_mm": c * 0.8},
+            {"name": f"pin_{side}_in_jaw", "type": "link", "a": f"hinge_pin_{side}", "b": "jaw_lower", "clearance_mm": c * 0.8,
+             "joint": pin_joint(side)},
         ]
     mates += [
         {"name": "mouth_roof_seat", "type": "fixed", "a": "body_upper", "b": "mouth_roof"},
         {"name": "mouth_floor_seat", "type": "fixed", "a": "jaw_lower", "b": "mouth_floor"},
-        {"name": "teeth_upper_seat", "type": "fixed", "a": "mouth_roof", "b": "teeth_upper"},
-        {"name": "teeth_lower_seat", "type": "fixed", "a": "mouth_floor", "b": "teeth_lower"},
-        {"name": "eye_left_seat", "type": "fixed", "a": "body_upper", "b": "eye_left"},
-        {"name": "eye_right_seat", "type": "fixed", "a": "body_upper", "b": "eye_right"},
-        {"name": "pupil_left_seat", "type": "fixed", "a": "eye_left", "b": "pupil_left"},
-        {"name": "pupil_right_seat", "type": "fixed", "a": "eye_right", "b": "pupil_right"},
+        {"name": "teeth_upper_seat", "type": "fixed", "a": "mouth_roof", "b": "teeth_upper", "joint": seat(GROOVE_DEPTH, "recess", STRIP_SEAT_GAP)},
+        {"name": "teeth_lower_seat", "type": "fixed", "a": "mouth_floor", "b": "teeth_lower", "joint": seat(GROOVE_DEPTH, "recess", STRIP_SEAT_GAP)},
+        {"name": "eye_left_seat", "type": "fixed", "a": "body_upper", "b": "eye_left", "joint": seat(wall + FLANGE_T, "lip", EYE_SEAT_GAP)},
+        {"name": "eye_right_seat", "type": "fixed", "a": "body_upper", "b": "eye_right", "joint": seat(wall + FLANGE_T, "lip", EYE_SEAT_GAP)},
+        {"name": "pupil_left_seat", "type": "fixed", "a": "eye_left", "b": "pupil_left", "joint": seat(PUPIL_DEPTH, "recess")},
+        {"name": "pupil_right_seat", "type": "fixed", "a": "eye_right", "b": "pupil_right", "joint": seat(PUPIL_DEPTH, "recess")},
     ]
     return parts, mates
 

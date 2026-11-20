@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   COLOURS, displayColour, rigidGroup, hingeGroups, hinges,
   failedParts, reportSummary, jobLabel, parseQuery,
+  jointsOf, contactCentroid, pinSpan, explodeOffset, bboxCentre, parseReviewQuery, reviewBody,
 } from "./viewer-core.mjs";
 
 const manifest = JSON.parse(
@@ -59,5 +60,23 @@ assert.deepEqual(sh.moving, ["B", "C", "D", "E"]);
 assert.deepEqual(hingeGroups(syn.mates[0], syn.mates).still, ["A", "G"]);
 assert.deepEqual(sh.range, [0, 0]);
 assert.deepEqual(sh.direction, [0, 0, 1]);
+
+// joints
+assert.deepEqual(jointsOf(manifest), []); // old manifest: no joints
+const jm = { mates: [{ name: "m1", a: "A", b: "B", type: "fixed", joint: { method: "glue_seat" } }, { name: "m2", a: "A", b: "C", type: "fixed" }] };
+assert.deepEqual(jointsOf(jm).map((j) => [j.name, j.method]), [["m1", "glue_seat"]]);
+const cc = contactCentroid([0, 0, 0, 1, 0, 0], [0.2, 0, 0, 0.8, 0, 0, 9, 9, 9], 0.5);
+assert.equal(cc.count, 2);
+assert.ok(Math.abs(cc.centroid[0] - 0.5) < 1e-9);
+assert.equal(contactCentroid([0, 0, 0], [5, 5, 5], 0.5).centroid, null);
+const span = pinSpan({ axis_origin: [0, 0, 0], axis_direction: [0, 2, 0] }, { min: [-2, 3, -2], max: [2, 9, 2] });
+assert.deepEqual(span, [[0, 3, 0], [0, 9, 0]]);
+assert.deepEqual(explodeOffset([0, 0, 0], [10, -4, 2], 0.5), [5, -2, 1]);
+assert.deepEqual(bboxCentre({ min: [0, 0, 0], max: [2, 4, 6] }), [1, 2, 3]);
+assert.deepEqual(parseReviewQuery("?job=x&t=abc&task=T3"), { token: "abc", task: "T3" });
+assert.deepEqual(parseReviewQuery(""), { token: null, task: null });
+assert.deepEqual(reviewBody({ job: "j", part: "p", text: "hi", xyz: [1.234, 2, 3] }), { job: "j", part: "p", xyz: [1.23, 2, 3], text: "hi" });
+assert.deepEqual(reviewBody({ job: "j", part: "p", joint: "m", verdict: "revise", task: "T1", text: "no" }),
+  { job: "j", part: "p", joint: "m", text: "no", verdict: "revise", task: "T1" });
 
 console.log("viewer-core tests passed");
