@@ -52,10 +52,13 @@ def test_all_pass(job, capsys):
     assert trial(job) == 0
     doc = json.loads((job / "reports" / "trial.json").read_text())
     assert doc["passed"] is True and doc["failures"] == []
-    assert set(doc["stages"]) == {"G1.mesh", "G2.fit", "G2.mate", "G2.iou"}
+    assert set(doc["stages"]) == {"G1.mesh", "G2.fit", "G2.mate", "G2.iou"} | (
+        {"G3.features"} if "G3.features" in doc["stages"] else set())
+    assert doc["stages"]["G2.iou"]["advisory"] is True
     assert doc["iou"] > 0.95
     assert (job / "views" / "trial" / "silhouette_side.png").exists()
-    assert "PASS" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "PASS" in out and "G2.iou advisory" in out
 
 
 def test_open_form_part_names_the_part(job, open_cube, capsys):
@@ -74,12 +77,30 @@ def test_different_reference_fails_iou(job, capsys):
     bar = Image.new("RGB", (200, 200), "white")
     ImageDraw.Draw(bar).rectangle((10, 95, 190, 105), fill="black")
     bar.save(job / "refs" / "ref-side.png")
-    assert trial(job, "--out", str(job / "out.json")) == 1
+    assert trial(job, "--min-iou", "0.6", "--out", str(job / "out.json")) == 1
     doc = json.loads((job / "out.json").read_text())
+    assert "advisory" not in doc["stages"]["G2.iou"]
     assert doc["iou"] < 0.6
     assert [n for n, s in doc["stages"].items() if not s["passed"]] == ["G2.iou"]
     last = capsys.readouterr().out.splitlines()[-1]
     assert "silhouette_iou" in last and "limit 0.6" in last
+
+
+def test_low_iou_is_advisory_unless_min_iou_given(job, capsys):
+    bar = Image.new("RGB", (200, 200), "white")
+    ImageDraw.Draw(bar).rectangle((10, 95, 190, 105), fill="black")
+    bar.save(job / "refs" / "ref-side.png")
+    assert trial(job, "--no-features") == 0
+    doc = json.loads((job / "reports" / "trial.json").read_text())
+    assert doc["passed"] is True and doc["iou"] < 0.6 and doc["stages"]["G2.iou"]["advisory"] is True
+    assert doc["failures"] == []
+    assert trial(job, "--min-iou", "0.99") == 1
+
+
+def test_features_flag_without_module_or_file_is_skipped_or_run(job):
+    assert trial(job, "--no-features") == 0
+    doc = json.loads((job / "reports" / "trial.json").read_text())
+    assert "G3.features" not in doc["stages"]
 
 
 def test_missing_parts_manifest_is_bad_input(job, capsys):
@@ -230,3 +251,116 @@ def test_spec_stage_names_wrong_size_missing_and_extra_parts(job, capsys):
     out = capsys.readouterr().out
     assert "G0.spec: big: spec_bbox" in out and "G0.spec: big: spec_volume" in out
     assert "G0.spec: eye: listed" in out and "not in the spec: small" in out
+
+
+# ---- G0.modular, .blend mode (real Blender) --------------------------------------------------
+
+needs_blender = pytest.mark.skipif(not Path(BLENDER).exists(), reason="Blender 4.2 not installed here")
+
+MAKE_BLEND = """
+import bpy
+bpy.ops.wm.read_factory_settings(use_empty=True)
+us = bpy.context.scene.unit_settings
+us.system, us.scale_length, us.length_unit = 'METRIC', {scale}, 'MILLIMETERS'
+bpy.ops.mesh.primitive_cube_add(size={size})
+bpy.context.object.name = 'CHOMP_{name}'
+{extra}
+bpy.ops.wm.save_as_mainfile(filepath={path!r})
+"""
+
+
+def make_blend(path: Path, name: str, size: float = 10, scale: float = 0.001, extra: str = "") -> None:
+    code = MAKE_BLEND.format(name=name, size=size, scale=scale, extra=extra, path=str(path))
+    subprocess.run([BLENDER, "-b", "--factory-startup", "--python-expr", code],
+                   check=True, capture_output=True, timeout=120)
+
+
+@pytest.fixture
+def blend_job(tmp_path, monkeypatch) -> Path:
+    monkeypatch.setenv("R2P_NO_SCOPE", "1")
+    (tmp_path / "build").mkdir()
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "build" / "interface.json").write_text("{}")
+    (tmp_path / "parts.manifest.json").write_text(json.dumps(
+        {"schema": "parts.manifest/1", "job": "mod", "parts": [{"name": "cube"}]}))
+    box((10, 10, 10), (0, 0, 0)).export(tmp_path / "parts" / "cube.stl")
+    return tmp_path
+
+
+def judge(job: Path) -> dict:
+    return blender_trial.modular_stage(job, BLENDER, ["cube"])
+
+
+@needs_blender
+def test_blend_part_matching_stl_passes(blend_job):
+    make_blend(blend_job / "build" / "cube.blend", "cube")
+    stage = judge(blend_job)
+    assert stage["passed"] is True, messages(stage)
+    assert any(r["rule"] == "blend_units" and r["passed"] for r in stage["results"])
+
+
+@needs_blender
+def test_blend_part_not_matching_stl_fails(blend_job):
+    make_blend(blend_job / "build" / "cube.blend", "cube", size=12)
+    bad = messages(judge(blend_job))
+    assert any("isolated_bbox_X" in m for m in bad)
+
+
+@needs_blender
+def test_blend_second_visible_mesh_fails(blend_job):
+    make_blend(blend_job / "build" / "cube.blend", "cube",
+               extra="bpy.ops.mesh.primitive_cube_add(size=2)")
+    stage = judge(blend_job)
+    assert stage["passed"] is False
+    assert any("blend_visible_meshes" in m for m in messages(stage))
+
+
+@needs_blender
+def test_blend_hidden_cutter_collection_is_allowed(blend_job):
+    extra = """
+bpy.ops.mesh.primitive_cube_add(size=2)
+cut = bpy.context.object
+cutters = bpy.data.collections.new('cutters')
+bpy.context.scene.collection.children.link(cutters)
+for c in list(cut.users_collection):
+    c.objects.unlink(cut)
+cutters.objects.link(cut)
+cutters.hide_viewport = True
+"""
+    make_blend(blend_job / "build" / "cube.blend", "cube", extra=extra)
+    stage = judge(blend_job)
+    assert stage["passed"] is True, messages(stage)
+
+
+@needs_blender
+def test_blend_linked_library_fails(blend_job, tmp_path_factory):
+    other = tmp_path_factory.mktemp("lib") / "other.blend"
+    make_blend(other, "other")
+    extra = f"""
+with bpy.data.libraries.load({str(other)!r}, link=True) as (src, dst):
+    dst.objects = ['CHOMP_other']
+bpy.context.scene.collection.objects.link(dst.objects[0])
+"""
+    make_blend(blend_job / "build" / "cube.blend", "cube", extra=extra)
+    stage = judge(blend_job)
+    assert stage["passed"] is False
+    assert any("blend_libraries" in m for m in messages(stage))
+
+
+@needs_blender
+def test_blend_wrong_units_fail(blend_job):
+    make_blend(blend_job / "build" / "cube.blend", "cube", scale=1.0)
+    assert any("blend_units" in m for m in messages(judge(blend_job)))
+
+
+@needs_blender
+def test_blend_flagged_text_block_fails(blend_job):
+    make_blend(blend_job / "build" / "cube.blend", "cube",
+               extra="bpy.data.texts.new('t').write('import os')")
+    assert any("blend_text_blocks" in m for m in messages(judge(blend_job)))
+
+
+@needs_blender
+def test_blend_missing_object_fails(blend_job):
+    make_blend(blend_job / "build" / "cube.blend", "other")
+    assert judge(blend_job)["passed"] is False

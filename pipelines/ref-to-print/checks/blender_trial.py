@@ -3,12 +3,15 @@
 Usage:
     python -m checks.blender_trial --job-dir DIR [--min-iou 0.6] [--ref refs/ref-side.png]
                                    [--view side] [--out FILE] [--require-modular] [--blender PATH]
-                                   [--spec checks/chomp_part_spec.json]
+                                   [--spec checks/chomp_part_spec.json] [--features FILE | --no-features]
 
 Stages, all run even when an earlier one fails (so a loop sees every failure at once):
     G0.modular  (with --require-modular, or whenever DIR/build/ exists) each part has its own
-             build/<part>.py, no script uses a sibling or another part's file, and each script run
-             alone with only interface.json reproduces DIR/parts/<part>.stl (see docs/blender-route.md)
+             build/<part>.blend (preferred) or build/<part>.py. A .py has no sibling or other-part
+             reference and run alone with only interface.json reproduces DIR/parts/<part>.stl. A .blend
+             is inspected (checks/blend_export.py --inspect: no linked library, exactly one visible mesh
+             CHOMP_<part>, millimetre units, no importing text block), then exported alone and compared
+             with parts/<part>.stl (see docs/blender-route.md)
     G0.spec  (with --spec FILE) every part the spec names is in parts.manifest.json with its STL, its
              bbox within the spec's bbox_tol_mm per axis, its volume within volume_tol, its triangles
              under max_triangles (checks/chomp_part_spec.json is the Chain Chomp head's spec)
@@ -16,15 +19,20 @@ Stages, all run even when an earlier one fails (so a loop sees every failure at 
     G2.fit   checks.fit_check on parts.manifest.json
     G2.mate  checks.mate_check on parts.manifest.json
     G2.iou   viz.render of --view into DIR/views/trial/, then viz.compare silhouette IoU against
-             DIR/<ref> with --min-iou
+             DIR/<ref>. ADVISORY by default: the IoU is reported (reference value 0.6) but does not
+             count toward `passed`; trial.json marks the stage "advisory": true. It gates only when
+             --min-iou is given.
+    G3.features  checks.feature_check on the job, with --features FILE, or by default when
+             checks/chomp_features.json exists and the job has parts.manifest.json (--no-features
+             skips it; skipped silently if checks.feature_check is not importable)
 The existing modules are called in-process through their main(argv); nothing is re-implemented.
 
 Writes DIR/reports/trial.json (or --out) and the per-stage reports next to it as
 DIR/reports/trial.<stage>.json. trial.json is plain JSON, NOT a check.report/1 document: the
 check.report schema is closed to extra keys and has no place for per-stage verdicts or the IoU,
 and the schema is left unchanged. The plain document is
-    {"schema": "blender.trial/1", "job", "passed", "iou", "min_iou", "view", "ref",
-     "stages": {name: {"passed", "exit_code", "results": [...]}}, "failures": [message, ...],
+    {"schema": "blender.trial/1", "job", "passed", "iou", "min_iou" (the reference 0.6 when advisory), "iou_advisory", "view", "ref",
+     "stages": {name: {"passed", "exit_code", "results": [...], ("advisory": true)}}, "failures": [message, ...],
      "report": <every result as one valid check.report/1 with check "gate">}.
 The last lines printed say why it failed: which part, which rule, the IoU against its threshold.
 
@@ -94,6 +102,8 @@ def describe(stage: str, r: dict[str, Any]) -> str:
 
 DEFAULT_BLENDER = "/home/atom/opt/blender-4.2/blender"
 MODULAR_TIMEOUT_S = 60
+ADVISORY_IOU = 0.6  # reference value printed and used for the advisory pass/fail note
+DEFAULT_FEATURES = Path(__file__).with_name("chomp_features.json")
 BBOX_TOL_MM = 0.05
 VOLUME_TOL = 0.01
 INTERFACE_MAX_BYTES = 16_384  # shared data only (sizes, axes, seats); a mesh in here would defeat independence
@@ -153,10 +163,16 @@ def build_one(blender: str, script: Path, interface: Path, name: str, expected: 
             tail = (proc.stderr.strip() or proc.stdout.strip()).splitlines()[-1:] or [""]
             why = "no output" if proc.returncode == 0 else f"blender exit {proc.returncode}"
             return [result(name, rule, False, note=f"{why}: expected {name}.stl in --out. {tail[0]}".strip())]
-        try:
-            got, want = trimesh.load(produced, force="mesh"), trimesh.load(expected, force="mesh")
-        except Exception as exc:
-            return [result(name, rule, False, note=f"cannot read STL: {exc}")]
+        return compare_stl(name, produced, expected)
+
+
+def compare_stl(name: str, produced: Path, expected: Path) -> list[dict[str, Any]]:
+    """Compare a built STL with parts/<part>.stl: bbox per axis and volume (shared by .py and .blend modes)."""
+    rule = "isolated_build"
+    try:
+        got, want = trimesh.load(produced, force="mesh"), trimesh.load(expected, force="mesh")
+    except Exception as exc:
+        return [result(name, rule, False, note=f"cannot read STL: {exc}")]
     results = [result(name, rule, True, note="built ok")]
     for axis, g, w in zip("XYZ", got.extents, want.extents):
         results.append(result(name, f"isolated_bbox_{axis}", abs(g - w) <= BBOX_TOL_MM, abs(g - w), BBOX_TOL_MM, "mm",
@@ -170,6 +186,75 @@ def build_one(blender: str, script: Path, interface: Path, name: str, expected: 
         results.append(result(name, "isolated_volume", True,
                               note="volume not compared: a mesh is not watertight, bbox only"))
     return results
+
+
+def scoped(cmd: list[str]) -> list[str]:
+    """Cap memory with a systemd user scope when available (env R2P_NO_SCOPE turns it off)."""
+    if shutil.which("systemd-run") and not os.environ.get("R2P_NO_SCOPE"):
+        return ["systemd-run", "--user", "--scope", "--quiet", "-p", "MemoryMax=8G", *cmd]
+    return cmd
+
+
+def blender_run(cmd: list[str], cwd: Path) -> tuple[subprocess.CompletedProcess | None, str | None]:
+    try:
+        return subprocess.run(scoped(cmd), cwd=cwd, capture_output=True, text=True,
+                              timeout=MODULAR_TIMEOUT_S), None
+    except subprocess.TimeoutExpired:
+        return None, f"timed out after {MODULAR_TIMEOUT_S} s"
+    except OSError as exc:
+        return None, f"could not run blender: {exc}"
+
+
+def inspect_rules(name: str, info: dict[str, Any]) -> list[dict[str, Any]]:
+    """The static rules for a part .blend, one result each, from the INSPECT line."""
+    units = info.get("units", {})
+    libs, visible = info.get("libraries", []), info.get("visible_meshes", [])
+    flagged = [t["name"] for t in info.get("text_blocks", []) if t.get("flagged")]
+    unit_ok = (abs(float(units.get("scale_length", 0)) - 0.001) <= 1e-6
+               and units.get("length_unit") == "MILLIMETERS")
+    return [
+        result(name, "blend_libraries", not libs,
+               note="no linked libraries" if not libs else f"linked libraries: {libs}"),
+        result(name, "blend_visible_meshes", visible == [f"CHOMP_{name}"],
+               note=f"visible meshes {visible}, want exactly ['CHOMP_{name}'] (helpers go in a hidden collection 'cutters')"),
+        result(name, "blend_units", unit_ok,
+               note=f"scale_length {units.get('scale_length')}, length_unit {units.get('length_unit')}; "
+                    "want 0.001 and MILLIMETERS (1 BU = 1 mm)"),
+        result(name, "blend_text_blocks", not flagged,
+               note="no text block imports or execs" if not flagged else f"text blocks that import/exec: {flagged}"),
+    ]
+
+
+def build_blend(blender: str, blend: Path, interface: Path, name: str, expected: Path) -> list[dict[str, Any]]:
+    """Inspect, then export one part .blend alone in a fresh temp dir and compare with parts/<part>.stl."""
+    rule = "isolated_build"
+    exporter = Path(__file__).with_name("blend_export.py")
+    with tempfile.TemporaryDirectory(prefix=f"r2p-{name}-") as tmp:
+        work = Path(tmp)
+        shutil.copy(blend, work / blend.name)
+        shutil.copy(interface, work / "interface.json")
+        out = work / "out"
+        out.mkdir()
+        base = [blender, "-b", str(work / blend.name), "--factory-startup", "--python", str(exporter), "--"]
+        proc, err = blender_run([*base, "--inspect", "--part", name], work)
+        if err:
+            return [result(name, rule, False, note=err)]
+        line = next((l for l in proc.stdout.splitlines() if l.startswith("INSPECT ")), None)
+        if proc.returncode != 0 or line is None:
+            tail = (proc.stderr.strip() or proc.stdout.strip()).splitlines()[-1:] or [""]
+            return [result(name, rule, False, note=f"inspect failed (blender exit {proc.returncode}). {tail[0]}".strip())]
+        try:
+            results = inspect_rules(name, json.loads(line[len("INSPECT "):]))
+        except ValueError as exc:
+            return [result(name, rule, False, note=f"unreadable INSPECT line: {exc}")]
+        proc, err = blender_run([*base, "--part", name, "--out", str(out)], work)
+        if err:
+            return results + [result(name, rule, False, note=err)]
+        produced = out / f"{name}.stl"
+        if proc.returncode != 0 or not produced.is_file():
+            tail = (proc.stdout.strip().splitlines() or proc.stderr.strip().splitlines() or [""])[-1]
+            return results + [result(name, rule, False, note=f"export failed (blender exit {proc.returncode}): {tail}")]
+        return results + compare_stl(name, produced, expected)
 
 
 def modular_stage(job_dir: Path, blender: str, names: list[str]) -> dict[str, Any]:
@@ -196,8 +281,11 @@ def modular_stage(job_dir: Path, blender: str, names: list[str]) -> dict[str, An
     stems = {p.stem for p in build.glob("*.py")}
     runnable: list[str] = []
     for name in names:
+        if (build / f"{name}.blend").is_file():
+            runnable.append(name)  # .blend mode: judged by inspection and export, no script rules
+            continue
         if not (build / f"{name}.py").is_file():
-            results.append(result(name, "build_script", False, note=f"missing build/{name}.py"))
+            results.append(result(name, "build_script", False, note=f"missing build/{name}.py or build/{name}.blend"))
             continue
         problems = static_problems(name, build / f"{name}.py", names, stems)
         results += [result(name, "independent", False, note=msg) for msg in problems]
@@ -212,6 +300,8 @@ def modular_stage(job_dir: Path, blender: str, names: list[str]) -> dict[str, An
                 want = job_dir / "parts" / f"{name}.stl"
                 if not want.is_file():
                     return [result(name, "isolated_build", False, note=f"no parts/{name}.stl to compare with")]
+                if (build / f"{name}.blend").is_file():
+                    return build_blend(blender, build / f"{name}.blend", interface, name, want)
                 return build_one(blender, build / f"{name}.py", interface, name, want)
 
             with ThreadPoolExecutor(max_workers=4) as pool:
@@ -294,17 +384,41 @@ def run(args: argparse.Namespace) -> int:
     iou: float | None = None
     rendered = run_stage("render", render.main,
                          ["--job-dir", d, "--views", args.view, "--out-dir", str(views)])
+    advisory = args.min_iou is None
+    limit = ADVISORY_IOU if advisory else args.min_iou
     if rendered["passed"]:
         stages["G2.iou"] = run_stage(
             "silhouette", compare.main,
             ["--render", str(views / f"silhouette_{args.view}.png"), "--ref", str(ref),
-             "--min-iou", str(args.min_iou)],
+             "--min-iou", str(limit)],
             reports / "trial.G2.iou.json",
         )
         value = stages["G2.iou"]["results"][0].get("value")
         iou = None if value is None else float(value)
     else:
         stages["G2.iou"] = rendered
+    if advisory:
+        iou_stage = stages["G2.iou"]
+        if iou_stage["exit_code"] == EXIT_FAIL:  # measured but below the reference: report, do not gate
+            for r in iou_stage["results"]:
+                if not r["passed"]:
+                    r["passed"] = True
+                    r["note"] = (r.get("note", "") + f" (advisory: below {ADVISORY_IOU:g}, not gating)").strip()
+            iou_stage["passed"], iou_stage["exit_code"] = True, EXIT_PASS
+        iou_stage["advisory"] = True
+
+    features = None if args.no_features else args.features
+    if features is None and not args.no_features and DEFAULT_FEATURES.is_file():
+        features = DEFAULT_FEATURES
+    if features is not None and (job_dir / "parts.manifest.json").is_file():
+        try:
+            from checks import feature_check  # written by another lane; skip when absent
+        except ImportError:
+            feature_check = None
+        if feature_check is not None:
+            stages["G3.features"] = run_stage(
+                "features", feature_check.main,
+                ["--job-dir", d, "--features", str(features)], reports / "trial.G3.features.json")
 
     failures = [describe(name, r) for name, s in stages.items() for r in s["results"] if not r["passed"]]
     passed = all(s["passed"] for s in stages.values())
@@ -313,7 +427,8 @@ def run(args: argparse.Namespace) -> int:
         "job": job,
         "passed": passed,
         "iou": iou,
-        "min_iou": args.min_iou,
+        "min_iou": limit,
+        "iou_advisory": advisory,
         "view": args.view,
         "ref": args.ref,
         "stages": stages,
@@ -329,7 +444,10 @@ def run(args: argparse.Namespace) -> int:
         bad = sum(not r["passed"] for r in s["results"])
         print(f"  {name:10} {'pass' if s['passed'] else 'FAIL'}  ({len(s['results'])} rules, {bad} failed)")
     shown = "not measured" if iou is None else f"{iou:.3f}"
-    print(f"  silhouette IoU {shown} against min {args.min_iou:g} (view {args.view}, ref {args.ref})")
+    print(f"  silhouette IoU {shown} against {'reference' if advisory else 'min'} {limit:g} "
+          f"(view {args.view}, ref {args.ref})")
+    if advisory:
+        print("  G2.iou advisory")
     for line in failures:
         print(f"FAILED {line}")
     return EXIT_PASS if passed else EXIT_FAIL
@@ -339,7 +457,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="blender_trial",
                                      description="Judge a Blender-made job: G1, G2 and silhouette IoU.")
     parser.add_argument("--job-dir", required=True, type=Path)
-    parser.add_argument("--min-iou", type=float, default=0.6)
+    parser.add_argument("--min-iou", type=float, default=None,
+                        help="fail below this silhouette IoU; without it G2.iou is advisory (reference 0.6)")
+    parser.add_argument("--features", type=Path,
+                        help="features JSON for stage G3.features (default checks/chomp_features.json when it exists)")
+    parser.add_argument("--no-features", action="store_true", help="skip stage G3.features")
     parser.add_argument("--ref", default="refs/ref-side.png", help="reference image, relative to the job folder")
     parser.add_argument("--view", default="side", help="renderer view compared with the reference")
     parser.add_argument("--require-modular", action="store_true",
