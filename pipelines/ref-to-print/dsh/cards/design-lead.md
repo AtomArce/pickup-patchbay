@@ -41,6 +41,12 @@ $OPEN
      clearance_mm 0.1 to 0.3, asymmetric true, glue yes|no).
    - `## Assembly order`: numbered steps.
    - `## Open questions`.
+   - `## Counts from the references`: a table of every countable feature (teeth upper, teeth lower, eyes,
+     links ...): feature | count | which ref views show it | how hidden ones were inferred (symmetry, the
+     open-mouth view, ...). Count in **every** view: a closed-mouth or side view shows only part of a row, so
+     combine the views. Look at each ref image more than once if a feature is small. If two views disagree, or you
+     are not sure, ask Atom with the candidate counts as options; never pick a number silently. (Pilot,
+     2026-11-20: the spec said 4 + 4 teeth where the refs show 4 upper and 6 lower.)
 3. Anything you cannot decide from the refs and brief is a question for Atom. Write one `ask` drop per question,
    with 2 to 4 `options` where you can. Atom answers on Telegram. Ask at most 4 questions per turn, the important
    ones first.
@@ -49,6 +55,10 @@ $OPEN
    the image with a headless `blender_run` script to `/home/atom/dsh-work/design/$JOB/spec-$TURN.png`. Then write a
    `gate` drop: `gate: spec`, a summary of the connection table in 5 lines or fewer, and that image.
    Atom approves or sends it back on Telegram. Until then, nothing is modelled.
+5. **After a send-back**, the spec task has an open `fix` child (for example `T1.1`) whose contract quotes Atom's
+   comment. Change `spec.md` to meet it. Write a `done` drop for the fix task (named first, e.g. `001-done.yaml`), and in the **same turn** a new
+   `gate` drop for the spec task itself (for example `T1`), with a fresh blockout image and a summary that starts
+   with what changed. The spec task re-opens when its fix is done and passes only when Atom approves the new gate.
 
 **plan** (after the spec gate is approved). Write about 4 top-level tasks as `add` drops (parent null). Examples:
 "connections and shared numbers (interface.json)", "shell parts", "detail parts", "assembly verify". Each one needs:

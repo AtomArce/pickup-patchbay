@@ -212,6 +212,11 @@ def test_gate_revise(jd: Path) -> None:
     lines = (jd / "review" / "approvals.jsonl").read_text().splitlines()
     assert json.loads(lines[0])["verdict"] == "revise" and json.loads(lines[0])["comment"] == "teeth too small"
     plan.done(jd, fix["id"])
+    # the fix finishing never passes the gate: the task is open again and needs a new gate from Atom
+    t = task(jd, a)
+    assert t["status"] == "open" and "regate" not in t and "re-gate" in t["notes"][-1]
+    plan.request_gate(jd, a, "part", "fixed: bigger teeth")
+    plan.gate(jd, a, "approve", by="telegram")
     assert task(jd, a)["status"] == "done"
 
 

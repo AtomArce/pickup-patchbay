@@ -169,8 +169,13 @@ def settle(plan: Plan) -> None:
         for t in plan.tasks:
             kids = plan.children(t["id"])
             if t["status"] == "blocked" and kids and all(k["status"] == "done" for k in kids):
-                t["status"] = "done"
-                add_note(t, "plan", "all children done")
+                if t.pop("regate", False):
+                    # sent back at a human gate: the fix is done, but only Atom can pass the gate again
+                    t["status"] = "open"
+                    add_note(t, "plan", f"fix done; needs a new {t.get('gate')} gate (re-gate)")
+                else:
+                    t["status"] = "done"
+                    add_note(t, "plan", "all children done")
                 changed = True
 
 
@@ -379,7 +384,8 @@ def request_gate(job_dir: Path, task_id: str, gate: str, summary: str | None = N
 def gate(job_dir: Path, task_id: str, verdict: str, comment: str | None = None, by: str = "cli",
          log: bool = True) -> dict[str, Any]:
     """approve: the waiting task is done. revise: add a `fix` child quoting the comment and
-    leave the task `blocked` until the fix is done (then it turns done by itself)."""
+    leave the task `blocked` until the fix is done; then it is `open` again and needs a new gate
+    (a gate is passed only by Atom, never by a fix finishing)."""
     if verdict not in ("approve", "revise"):
         raise UserError("verdict must be approve or revise")
     with edit(job_dir) as plan:
@@ -401,6 +407,7 @@ def gate(job_dir: Path, task_id: str, verdict: str, comment: str | None = None, 
                 "contract": f"Atom sent {task_id} back at gate {gate_name}. Comment: \"{comment}\". "
                             f"Meet the original contract: {t.get('contract')}"})
             t["status"], t["result"] = "blocked", f"sent back by {by}: {comment}"
+            t["regate"] = True  # after the fix: open again, and it needs a new gate (not auto-done)
             add_note(t, by, f"gate {gate_name} revise: {comment}")
         if log:
             line = {"ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
