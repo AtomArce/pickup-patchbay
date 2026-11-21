@@ -11,7 +11,7 @@ check: "ls plan-out/*.yaml >/dev/null 2>&1 || { echo 'FAILED: end with a plan-ou
 title: $TITLE_FM
 model: $MODEL
 reasoning: high
-timeout_s: 2400
+timeout_s: 3600
 ---
 ## Your task: $TASK ($KIND, depth $DEPTH)
 **$TITLE**
