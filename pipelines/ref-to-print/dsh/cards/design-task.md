@@ -58,6 +58,11 @@ your part, and write the whole file to this worktree's `pipelines/ref-to-print/j
 - **Done:** write `plan-out/001-done.yaml` with `id: $TASK` and a one-line `result`. For a part, first render
   3 views and write a `gate` drop (`gate: part`, `images: [...]` under `/home/atom/dsh-work/design/$JOB/`, and a
   one-line `summary`) instead of `done`. Atom approves the part on Telegram or in the viewer.
+  Before the gate, check the part against the parts it touches (a part can pass alone and still not fit):
+  `/home/atom/opt/blender-4.2/blender -b --factory-startup --python checks/assembly_clash.py -- --job-dir
+  jobs/$JOB --pair <part>~<neighbour> ... --swing --out /home/atom/dsh-work/design/$JOB/clash-<part>.json`.
+  Put its PASS/FAIL line in the summary, and make one of the images the part assembled with its neighbours.
+  If it fails, do not gate: fix it, or say what clashes in a `done` result so the lead plans the fix.
 - **Too big for one run** (more than about 25 tool calls of work left): write `NNN-add.yaml` drops for the child
   tasks (parent `$TASK`, each with its own contract and check) and `NNN-split.yaml` for `$TASK`. Then stop.
   The children are pulled next.

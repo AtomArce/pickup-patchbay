@@ -98,7 +98,9 @@ $OPEN
   `cd pipelines/ref-to-print && /home/atom/opt/blender-4.2/blender -b --factory-startup --python checks/blender_part_check.py -- --job-dir jobs/$JOB --part <part>`;
 - `owns` and `deps`.
 
-Part tasks must end with a `gate: part` (the task's worker does that). Then write a `phase` drop: `set: implement`.
+Part tasks must end with a `gate: part` (the task's worker does that). A part that touches other parts gets
+`checks/assembly_clash.py` in its check too (`--pair <part>~<neighbour> --swing`, pairs with parts already built):
+in the chain-chomp-v2 pilot every part passed alone while the jaw could not turn on its pin. Then write a `phase` drop: `set: implement`.
 
 **verify.** Every top-level task is done. Read `reports/` and `review/`.
 - If the judge (`checks.blender_trial` with `--require-modular --spec --features` and `G2.joints`) shows failures, or
