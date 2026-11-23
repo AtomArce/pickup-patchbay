@@ -1,0 +1,6 @@
+# Private notes and drafts: this repo is public, so nothing under private/ is ever committed.
+private/
+
+# Personal tutor state and agent worktrees
+.patchbay-tutor.json
+.claude/worktrees/

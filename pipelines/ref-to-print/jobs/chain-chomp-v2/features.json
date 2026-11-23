@@ -1,0 +1,33 @@
+{
+  "schema": "chomp.features/1",
+  "job": "chain-chomp-v2",
+  "source": "spec.md v4 (approved 2026-11-21) + build/interface.json. NOT checks/chomp_features.json: that file is the old 12-part code route (9+8 teeth, pupils, eye_left/right, Ø100 ball).",
+  "features": [
+    {"name": "tooth_count_upper", "parts": ["teeth_upper"], "measure": "tooth_count",
+     "target": 4, "tol": 0, "unit": "teeth", "source": "interface",
+     "note": "4 upper teeth over az -76..+76, heights [14,23,23,13]; count witness side-01.png"},
+    {"name": "tooth_count_lower", "parts": ["teeth_lower"], "measure": "tooth_count",
+     "target": 6, "tol": 0, "unit": "teeth", "source": "interface",
+     "note": "6 lower teeth over az -82..+82, heights [8,19,29,29,19,8]; the 4 upper tips sit in the 6 lower gaps"},
+    {"name": "sphere_diameter", "parts": ["body_upper", "jaw_lower"], "measure": "sphere_diameter",
+     "target": 96.0, "tol": 2.0, "unit": "mm", "source": "interface",
+     "note": "head sphere Ø96 = interface head.radius_mm 48 (brief 100 mm box less the 1.5 mm eye domes)"},
+    {"name": "min_wall_shells", "parts": ["body_upper", "jaw_lower"], "measure": "min_wall",
+     "target": 1.2, "tol": null, "min": true, "unit": "mm", "source": "brief",
+     "note": "shells are 2.4 mm wall (interface shells.wall_mm); brief minimum wall 1.2"},
+    {"name": "eye_direction", "parts": ["eye"], "measure": "eye_direction",
+     "target": 38.0, "target_az": 45.0, "tol": 3.0, "unit": "deg", "source": "interface",
+     "note": "the single printed oval, measured on its +Y side; the mirrored copy reads az -45 (interface eye.azimuth_deg +/-45)"},
+    {"name": "eye_size_major", "parts": ["eye"], "measure": "eye_radius",
+     "target": 8.0, "tol": 1.0, "unit": "mm", "source": "interface",
+     "note": "oval 16 x 12 -> eye_radius reads the semi-major extent 8 mm off the eye axis; the 12 mm minor axis is carried by the eye bbox in part_spec.json. eye_radius filters dome vertices by the ball radius: use interface head.radius_mm 48, not the shipped BALL_R 50 (code route)."},
+    {"name": "pin_on_axis", "parts": ["hinge_pin"], "measure": "pin_on_axis",
+     "target": 0.0, "tol": 0.2, "unit": "mm", "source": "interface",
+     "axis_origin": [-30.0, 0.0, -2.0], "axis_direction": [0.0, 1.0, 0.0],
+     "note": "the pin axis must be the hinge axis A(-30,0,-2) dir (0,1,0) and within 1 deg of Y. The shipped pin_on_axis offsets the centroid from the Y axis THROUGH THE ORIGIN, so measure the pin after translating +30 in x / +2 in z to that axis, or give feature_check the axis_origin."}
+  ],
+  "notes": [
+    "measurability: checks/feature_check.py hardcodes code-route constants BALL_R = 50 and REST_DEG = 25. This job is R48 with the jaw modelled CLOSED at 0 deg (hinge_stops.closed_deg 0), so min_wall / eye_size_major dome filters and the lower-row tooth frame must read interface.json, not the defaults. Geometry is not to change for these (T9: numbers only).",
+    "not measurable on these six parts, so not declared: jaw_rest_angle (jaw is modelled closed; the range is a mate range_deg, checked by T9), pupil_proud (pupils are paint), tooth_reach_deg (upper row hangs from a flat roof strip - no base arc to measure reach against)."
+  ]
+}

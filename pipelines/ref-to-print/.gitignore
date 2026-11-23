@@ -26,3 +26,10 @@ jobs/*/views/
 
 # Locally downloaded tools (slicer binaries)
 .tools/
+
+# Design-job working files: Blender scenes are large, inbox and study images are scratch
+jobs/*/build/*.blend
+jobs/*/build/*.blend1
+jobs/*/inbox/
+jobs/*/study/
+jobs/*/.plan.lock

@@ -1,0 +1,116 @@
+{
+  "schema": "brief/1",
+  "job": "chain-chomp-v2",
+  "title": "Chain Chomp head, design process v1 pilot (Align, Plan, Implement, Verify with Atom)",
+  "units": "mm",
+  "printer": "ender3-v3se.json",
+  "target": {
+    "bbox_mm": [
+      100,
+      100,
+      100
+    ],
+    "tolerance_pct": 2
+  },
+  "parts": [
+    {
+      "name": "body_upper",
+      "colour": "black",
+      "shape": "analytic",
+      "notes": "Upper half of the head sphere"
+    },
+    {
+      "name": "jaw_lower",
+      "colour": "black",
+      "shape": "analytic",
+      "notes": "Lower jaw, swings on the hinge"
+    },
+    {
+      "name": "hinge_pin",
+      "colour": "black",
+      "shape": "analytic"
+    },
+    {
+      "name": "teeth_upper",
+      "colour": "white",
+      "shape": "organic",
+      "notes": "Pressed or glued into the upper body"
+    },
+    {
+      "name": "teeth_lower",
+      "colour": "white",
+      "shape": "organic",
+      "notes": "Pressed or glued into the jaw"
+    },
+    {
+      "name": "eye",
+      "count": 2,
+      "colour": "white",
+      "shape": "organic"
+    }
+  ],
+  "motion": [
+    {
+      "name": "jaw_hinge",
+      "type": "hinge",
+      "parts": [
+        "body_upper",
+        "jaw_lower"
+      ],
+      "range_deg": [
+        0,
+        45
+      ],
+      "notes": "Range is a guess"
+    },
+    {
+      "name": "teeth_upper_seat",
+      "type": "fixed",
+      "parts": [
+        "body_upper",
+        "teeth_upper"
+      ]
+    },
+    {
+      "name": "teeth_lower_seat",
+      "type": "fixed",
+      "parts": [
+        "jaw_lower",
+        "teeth_lower"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M2",
+      "title": "Head",
+      "parts": [
+        "body_upper",
+        "jaw_lower",
+        "hinge_pin",
+        "teeth_upper",
+        "teeth_lower",
+        "eye"
+      ]
+    }
+  ],
+  "refs": [
+    "refs/side-01.png"
+  ],
+  "constraints": {
+    "min_wall_mm": 1.2,
+    "clearance_mm": 0.3,
+    "max_triangles_per_part": 20000
+  },
+  "assumptions": [
+    "Trial of the Blender route: S1 and S2 are both done in Blender (dsh-blender-plugin), judged by python -m checks.blender_trial",
+    "Scope is the head only (M2 parts); the reference is a head side view, so chain_link and stake are left out",
+    "refs/ref-side.png is the same side-view reference as jobs/chain-chomp; images are gitignored, copy it in by hand",
+    "Body is about 100 mm across (unverified)",
+    "Functioning means the jaw opens on a hinge (unverified)",
+    "Single-colour PLA, so colour comes from separate parts",
+    "Jaw range and the triangle cap are guesses",
+    "Design rule (Atom, 2026-11-19): modular, with independent subcomponents. Each part is rebuilt alone by build/<part>.py from the shared data file build/interface.json (hinge axis, seats, dimensions, clearance); no script imports another or reads another part's mesh. See docs/blender-route.md#modular-build",
+    "Pilot of docs/design-process.md: the connection table is agreed with Atom in the Align phase."
+  ]
+}

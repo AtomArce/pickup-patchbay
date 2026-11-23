@@ -1,0 +1,157 @@
+{
+ "schema": "blender.part_check/1",
+ "part": "eye",
+ "passed": true,
+ "stats": {
+  "triangles": 4798,
+  "non_manifold_edges": 0,
+  "volume_mm3": 527.2814215787356,
+  "bbox_mm": {
+   "min": [
+    19.847763061523438,
+    19.847755432128906,
+    24.086400985717773
+   ],
+   "max": [
+    33.84376907348633,
+    33.84376525878906,
+    35.2606086730957
+   ]
+  }
+ },
+ "results": [
+  {
+   "rule": "in_spec",
+   "passed": true,
+   "note": "part 'eye' is in the spec",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "build_source",
+   "passed": true,
+   "note": "build/eye.blend exists",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "interface",
+   "passed": true,
+   "note": "interface.json is 7836 bytes",
+   "value": 7836,
+   "limit": 16384
+  },
+  {
+   "rule": "no_libraries",
+   "passed": true,
+   "note": "linked libraries: none",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "one_visible_mesh",
+   "passed": true,
+   "note": "visible meshes ['CHOMP_eye']; want exactly ['CHOMP_eye'] (helpers go in a hidden 'cutters' collection)",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "units_mm",
+   "passed": true,
+   "note": "units {'system': 'METRIC', 'scale_length': 0.0010000000474974513, 'length_unit': 'MILLIMETERS'}; want METRIC, scale_length 0.001, MILLIMETERS",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "no_code_text",
+   "passed": true,
+   "note": "text blocks that import/exec: none",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "isolated_build",
+   "passed": true,
+   "note": "exported alone in partcheck-eye-cl2av0s9",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "watertight",
+   "passed": true,
+   "note": "0 non-manifold edges",
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "rule": "normals_out",
+   "passed": true,
+   "note": "signed volume 527.3 mm3 (negative = faces point inward)",
+   "value": 527.3,
+   "limit": 0
+  },
+  {
+   "rule": "triangles",
+   "passed": true,
+   "note": "4798 triangles",
+   "value": 4798,
+   "limit": 20000
+  },
+  {
+   "rule": "bbox_min_x",
+   "passed": true,
+   "note": "bbox min x = 19.85, spec 19.80 +/- 3.0",
+   "value": 19.85,
+   "limit": 19.8
+  },
+  {
+   "rule": "bbox_min_y",
+   "passed": true,
+   "note": "bbox min y = 19.85, spec 19.80 +/- 3.0",
+   "value": 19.85,
+   "limit": 19.8
+  },
+  {
+   "rule": "bbox_min_z",
+   "passed": true,
+   "note": "bbox min z = 24.09, spec 24.10 +/- 3.0",
+   "value": 24.09,
+   "limit": 24.1
+  },
+  {
+   "rule": "bbox_max_x",
+   "passed": true,
+   "note": "bbox max x = 33.84, spec 33.80 +/- 3.0",
+   "value": 33.84,
+   "limit": 33.8
+  },
+  {
+   "rule": "bbox_max_y",
+   "passed": true,
+   "note": "bbox max y = 33.84, spec 33.80 +/- 3.0",
+   "value": 33.84,
+   "limit": 33.8
+  },
+  {
+   "rule": "bbox_max_z",
+   "passed": true,
+   "note": "bbox max z = 35.26, spec 35.20 +/- 3.0",
+   "value": 35.26,
+   "limit": 35.2
+  },
+  {
+   "rule": "volume",
+   "passed": true,
+   "note": "volume 527 mm3, spec 550 +/- 25%",
+   "value": 527.3,
+   "limit": 550.0
+  },
+  {
+   "rule": "matches_parts_stl",
+   "passed": true,
+   "note": "parts/eye.stl bbox differs from the isolated build by 0.000 mm",
+   "value": 0.0,
+   "limit": 0.05
+  }
+ ]
+}

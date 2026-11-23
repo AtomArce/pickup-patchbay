@@ -1,0 +1,157 @@
+{
+ "schema": "blender.part_check/1",
+ "part": "body_upper",
+ "passed": false,
+ "stats": {
+  "triangles": 2838,
+  "non_manifold_edges": 0,
+  "volume_mm3": 35542.45644661258,
+  "bbox_mm": {
+   "min": [
+    -48.00006866455078,
+    -48.00004577636719,
+    -9.0
+   ],
+   "max": [
+    48.000022888183594,
+    48.000091552734375,
+    48.0
+   ]
+  }
+ },
+ "results": [
+  {
+   "rule": "in_spec",
+   "passed": true,
+   "note": "part 'body_upper' is in the spec",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "build_source",
+   "passed": true,
+   "note": "build/body_upper.blend exists",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "interface",
+   "passed": true,
+   "note": "interface.json is 7876 bytes",
+   "value": 7876,
+   "limit": 16384
+  },
+  {
+   "rule": "no_libraries",
+   "passed": true,
+   "note": "linked libraries: none",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "one_visible_mesh",
+   "passed": true,
+   "note": "visible meshes ['CHOMP_body_upper']; want exactly ['CHOMP_body_upper'] (helpers go in a hidden 'cutters' collection)",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "units_mm",
+   "passed": true,
+   "note": "units {'system': 'METRIC', 'scale_length': 0.0010000000474974513, 'length_unit': 'MILLIMETERS'}; want METRIC, scale_length 0.001, MILLIMETERS",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "no_code_text",
+   "passed": true,
+   "note": "text blocks that import/exec: none",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "isolated_build",
+   "passed": true,
+   "note": "exported alone in partcheck-body_upper-_we3n30z",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "watertight",
+   "passed": true,
+   "note": "0 non-manifold edges",
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "rule": "normals_out",
+   "passed": true,
+   "note": "signed volume 35542.5 mm3 (negative = faces point inward)",
+   "value": 35542.5,
+   "limit": 0
+  },
+  {
+   "rule": "triangles",
+   "passed": true,
+   "note": "2838 triangles",
+   "value": 2838,
+   "limit": 20000
+  },
+  {
+   "rule": "bbox_min_x",
+   "passed": true,
+   "note": "bbox min x = -48.00, spec -48.00 +/- 3.0",
+   "value": -48.0,
+   "limit": -48.0
+  },
+  {
+   "rule": "bbox_min_y",
+   "passed": true,
+   "note": "bbox min y = -48.00, spec -48.00 +/- 3.0",
+   "value": -48.0,
+   "limit": -48.0
+  },
+  {
+   "rule": "bbox_min_z",
+   "passed": true,
+   "note": "bbox min z = -9.00, spec -9.00 +/- 3.0",
+   "value": -9.0,
+   "limit": -9.0
+  },
+  {
+   "rule": "bbox_max_x",
+   "passed": true,
+   "note": "bbox max x = 48.00, spec 48.00 +/- 3.0",
+   "value": 48.0,
+   "limit": 48.0
+  },
+  {
+   "rule": "bbox_max_y",
+   "passed": true,
+   "note": "bbox max y = 48.00, spec 48.00 +/- 3.0",
+   "value": 48.0,
+   "limit": 48.0
+  },
+  {
+   "rule": "bbox_max_z",
+   "passed": true,
+   "note": "bbox max z = 48.00, spec 48.00 +/- 3.0",
+   "value": 48.0,
+   "limit": 48.0
+  },
+  {
+   "rule": "volume",
+   "passed": true,
+   "note": "volume 35542 mm3, spec 34000 +/- 25%",
+   "value": 35542.5,
+   "limit": 34000.0
+  },
+  {
+   "rule": "matches_parts_stl",
+   "passed": false,
+   "note": "parts/body_upper.stl not exported yet",
+   "value": null,
+   "limit": null
+  }
+ ]
+}

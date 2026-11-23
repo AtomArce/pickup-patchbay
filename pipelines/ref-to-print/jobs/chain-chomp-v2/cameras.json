@@ -1,0 +1,23 @@
+[
+ {
+  "ref": "/home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp-v2/refs/three_quarter-01.jpg",
+  "pose": "closed", "az_deg": 2, "el_deg": -10, "roll_deg": 6, "ortho": true,
+  "lens_mm": 50, "radius_mm": 48,
+  "head": {"center_px": [582, 586], "radius_px": 578},
+  "name": "tq-closed"
+ },
+ {
+  "ref": "/home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp-v2/refs/side-02.jpg",
+  "pose": "open", "az_deg": 95, "el_deg": 6, "roll_deg": 0,
+  "lens_mm": 50, "radius_mm": 48,
+  "head": {"center_px": [115, 137], "radius_px": 105},
+  "name": "s02-open"
+ },
+ {
+  "ref": "/home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp-v2/refs/front-01.jpg",
+  "pose": "open", "ortho": true, "az_deg": -28, "el_deg": 6, "roll_deg": 12,
+  "radius_mm": 48,
+  "head": {"center_px": [88, 80], "radius_px": 68},
+  "name": "f01-open"
+ }
+]

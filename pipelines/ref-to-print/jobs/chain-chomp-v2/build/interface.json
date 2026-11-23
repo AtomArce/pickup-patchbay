@@ -1,0 +1,149 @@
+{
+  "job": "chain-chomp-v2",
+  "units": "mm",
+  "frame": "+X mouth centre, +Z up, +Y left; origin at head centre; tooth azimuths run round +Z from +X (left is +Y) — the refmatch/tooth_row frame",
+  "spec": "spec.md v5 (v4 approved 2026-11-21; v5 folds Atom's clevis answer of 2026-11-21, internal only). Parts are modelled in this frame (assembled position, closed mouth); every mm comes from this file.",
+  "head": {
+    "radius_mm": 48,
+    "mouth_slot_z_mm": [-1.5, 1.5],
+    "source": "brief bbox 100 mm (Ø96 leaves room for eye domes); slot from three_quarter-01 lip seam"
+  },
+  "hinge": {
+    "axis_point": [-30, 0, -2],
+    "axis_dir": [0, 1, 0],
+    "pin_d_mm": 6.0,
+    "open_deg": 60,
+    "source": "internal design; jaw swing 0-60 per Atom (T5)"
+  },
+  "eye": {
+    "oval_mm": [16, 12],
+    "dome_mm": 1.5,
+    "elevation_deg": 38,
+    "azimuth_deg": 45,
+    "source": "three_quarter-01 near eye; mirrored by symmetry"
+  },
+  "teeth_upper": {
+    "name": "teeth_upper",
+    "n": 4,
+    "arc_deg": [-76, 76],
+    "rim_radius": 45.0,
+    "thickness": 4.5,
+    "z_base": 8.0,
+    "direction": "down",
+    "heights": [14, 23, 23, 13],
+    "base_frac": 0.75,
+    "tip_width": 1.2,
+    "strip_height": 6.0,
+    "strip_pad_deg": 5,
+    "best_view": "f01-open"
+  },
+  "teeth_lower": {
+    "name": "teeth_lower",
+    "n": 6,
+    "arc_deg": [-82, 82],
+    "rim_radius": 44.0,
+    "thickness": 4.0,
+    "z_base": -9.0,
+    "direction": "up",
+    "heights": [8, 19, 29, 29, 19, 8],
+    "base_frac": 0.85,
+    "tip_width": 1.2,
+    "strip_height": 6.0,
+    "strip_pad_deg": 5,
+    "stagger": 0.0,
+    "best_view": "tq-closed"
+  },
+  "hinge_stops": {
+    "closed_deg": 0.0,
+    "open_deg": 60.0,
+    "tang_sector_deg": 60.0,
+    "sector": "the jaw tang is a sector about the hinge axis spanning the swing; its flats bear on the clevis lug faces at 0 and 60 deg",
+    "contact": "flat on flat at both stops, gap <= 0.1 mm; the stops are at the clevis, so biting load never reaches the teeth"
+  },
+  "clevis": {
+    "lug_t_mm": 6.0,
+    "lug_y_mm": [11, 17],
+    "lug_y_note": "both sides mirrored +/-: inner faces y=+/-11, outer faces y=+/-17 (was +/-24..30; moved inward by Atom's clevis answer 2026-11-21, scheme A_lugs_inward — see clevis_capture)",
+    "lug_bottom_z_mm": -9.0,
+    "pin_hole_d_mm": 5.8,
+    "pin_hole_fit": "both lug holes are 0.2 diametral press fits for the 6.0 shaft (pin fixed in the body at both ends, axle supported both sides); the jaw rotates on the shaft in its 6.8 tang hole (0.8 free)",
+    "flange_cbore_d_mm": 9.0,
+    "flange_cbore_t_mm": 2.0,
+    "flange_lug": "+Y; counterbore on its outer face, flange flush at y=17",
+    "tang_w_mm": 20.0,
+    "tang_hole_d_mm": 6.8,
+    "side_clear_mm": 1.0,
+    "tang_z_top_mm": 3.0,
+    "capture": "the 20-wide tang sits between the lug inner faces (+/-11): 1.0 mm side clearance per flank = 2.0 mm total axial play; the tang cannot slide off"
+  },
+  "clevis_capture": {
+    "status": "RESOLVED — Atom answered the T7 ask on 2026-11-21 (inbox 20261121T230621388769Z-answer.json): option A (lead pick), move the lugs inward to Y=+/-11..17. Lead folded it into clevis + pin 2026-11-22 (lead turn r28). Model lugs, tang and pin with the clevis/pin numbers above; the ask is cleared.",
+    "scheme": "A_lugs_inward",
+    "numbers": {
+      "lug_y_mm": "+/- (11..17) — the only approved number changed (pin length 30, tang 20, side_clear 1.0 all stand)",
+      "pin": "shaft 6.0 x 30 at y -15..+15; flange 9 x 2 at y 15..17 flush in the +Y counterbore; both lug holes 5.8 (0.2 press fit) so the axle is fixed and supported at both ends; jaw turns on the shaft through its 6.8 tang hole (0.8 free)",
+      "capture_play_mm": "1.0 per flank (tang flanks +/-10 vs lug inner faces +/-11), 2.0 total axial play",
+      "stop_pad_mm": "the jaw sector cheeks run at the full capture width 22 (1.0 pad out from each tang flank) only across the 0-60 deg stop sector, so the stop flats bear flat-on-flat on the lug inner faces at 0 and 60 deg; the tang body stays 20 wide",
+      "mount": "1) slide the jaw tang centred onto the pin shaft; 2) press the pin tip through the -Y lug hole; 3) press the flange end flange-first into the +Y lug hole + counterbore, flange flush at y=17"
+    },
+    "decision_log": "atom answer: 'A (lead pick) - move the lugs inward to Y=+/-11..17'. Rejected: original (a) tip collar (not mountable — the 6.8 tang hole passes any tip stop); B through-axle ~57 (changes approved pin length); C accept ~28 mm slop (unsafe for a toy)."
+  },
+  "pin": {
+    "d_mm": 6.0,
+    "length_mm": 30.0,
+    "flange_d_mm": 9.0,
+    "flange_t_mm": 2.0,
+    "axis_point": [-30, 0, -2],
+    "axis_dir": [0, 1, 0],
+    "flange_y_mm": [15, 17],
+    "shaft_y_mm": [-15, 15],
+    "ends": "+Y end fixed (0.2 press in the lug hole + counterbore, flange flush); shaft crosses the tang hole (0.8 free) and the tip is press-fit in the -Y lug hole — axle supported both ends (per clevis_capture scheme A)"
+  },
+  "pin_fixed_clearance_diam_mm": 0.2,
+  "pin_free_clearance_diam_mm": 0.8,
+  "seats": {
+    "teeth_upper": {"depth_mm": 2.0, "glue_gap_mm": 0.15, "locating": "recess", "in_part": "body_upper", "carries": "teeth_upper"},
+    "teeth_lower": {"depth_mm": 2.0, "glue_gap_mm": 0.15, "locating": "recess", "in_part": "jaw_lower", "carries": "teeth_lower"},
+    "eye": {"depth_mm": 1.2, "glue_gap_mm": 0.15, "locating": "recess", "in_part": "body_upper", "carries": "eye",
+            "oval_mm": [16, 12], "pocket_rim_r_mm": 48.0, "centre_dir": [0.5572, 0.5572, 0.6157], "mirror": "y"}
+  },
+  "sweep_gap_mm": 0.3,
+  "sweep": {
+    "rule": "body_upper interior = (jaw_lower + both tooth rows) swept 0-60 deg about the hinge axis, grown 0.3; jaw_lower trimmed by body_upper grown 0.3; tang stop flats are the only intended contact",
+    "steps_deg": 5
+  },
+  "tooth_rings": {
+    "upper_r_mm": [42.75, 47.25],
+    "lower_od_max_mm": 42.25,
+    "cross_min_clear_mm": 0.5,
+    "stacking": "radial: the lower row passes inside the upper band (42.75 - 42.25 = 0.5 clear at every crossing); 4 upper tips land in the 6 lower gaps, stagger param stays 0.0",
+    "part_row_params": {
+      "teeth_upper": {"rim_radius": 47.25, "thickness": 4.5, "base_frac": 0.7133, "z_base": 8.0},
+      "teeth_lower": {"rim_radius": 42.25, "thickness": 4.0, "base_frac": 0.8847, "z_base": -9.0},
+      "note": "pass these with the approved teeth_upper / teeth_lower blocks; they replace the fitted centre-line rim_radius 45 / 44 and base_frac, so the row OD lands on the ring above while the approved base widths 29.8 / 21.4 mm stand"
+    }
+  },
+  "shells": {
+    "wall_mm": 2.4,
+    "min_wall_mm": 1.2,
+    "body_upper": {"outer_r_mm": 48.0, "z_range_mm": [-9, 48], "open_at": "mouth plane z=0; rim may sit at z=+1.5 inside the head slot kerf", "interior": "trimmed by sweep"},
+    "jaw_lower": {"outer_r_mm": 48.0, "z_range_mm": [-40, 0], "mouth_face_z_mm": 0.0, "rim": "sphere width at the mouth plane (y -> +/-48)", "interior": "trimmed by body_upper grown 0.3"}
+  },
+  "print_up": {
+    "body_upper": [0, 0, 1],
+    "jaw_lower": [0.4226, 0, 0.9063],
+    "hinge_pin": [0, -1, 0],
+    "teeth_upper": [0, 0, -1],
+    "teeth_lower": [0, 0, 1],
+    "eye": [0.5572, 0.5572, 0.6157]
+  },
+  "print_notes": {
+    "body_upper": "mouth plane down on bed, dome up; tree supports on outer dome and clevis lugs",
+    "jaw_lower": "chin down, tilted ~25 deg onto its chord (yaw tilt toward +X), mouth face up; supports on mouth face",
+    "hinge_pin": "vertical, flange on bed (flange is the +Y end); final geometry per clevis_capture scheme A — shaft y -15..15, flange y 15..17",
+    "teeth_upper": "base strip flat on bed, tips up (print_up = -Z assembled)",
+    "teeth_lower": "base strip flat on bed, tips up",
+    "eye": "back flat on bed, dome up; printed ONCE and mirrored; pupils painted after print"
+  },
+  "open_issues": []
+}

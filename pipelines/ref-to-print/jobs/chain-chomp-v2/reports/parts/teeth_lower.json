@@ -1,0 +1,157 @@
+{
+ "schema": "blender.part_check/1",
+ "part": "teeth_lower",
+ "passed": true,
+ "stats": {
+  "triangles": 496,
+  "non_manifold_edges": 0,
+  "volume_mm3": 8308.901417820776,
+  "bbox_mm": {
+   "min": [
+    -6.628561019897461,
+    -43.327842712402344,
+    -15.0
+   ],
+   "max": [
+    43.55179214477539,
+    43.327842712402344,
+    20.0
+   ]
+  }
+ },
+ "results": [
+  {
+   "rule": "in_spec",
+   "passed": true,
+   "note": "part 'teeth_lower' is in the spec",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "build_source",
+   "passed": true,
+   "note": "build/teeth_lower.blend exists",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "interface",
+   "passed": true,
+   "note": "interface.json is 7836 bytes",
+   "value": 7836,
+   "limit": 16384
+  },
+  {
+   "rule": "no_libraries",
+   "passed": true,
+   "note": "linked libraries: none",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "one_visible_mesh",
+   "passed": true,
+   "note": "visible meshes ['CHOMP_teeth_lower']; want exactly ['CHOMP_teeth_lower'] (helpers go in a hidden 'cutters' collection)",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "units_mm",
+   "passed": true,
+   "note": "units {'system': 'METRIC', 'scale_length': 0.0010000000474974513, 'length_unit': 'MILLIMETERS'}; want METRIC, scale_length 0.001, MILLIMETERS",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "no_code_text",
+   "passed": true,
+   "note": "text blocks that import/exec: none",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "isolated_build",
+   "passed": true,
+   "note": "exported alone in partcheck-teeth_lower-9lwb2ash",
+   "value": null,
+   "limit": null
+  },
+  {
+   "rule": "watertight",
+   "passed": true,
+   "note": "0 non-manifold edges",
+   "value": 0,
+   "limit": 0
+  },
+  {
+   "rule": "normals_out",
+   "passed": true,
+   "note": "signed volume 8308.9 mm3 (negative = faces point inward)",
+   "value": 8308.9,
+   "limit": 0
+  },
+  {
+   "rule": "triangles",
+   "passed": true,
+   "note": "496 triangles",
+   "value": 496,
+   "limit": 20000
+  },
+  {
+   "rule": "bbox_min_x",
+   "passed": true,
+   "note": "bbox min x = -6.63, spec -6.60 +/- 3.0",
+   "value": -6.63,
+   "limit": -6.6
+  },
+  {
+   "rule": "bbox_min_y",
+   "passed": true,
+   "note": "bbox min y = -43.33, spec -41.70 +/- 3.0",
+   "value": -43.33,
+   "limit": -41.7
+  },
+  {
+   "rule": "bbox_min_z",
+   "passed": true,
+   "note": "bbox min z = -15.00, spec -15.00 +/- 3.0",
+   "value": -15.0,
+   "limit": -15.0
+  },
+  {
+   "rule": "bbox_max_x",
+   "passed": true,
+   "note": "bbox max x = 43.55, spec 42.30 +/- 3.0",
+   "value": 43.55,
+   "limit": 42.3
+  },
+  {
+   "rule": "bbox_max_y",
+   "passed": true,
+   "note": "bbox max y = 43.33, spec 41.70 +/- 3.0",
+   "value": 43.33,
+   "limit": 41.7
+  },
+  {
+   "rule": "bbox_max_z",
+   "passed": true,
+   "note": "bbox max z = 20.00, spec 20.00 +/- 3.0",
+   "value": 20.0,
+   "limit": 20.0
+  },
+  {
+   "rule": "volume",
+   "passed": true,
+   "note": "volume 8309 mm3, spec 8200 +/- 25%",
+   "value": 8308.9,
+   "limit": 8200.0
+  },
+  {
+   "rule": "matches_parts_stl",
+   "passed": true,
+   "note": "parts/teeth_lower.stl bbox differs from the isolated build by 0.000 mm",
+   "value": 0.0,
+   "limit": 0.05
+  }
+ ]
+}
