@@ -1,0 +1,47 @@
+{
+ "job": "bowsette-horns-hp",
+ "max_mm3": 0.5,
+ "missing_parts": [],
+ "closed": {
+  "sleeve_print~horn_r": {
+   "mm3": 0.0,
+   "where_min": [
+    41.9,
+    -11.7,
+    88.9
+   ],
+   "where_max": [
+    44.4,
+    9.5,
+    90.5
+   ]
+  },
+  "sleeve_print~horn_l": {
+   "mm3": 0.0,
+   "where_min": [
+    -44.4,
+    -11.7,
+    88.9
+   ],
+   "where_max": [
+    -41.9,
+    9.5,
+    90.5
+   ]
+  },
+  "ref_frame~sleeve_print": {
+   "mm3": 0.0
+  },
+  "horn_l~horn_r": {
+   "mm3": 0.0
+  },
+  "horn_r~ref_frame": {
+   "mm3": 0.0
+  },
+  "horn_l~ref_frame": {
+   "mm3": 0.0
+  }
+ },
+ "swing": {},
+ "fails": []
+}

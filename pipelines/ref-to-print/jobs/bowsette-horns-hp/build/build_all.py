@@ -1,0 +1,145 @@
+"""One command rebuilds job bowsette-horns-hp from params.json.
+
+    /Applications/Blender.app/Contents/MacOS/Blender -b --python jobs/bowsette-horns-hp/build/build_all.py -- \
+        [--job-dir DIR] [--params FILE] [--set Band_Rise=95 ...] [--no-renders]
+
+Steps (each a fresh `blender -b --factory-startup` child, so lanes share nothing but params.json and geom.py):
+  1. build/sleeve.py and build/horn.py, in parallel  -> parts/, form/, build/*.blend, reports/lane_*.json
+  2. parts.manifest.json and form.manifest.json      (contracts/*.schema.json)
+  3. build/fit_report.py                              -> reports/fit.json
+  4. checks/assembly_clash.py, seated pose only       -> reports/clash.json
+  5. build/render.py (unless --no-renders)            -> views/*.png
+--job-dir puts every output under DIR (default: this job); brief.json is copied there so the
+gates read the same constraints. Exit 0 only if every step and check passed.
+The gates that need trimesh (G1/G2) run outside Blender: `uv run python jobs/bowsette-horns-hp/build/gates.py`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import bpy
+
+HERE = Path(__file__).resolve().parent
+JOB = HERE.parent
+ROOT = JOB.parent.parent  # pipelines/ref-to-print
+sys.path.insert(0, str(HERE))
+import geom  # noqa: E402
+
+COLOURS = {"sleeve_print": "black", "horn_r": "red", "horn_l": "red", "ref_frame": "grey"}
+
+
+def child(script, words, cwd):
+    cmd = [bpy.app.binary_path, "-b", "--factory-startup", "--python", str(script), "--", *words]
+    return subprocess.Popen(cmd, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+
+def finish(name, proc, log):
+    out, _ = proc.communicate()
+    keep = [l for l in out.splitlines() if l.startswith(("LANE", "FIT", "  ", "CLASH", "RENDER", "SLEEVE WARNING", "Traceback", "Error"))
+            or "Error" in l]
+    log.append({"step": name, "exit": proc.returncode, "tail": keep[-30:]})
+    print(f"== {name}: exit {proc.returncode}")
+    for l in keep:
+        print("   " + l)
+    return proc.returncode
+
+
+def manifests(job_dir, p):
+    lanes = {}
+    for lane in ("sleeve", "horn"):
+        lanes.update(json.loads((job_dir / "reports" / f"lane_{lane}.json").read_text())["parts"])
+    brief = json.loads((JOB / "brief.json").read_text())
+    order = ["sleeve_print", "horn_r", "horn_l", "ref_frame"]
+    parts = []
+    for n in order:
+        s = lanes[n]
+        e = {"name": n, "stl": f"parts/{n}.stl", "source": "mesh", "colour": COLOURS[n],
+             "bbox_mm": s["bbox_mm"], "volume_mm3": s["volume_mm3"]}
+        if "print_up" in s:
+            e["print_up"] = s["print_up"]
+        parts.append(e)
+    pm = {
+        "schema": "parts.manifest/1", "job": "bowsette-horns-hp", "units": "mm", "up_axis": "Z",
+        "clearance_mm": brief["constraints"]["clearance_mm"], "min_wall_mm": brief["constraints"]["min_wall_mm"],
+        "parts": parts,
+        "mates": [
+            {"name": "sleeve_on_frame", "type": "fixed", "a": "ref_frame", "b": "sleeve_print", "clearance_mm": 0.1},
+            {"name": "horn_r_rail", "type": "fixed", "a": "sleeve_print", "b": "horn_r", "clearance_mm": 0},
+            {"name": "horn_l_rail", "type": "fixed", "a": "sleeve_print", "b": "horn_l", "clearance_mm": 0},
+        ],
+    }
+    (job_dir / "parts.manifest.json").write_text(json.dumps(pm, indent=1) + "\n")
+    locators = []
+    for side in ("R", "L"):
+        m = geom.pad_frame(p, side)
+        D = geom.derived(p)
+        o = geom.apply(m, (0.0, D["slot_y0"] + geom.CUT_EXT, D["pad_top"]))
+        locators.append({"name": f"rail_{side}", "kind": "anchor", "origin": [round(c, 4) for c in o],
+                         "direction": [0.0, 1.0, 0.0], "parts": ["sleeve_print", f"horn_{side.lower()}"]})
+    fm = {"schema": "form.manifest/1", "job": "bowsette-horns-hp", "units": "mm", "up_axis": "Z",
+          "parts": [{"name": n, "file": f"form/{n}.obj", "bbox_mm": lanes[n]["bbox_mm"], "triangles": lanes[n]["triangles"]}
+                    for n in order],
+          "locators": locators}
+    (job_dir / "form.manifest.json").write_text(json.dumps(fm, indent=1) + "\n")
+    # G0.modular's shared-data file: plain numbers only (the parts are built from these and nothing else)
+    D = geom.derived(p)
+    iface = {"schema": "bowsette.interface/1", "params": p,
+             "derived": {k: v for k, v in D.items()},
+             "pad_frame": {s: geom.pad_frame(p, s) for s in ("R", "L")},
+             "female_profile_xz": geom.female_profile(p), "male_profile_xz": geom.male_profile(p)}
+    (job_dir / "build").mkdir(exist_ok=True)
+    (job_dir / "build" / "interface.json").write_text(json.dumps(iface, indent=1) + "\n")
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    ap = argparse.ArgumentParser(prog="build_all")
+    ap.add_argument("--job-dir", default=str(JOB))
+    ap.add_argument("--params", default=str(JOB / "params.json"))
+    ap.add_argument("--set", action="append", default=[])
+    ap.add_argument("--no-renders", action="store_true")
+    a = ap.parse_args(argv)
+    job_dir = Path(a.job_dir).resolve()
+    job_dir.mkdir(parents=True, exist_ok=True)
+    if job_dir != JOB:
+        shutil.copy(JOB / "brief.json", job_dir / "brief.json")
+    p = geom.load_params(a.params, geom.parse_overrides(a.set))
+    words = ["--params", str(Path(a.params).resolve()), "--job-dir", str(job_dir)] + [w for s in a.set for w in ("--set", s)]
+    t0 = time.time()
+    log = []
+    print(f"build_all: Blender {bpy.app.version_string}, job dir {job_dir}, overrides {a.set or 'none'}")
+
+    lanes = {"sleeve": child(HERE / "sleeve.py", words, job_dir), "horn": child(HERE / "horn.py", words, job_dir)}
+    codes = {n: finish(f"lane {n}", pr, log) for n, pr in lanes.items()}
+    if any(codes.values()):
+        print("build_all: a lane failed; stopping")
+        return 1
+    manifests(job_dir, p)
+    print("== manifests: parts.manifest.json, form.manifest.json")
+    codes["fit"] = finish("fit_report", child(HERE / "fit_report.py", words, job_dir), log)
+    clash = ["--job-dir", str(job_dir), "--pair", "sleeve_print~horn_r", "--pair", "sleeve_print~horn_l",
+             "--pair", "ref_frame~sleeve_print", "--pair", "horn_l~horn_r", "--pair", "horn_r~ref_frame",
+             "--pair", "horn_l~ref_frame", "--out", str(job_dir / "reports" / "clash.json")]
+    codes["clash"] = finish("assembly_clash (seated)", child(ROOT / "checks" / "assembly_clash.py", clash, job_dir), log)
+    if not a.no_renders:
+        codes["render"] = finish("render", child(HERE / "render.py", words, job_dir), log)
+    ok = not any(codes.values())
+    summary = {"schema": "bowsette.build/1", "blender": bpy.app.version_string, "overrides": a.set,
+               "seconds": round(time.time() - t0, 1), "passed": ok, "steps": log}
+    (job_dir / "reports" / "build_all.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(f"build_all: {'PASS' if ok else 'FAIL'} in {summary['seconds']} s")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    rc = main()
+    sys.stdout.flush()
+    import os
+    os._exit(rc)

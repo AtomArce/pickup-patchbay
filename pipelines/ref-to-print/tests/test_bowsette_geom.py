@@ -110,3 +110,16 @@ def test_stl_and_obj_writers_round_trip(tmp_path):
         m = trimesh.load(tmp_path / name, force="mesh")
         assert m.is_watertight and m.volume == pytest.approx(24, rel=1e-6)
     assert math.isclose(trimesh.load(tmp_path / "b.stl").extents[2], 4, rel_tol=1e-6)
+
+
+def test_canonical_order_is_stable_and_keeps_winding():
+    box = trimesh.creation.box(extents=(2, 3, 4))
+    v, t = box.vertices.tolist(), box.faces.tolist()
+    perm = list(reversed(range(len(v))))
+    v2 = [v[i] for i in perm]
+    inv = {old: k for k, old in enumerate(perm)}
+    t2 = [tuple(inv[i] for i in (f[1], f[2], f[0])) for f in reversed(t)]
+    assert geom.canonical(v, t) == geom.canonical(v2, t2)
+    cv, ct = geom.canonical(v, t)
+    m = trimesh.Trimesh(cv, ct, process=False)
+    assert m.is_watertight and m.volume == pytest.approx(24)

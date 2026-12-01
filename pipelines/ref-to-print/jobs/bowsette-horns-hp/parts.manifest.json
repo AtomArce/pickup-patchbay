@@ -1,0 +1,124 @@
+{
+ "schema": "parts.manifest/1",
+ "job": "bowsette-horns-hp",
+ "units": "mm",
+ "up_axis": "Z",
+ "clearance_mm": 0.05,
+ "min_wall_mm": 1.2,
+ "parts": [
+  {
+   "name": "sleeve_print",
+   "stl": "parts/sleeve_print.stl",
+   "source": "mesh",
+   "colour": "black",
+   "bbox_mm": {
+    "min": [
+     -76.6722,
+     -23.825,
+     37.9572
+    ],
+    "max": [
+     76.6722,
+     23.825,
+     94.7771
+    ]
+   },
+   "volume_mm3": 30710.941,
+   "print_up": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "name": "horn_r",
+   "stl": "parts/horn_r.stl",
+   "source": "mesh",
+   "colour": "red",
+   "bbox_mm": {
+    "min": [
+     40.2178,
+     -11.8503,
+     80.1736
+    ],
+    "max": [
+     72.6035,
+     25.2253,
+     117.5103
+    ]
+   },
+   "volume_mm3": 7211.959,
+   "print_up": [
+    0.534408,
+    0.0,
+    0.845227
+   ]
+  },
+  {
+   "name": "horn_l",
+   "stl": "parts/horn_l.stl",
+   "source": "mesh",
+   "colour": "red",
+   "bbox_mm": {
+    "min": [
+     -72.6035,
+     -11.8503,
+     80.1736
+    ],
+    "max": [
+     -40.2178,
+     25.2253,
+     117.5103
+    ]
+   },
+   "volume_mm3": 7211.959,
+   "print_up": [
+    -0.534408,
+    0.0,
+    0.845227
+   ]
+  },
+  {
+   "name": "ref_frame",
+   "stl": "parts/ref_frame.stl",
+   "source": "mesh",
+   "colour": "grey",
+   "bbox_mm": {
+    "min": [
+     -81.6841,
+     -22.075,
+     21.0138
+    ],
+    "max": [
+     81.6841,
+     22.075,
+     90.9842
+    ]
+   },
+   "volume_mm3": 64430.707
+  }
+ ],
+ "mates": [
+  {
+   "name": "sleeve_on_frame",
+   "type": "fixed",
+   "a": "ref_frame",
+   "b": "sleeve_print",
+   "clearance_mm": 0.1
+  },
+  {
+   "name": "horn_r_rail",
+   "type": "fixed",
+   "a": "sleeve_print",
+   "b": "horn_r",
+   "clearance_mm": 0
+  },
+  {
+   "name": "horn_l_rail",
+   "type": "fixed",
+   "a": "sleeve_print",
+   "b": "horn_l",
+   "clearance_mm": 0
+  }
+ ]
+}

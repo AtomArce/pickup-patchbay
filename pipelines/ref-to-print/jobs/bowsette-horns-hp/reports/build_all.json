@@ -1,0 +1,60 @@
+{
+ "schema": "bowsette.build/1",
+ "blender": "5.2.5 LTS",
+ "overrides": [],
+ "seconds": 4.5,
+ "passed": true,
+ "steps": [
+  {
+   "step": "lane sleeve",
+   "exit": 0,
+   "tail": [
+    "LANE sleeve: sleeve_print tris=3032 nm=0 vol=30710.941, ref_frame tris=572 nm=0 vol=64430.707"
+   ]
+  },
+  {
+   "step": "lane horn",
+   "exit": 0,
+   "tail": [
+    "LANE horn: horn_r tris=40214 nm=0 vol=7211.959, horn_l tris=40214 nm=0 vol=7211.959"
+   ]
+  },
+  {
+   "step": "fit_report",
+   "exit": 0,
+   "tail": [
+    "FIT PASS (/Users/minimott/dev/pickup-patchbay/pipelines/ref-to-print/jobs/bowsette-horns-hp/reports/fit.json)",
+    "  pass  sleeve_frame_gap         0.15  0 intersecting triangle pairs; nominal Clear 0.15; nearest at [11.58, -22.08, 90.13]",
+    "  pass  lip_canopy_gap           4.7  lip inner edge at |y| = 20.075, canopy edge 15.375",
+    "  pass  arm_keepout              42.7383  furthest sleeve point at t = 1.0988 rad; quarter arc 137.74",
+    "  pass  rail_clearance_R         0.05  sides 0.0500, floor 0.0500 (want 0.05 +- 0.005); back end on the stop 0.0000 and plate on the pad top: contact by design (seated pose)",
+    "  pass  pad_under_slot_R         3.95  slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 5.562 mm",
+    "  pass  bump_dimple_R            0.0  bump apex y -8.0000 z 6.3000; dimple apex y -8.0000 z 6.5500; smallest dimple-to-sleeve gap 0.0742 (>= 0.05); the macro's numbers gave 0.30 mm offset (fixed: dimple at Click_Pos - Key_EndGap)",
+    "  pass  rail_clearance_L         0.05  sides 0.0500, floor 0.0500 (want 0.05 +- 0.005); back end on the stop 0.0000 and plate on the pad top: contact by design (seated pose)",
+    "  pass  pad_under_slot_L         3.95  slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 5.562 mm",
+    "  pass  bump_dimple_L            0.0  bump apex y -8.0000 z 6.3000; dimple apex y -8.0000 z 6.5500; smallest dimple-to-sleeve gap 0.0742 (>= 0.05); the macro's numbers gave 0.30 mm offset (fixed: dimple at Click_Pos - Key_EndGap)",
+    "  pass  bed_fit_sleeve_print     -56.6557  153.3 x 56.8 x 47.7 mm with print_up [0.0, 1.0, 0.0]; usable 210 x 210 x 250",
+    "  pass  bed_fit_horn_r           -172.9244  18.3 x 37.1 x 42.6 mm with print_up [0.534408, 0.0, 0.845227]; usable 210 x 210 x 250",
+    "  pass  bed_fit_horn_l           -172.9244  18.3 x 37.1 x 42.6 mm with print_up [-0.534408, 0.0, 0.845227]; usable 210 x 210 x 250"
+   ]
+  },
+  {
+   "step": "assembly_clash (seated)",
+   "exit": 0,
+   "tail": [
+    "CLASH PASS bowsette-horns-hp: "
+   ]
+  },
+  {
+   "step": "render",
+   "exit": 0,
+   "tail": [
+    "RENDER assembled.png",
+    "RENDER exploded.png",
+    "RENDER rail_closeup.png",
+    "RENDER rail_front_seated.png",
+    "RENDER print_orientation.png"
+   ]
+  }
+ ]
+}

@@ -4,7 +4,7 @@ The first block is a port of the FreeCAD macro's maths (source/airpods_max_headb
 kept line for line so the two can be compared. Everything after it is new for the Blender build and
 says where it departs from the macro.
 
-Coordinates (world, mm): X across the head (+X is horn_R's side), Y front to back (front = -Y, the
+Coordinates (world, mm): X across the head (+X is horn_r's side), Y front to back (front = -Y, the
 rail opens there), Z up, Z = 0 at the sliding-arm joints. The frame's outer arc is
 x = a sin t, z = b cos t, with t = 0 at the top centre.
 
@@ -360,6 +360,20 @@ def write_stl(path, verts, tris):
         n = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
         out += struct.pack("<12fH", nx / n, ny / n, nz / n, *p0, *p1, *p2, 0)
     Path(path).write_bytes(bytes(out))
+
+
+def canonical(verts, tris):
+    """Sort vertices, then triangles (each rotated to start at its lowest index, winding kept), so
+    the same geometry always writes the same bytes. Voxel remesh and EXACT booleans do not promise
+    an element order from run to run."""
+    order = sorted(range(len(verts)), key=lambda i: tuple(verts[i]))
+    new = {old: k for k, old in enumerate(order)}
+    out = []
+    for t in tris:
+        a, b, c = (new[i] for i in t)
+        m = min(a, b, c)
+        out.append((a, b, c) if m == a else (b, c, a) if m == b else (c, a, b))
+    return [tuple(verts[i]) for i in order], sorted(out)
 
 
 def read_stl(path):

@@ -1,0 +1,251 @@
+"""Fit report for bowsette-horns-hp: measures the built parts with Blender BVH trees, writes reports/fit.json.
+
+    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python build/fit_report.py -- \
+        [--params params.json] [--job-dir .] [--set Band_Rise=95 ...]
+
+Reads parts/*.stl (geom.read_stl) and measures, in the seated pose the lanes export:
+  sleeve_frame_gap   smallest sleeve-to-ref_frame distance >= 0.1 mm, and no surface intersection (Apple note 6)
+  lip_canopy_gap     each lip's inner edge >= Canopy_Gap (2 mm) from the canopy edge (Apple note 7)
+  arm_keepout        arc from each sleeve end to the arm joint >= Arm_Keepout (12 mm) (Apple note 9)
+  rail_clearance     male to female, square to the faces: sides and floor = Rail_Clear (0.05) +- 0.005 mm
+  pad_under_slot     pad material from the slot floor down to the sleeve top >= 1 mm
+  bump_dimple        bump apex and dimple apex line up seated (|offset| <= 0.02 mm), and the bump
+                     clears the dimple by >= Rail_Clear
+  bed_fit            each printed part, rotated so its print_up is +Z, fits the printer's usable volume
+Every rule is measured on the meshes; geom.py is used only for frames and expected values.
+Exit 0 when every rule passes, 1 otherwise.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from mathutils import Vector  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
+
+import bpyutil  # noqa: E402
+import geom  # noqa: E402
+
+RAIL_TOL = 0.005
+ALIGN_TOL = 0.02
+SAMPLE_N = 5  # barycentric grid subdivisions per triangle
+
+
+def load(job_dir, name):
+    verts, tris = geom.read_stl(Path(job_dir) / "parts" / f"{name}.stl")
+    return verts, tris, BVHTree.FromPolygons([Vector(v) for v in verts], tris)
+
+
+def samples(verts, tris, keep=None, n=SAMPLE_N):
+    """Points on each kept triangle: a barycentric grid (corners, edges and interior)."""
+    out = []
+    for t in tris:
+        if keep is not None and not keep(t):
+            continue
+        a, b, c = (Vector(verts[i]) for i in t)
+        for i in range(n + 1):
+            for j in range(n + 1 - i):
+                out.append(a + (b - a) * (i / n) + (c - a) * (j / n))
+    return out
+
+
+def min_dist(points, bvh):
+    best, where = math.inf, None
+    for q in points:
+        hit = bvh.find_nearest(q)
+        if hit[0] is not None and hit[3] < best:
+            best, where = hit[3], q
+    return best, where
+
+
+def rule(name, passed, value=None, limit=None, unit="mm", note="", **extra):
+    r = {"rule": name, "passed": bool(passed), "value": None if value is None else round(float(value), 4),
+         "limit": limit, "unit": unit, "note": note}
+    r.update(extra)
+    return r
+
+
+def to_local(p, side):
+    """World -> pad-local (of the R pad) for parts on `side`; the L side is mirrored back first."""
+    inv = geom.invert_rigid(geom.pad_frame(p, "R"))
+    if side == "R":
+        return lambda v: geom.apply(inv, v)
+    return lambda v: geom.apply(inv, (-v[0], v[1], v[2]))
+
+
+def rotate_up(verts, up):
+    """Rotate so `up` points +Z (Rodrigues); returns extents."""
+    u = Vector(up).normalized()
+    z = Vector((0, 0, 1))
+    axis = u.cross(z)
+    if axis.length < 1e-12:
+        q = None if u.z > 0 else ((1, 0, 0), math.pi)
+    else:
+        q = (tuple(axis.normalized()), math.acos(max(-1, min(1, u.dot(z)))))
+    from mathutils import Matrix
+    m = Matrix.Identity(3) if q is None else Matrix.Rotation(q[1], 3, Vector(q[0]))
+    pts = [m @ Vector(v) for v in verts]
+    return [max(pt[i] for pt in pts) - min(pt[i] for pt in pts) for i in range(3)]
+
+
+def main():
+    a = bpyutil.args()
+    p, job = a.p, a.job_dir
+    D = geom.derived(p)
+    results = []
+
+    sv, st, sb = load(job, "sleeve_print")
+    rv, rt, rb = load(job, "ref_frame")
+
+    # --- sleeve vs ref_frame (Apple note 6) ---
+    inter = sb.overlap(rb)
+    g1, w1 = min_dist(samples(rv, rt), sb)
+    g2, w2 = min_dist(samples(sv, st), rb)
+    gap, where = (g1, w1) if g1 < g2 else (g2, w2)
+    results.append(rule("sleeve_frame_gap", gap >= 0.1 and not inter, gap, 0.1,
+                        note=f"{len(inter)} intersecting triangle pairs; nominal Clear {D['clear']}; nearest at "
+                             f"{[round(c, 2) for c in where]}", intersecting_pairs=len(inter)))
+
+    # --- lips vs canopy (note 7) and sleeve ends vs arm joints (note 9) ---
+    A, B = D["a"], D["b"]
+    lip_u, t_max = [], 0.0
+    for x, y, z in sv:
+        t = geom.foot_t(A, B, x, z)
+        px, pz = geom.arc_point(A, B, t)
+        nx, nz = geom.arc_normal(A, B, t)
+        v = (x - px) * nx + (z - pz) * nz
+        if v < -p["Frame_Thick"] - 1e-6:
+            lip_u.append(abs(y))
+        t_max = max(t_max, abs(t))
+    lip_gap = min(lip_u) - p["Canopy_Width"] / 2.0
+    results.append(rule("lip_canopy_gap", lip_gap >= p["Canopy_Gap"], lip_gap, p["Canopy_Gap"],
+                        note=f"lip inner edge at |y| = {min(lip_u):.3f}, canopy edge {p['Canopy_Width'] / 2:.3f}"))
+    keep = geom.arc_length(A, B, t_max, math.pi / 2)
+    results.append(rule("arm_keepout", keep >= p["Arm_Keepout"], keep, p["Arm_Keepout"],
+                        note=f"furthest sleeve point at t = {t_max:.4f} rad; quarter arc {D['quarter']:.2f}"))
+
+    # --- the rail on each side ---
+    printed = {"sleeve_print": (sv, (0.0, 1.0, 0.0))}
+    lane_horn = json.loads((job / "reports" / "lane_horn.json").read_text())["parts"]
+    for side in ("R", "L"):
+        name = f"horn_{side.lower()}"
+        hv, ht, hb = load(job, name)
+        printed[name] = (hv, lane_horn[name]["print_up"])
+        loc = to_local(p, side)
+        hl = [loc(v) for v in hv]
+        sl = [loc(v) for v in sv]
+        top, kb = D["pad_top"], D["key_bottom"]
+
+        flip = 1.0 if side == "R" else -1.0  # mirroring back reverses the winding
+
+        def tri_n(t):
+            a_, b_, c_ = (Vector(hl[i]) for i in t)
+            return (b_ - a_).cross(c_ - a_).normalized() * flip
+
+        z_plate = D["plate_z0"] - 1e-3
+        dim_y, dim_r = D["dimple_centre"][1], D["dimple_r"]
+        rim = lambda q: math.hypot(q[0], q[1] - dim_y)  # noqa: E731
+        fr = geom.pad_frame(p, "R")
+
+        def gap_of(tri_keep, point_keep):
+            """Sample the horn's triangles picked by normal, keep the points under the plate that
+            point_keep accepts (local frame), and measure them against the world-space sleeve."""
+            best = math.inf
+            for q in samples(hl, ht, tri_keep):
+                if q[2] >= z_plate or not point_keep(q):
+                    continue
+                w = geom.apply(fr, tuple(q))
+                hit = sb.find_nearest(Vector((w[0] * flip, w[1], w[2])))
+                if hit[0] is not None:
+                    best = min(best, hit[3])
+            return best
+
+        off_stop = lambda q: q[1] < D["key_back"] - 0.1  # noqa: E731  (the back end touches the stop)
+        side_gap = gap_of(lambda t: abs(tri_n(t).x) > 0.5, off_stop)
+        floor_gap = gap_of(lambda t: tri_n(t).z < -0.99, lambda q: off_stop(q) and rim(q) > dim_r + 0.05)
+        back_gap = gap_of(lambda t: tri_n(t).y > 0.99, lambda q: q[2] > D["key_bottom"] + 1e-3)
+        dimple_gap = gap_of(lambda t: True, lambda q: rim(q) < dim_r - 0.02 and q[2] > D["key_bottom"] + 1e-3)
+        rc = p["Rail_Clear"]
+        ok = abs(side_gap - rc) <= RAIL_TOL and abs(floor_gap - rc) <= RAIL_TOL
+        results.append(rule(f"rail_clearance_{side}", ok, side_gap, rc,
+                            note=f"sides {side_gap:.4f}, floor {floor_gap:.4f} (want {rc} +- {RAIL_TOL}); back end on the "
+                                 f"stop {back_gap:.4f} and plate on the pad top: contact by design (seated pose)",
+                            sides=round(side_gap, 4), floor=round(floor_gap, 4), back_end=round(back_gap, 4)))
+
+        # pad left under the slot: cast down the slot axis between the bump and the stop
+        ym = (D["bump_centre"][1] + D["bump_r"] + D["stop_y"]) / 2.0
+        o = geom.apply(fr, (0.0, ym, top + 5.0))
+        o = Vector((o[0] if side == "R" else -o[0], o[1], o[2]))
+        nrm = Vector((fr[0][2] if side == "R" else -fr[0][2], fr[1][2], fr[2][2]))
+        hit = sb.ray_cast(o, -nrm)
+        floor_z = top + 5.0 - hit[3] if hit[0] is not None else float("nan")
+        under = floor_z - D["top_v"]
+        hit2 = sb.ray_cast(hit[0] - nrm * 1e-3, -nrm) if hit[0] is not None else (None, None, None, None)
+        solid = hit2[3] + 1e-3 if hit2[0] is not None else float("nan")
+        results.append(rule(f"pad_under_slot_{side}", under >= 1.0, under, 1.0,
+                            note=f"slot floor at local z {floor_z:.4f} (want {D['floor']:.4f}); sleeve top at {D['top_v']:.4f}; "
+                                 f"solid TPU under the floor {solid:.3f} mm"))
+
+        # bump and dimple apexes, seated
+        bump = [v for v in sl if abs(v[0]) < 1e-3 and abs(v[1] - D["bump_centre"][1]) < 1e-3 and v[2] > D["floor"] + 1e-3]
+        dim = [v for v in hl if abs(v[0]) < 1e-3 and v[2] < D["plate_z0"] - 1e-4 and abs(v[1] - dim_y) < dim_r]
+        b_apex = max(bump, key=lambda v: v[2])
+        d_apex = max(dim, key=lambda v: v[2])
+        off = d_apex[1] - b_apex[1]
+        ok = abs(off) <= ALIGN_TOL and dimple_gap >= rc
+        results.append(rule(f"bump_dimple_{side}", ok, off, ALIGN_TOL,
+                            note=f"bump apex y {b_apex[1]:.4f} z {b_apex[2]:.4f}; dimple apex y {d_apex[1]:.4f} z {d_apex[2]:.4f}; "
+                                 f"smallest dimple-to-sleeve gap {dimple_gap:.4f} (>= {rc}); the macro's numbers gave "
+                                 f"{D['macro_dimple_offset']:.2f} mm offset (fixed: dimple at Click_Pos - Key_EndGap)",
+                            dimple_gap=round(dimple_gap, 4)))
+
+    # --- bed fit in the print orientation ---
+    printer = json.loads((Path(__file__).resolve().parents[3] / "printer" / "ender3-v3se.json").read_text())
+    bx, by, bz = printer["build_volume_mm"]
+    m = printer["bed_margin_mm"]
+    ux, uy, uz = bx - 2 * m, by - 2 * m, bz
+    for name, (verts, up) in printed.items():
+        ex, ey, ez = rotate_up(verts, up)
+        over = max(min(max(ex - ux, ey - uy), max(ey - ux, ex - uy)), ez - uz)
+        results.append(rule(f"bed_fit_{name}", over <= 0, over, 0.0,
+                            note=f"{ex:.1f} x {ey:.1f} x {ez:.1f} mm with print_up {list(up)}; usable {ux} x {uy} x {uz}"))
+
+    warn = geom.checks(p)[0] + geom.extra_checks(p)
+    passed = all(r["passed"] for r in results) and not warn
+    brief = json.loads((Path(__file__).resolve().parent.parent / "brief.json").read_text())
+    doc = {
+        "schema": "bowsette.fit/1",
+        "job": "bowsette-horns-hp",
+        "passed": passed,
+        "params_overrides": a.set,
+        "param_warnings": warn,
+        "gate_thresholds": {
+            "printer_profile": {"clearance_mm": printer["defaults"]["clearance_mm"], "min_wall_mm": printer["defaults"]["min_wall_mm"],
+                                "source": "printer/ender3-v3se.json (rigid PLA, unchanged)"},
+            "job_override_tpu95a": {**brief["constraints"],
+                                    "source": "brief.json constraints (per-job; read by mesh_check and, through "
+                                              "parts.manifest.json, by mate_check)",
+                                    "why": "Spec v0.2: 0.05 mm per side is the TPU rail grip and the 1.2 mm lip is three "
+                                           "0.4 mm lines. The printer's 0.3 mm is a PLA slide-fit placeholder."},
+        },
+        "results": results,
+    }
+    out = job / "reports" / "fit.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, indent=1) + "\n")
+    print(f"FIT {'PASS' if passed else 'FAIL'} ({out})")
+    for r in results:
+        print(f"  {'pass' if r['passed'] else 'FAIL'}  {r['rule']:24} {r['value']}  {r['note']}")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    rc = main()
+    sys.stdout.flush()
+    import os
+    os._exit(rc)

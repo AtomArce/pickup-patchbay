@@ -3,7 +3,7 @@
   "job": "bowsette-horns-hp",
   "units": "mm",
   "source": "Spec v0.2 'AirPods Max headband horn sleeve spec (soft TPU)', 1 Dec 2026, parameter table; FreeCAD macro airpods_max_headband_sleeve.FCMacro (Drive 1Z87JZ2X6HvUkAJlmhqbU0FVnDB__aFYn). Tags: apple = Apple dimensional drawing (2024-09-19), EST = estimate to replace with a caliper reading, design = a design choice (spec or this build).",
-  "frame": "World: X across the head (+X = horn_R side), Y front to back (front = -Y, the rail opens there), Z up, Z = 0 at the sliding-arm joints. The frame's outer arc is x = a sin t, z = b cos t with t = 0 at the top.",
+  "frame": "World: X across the head (+X = horn_r side), Y front to back (front = -Y, the rail opens there), Z up, Z = 0 at the sliding-arm joints. The frame's outer arc is x = a sin t, z = b cos t with t = 0 at the top.",
   "params": {
     "Band_HalfSpan": {"value": 84.31, "tag": "apple", "note": "Outer arc half-width at the arm joints. Apple 168.62 / 2"},
     "Band_Rise": {"value": 91.0, "tag": "EST", "note": "Outer arc height, arm joint to top of frame (scaled off the drawing)"},
@@ -15,7 +15,7 @@
     "Wall": {"value": 1.6, "tag": "design", "note": "Sleeve wall thickness (top and sides). TPU 95A range 1.4 to 2.0"},
     "Clear": {"value": 0.15, "tag": "design", "note": "Fit clearance all round the frame. TPU 0.1 to 0.2, never 0 (Apple note 6)"},
     "Hook_In": {"value": 2.0, "tag": "design", "note": "How far each lip tucks under the frame edge"},
-    "Hook_Thick": {"value": 1.2, "tag": "design", "note": "Lip thickness"},
+    "Hook_Thick": {"value": 1.25, "tag": "design", "note": "Lip thickness. Spec v0.2 says 1.2; raised to 1.25 on 2026-12-01 because 1.2 sits exactly on the 1.2 mm min_wall gate (measured 1.1999) and leaves no margin (see BUILD_LOG.md)"},
     "Canopy_Gap": {"value": 2.0, "tag": "design", "note": "Minimum side gap from a lip to the canopy edge (Apple note 7)"},
     "Liner": {"value": 0.0, "tag": "design", "note": "Separate liner thickness, not needed for all-TPU. Added to Clear"},
     "Horn_Offset": {"value": 45.0, "tag": "design", "note": "Each horn's distance from the top centre along the arc"},

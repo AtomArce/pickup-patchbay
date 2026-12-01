@@ -112,7 +112,7 @@ def stats(verts, tris):
     bm.free()
     lo = [min(v[i] for v in verts) for i in range(3)]
     hi = [max(v[i] for v in verts) for i in range(3)]
-    return {"triangles": len(tris), "faces_built": len(tris), "bbox_mm": {"min": [round(x, 4) for x in lo], "max": [round(x, 4) for x in hi]},
+    return {"triangles": len(tris), "bbox_mm": {"min": [round(x, 4) for x in lo], "max": [round(x, 4) for x in hi]},
             "volume_mm3": round(vol, 3), "non_manifold_edges": bad, "open_edges": open_edges}
 
 
@@ -126,12 +126,14 @@ def write_part(job_dir, name, verts, tris, print_up=None):
     The .blend is what checks/assembly_clash.py loads. Returns the part's stats.
     NOTE: resets the scene (read_factory_settings) to save a clean .blend; call it last."""
     job_dir = Path(job_dir)
+    verts, tris = geom.canonical(verts, tris)  # same bytes every run, whatever order the remesh/boolean gave
     for sub in ("parts", "form", "build"):
         (job_dir / sub).mkdir(parents=True, exist_ok=True)
     geom.write_stl(job_dir / "parts" / f"{name}.stl", verts, tris)
     geom.write_obj(job_dir / "form" / f"{name}.obj", verts, tris)
     empty_scene()
     object_from_pydata(f"CHOMP_{name}", verts, tris)
+    bpy.context.preferences.filepaths.save_version = 0  # no .blend1 backups
     bpy.ops.wm.save_as_mainfile(filepath=str(job_dir / "build" / f"{name}.blend"), copy=True)
     s = stats(verts, tris)
     if print_up is not None:

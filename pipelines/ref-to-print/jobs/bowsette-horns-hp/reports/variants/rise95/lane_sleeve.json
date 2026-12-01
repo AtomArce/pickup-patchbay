@@ -1,0 +1,92 @@
+{
+ "schema": "bowsette.lane/1",
+ "lane": "sleeve",
+ "blender": "5.2.5 LTS",
+ "params": {
+  "Band_HalfSpan": 84.31,
+  "Band_Rise": 95.0,
+  "Frame_Width": 44.15,
+  "Frame_Thick": 6.6,
+  "Canopy_Width": 30.75,
+  "Cover_HalfLen": 95.0,
+  "Arm_Keepout": 12.0,
+  "Wall": 1.6,
+  "Clear": 0.15,
+  "Hook_In": 2.0,
+  "Hook_Thick": 1.25,
+  "Canopy_Gap": 2.0,
+  "Liner": 0.0,
+  "Horn_Offset": 45.0,
+  "Pad_Len": 30.0,
+  "Pad_Width": 24.0,
+  "Pad_Height": 8.0,
+  "Pad_Sink": 3.0,
+  "Rail_TopW": 8.0,
+  "Rail_BaseW": 12.0,
+  "Rail_Depth": 4.0,
+  "Rail_Stop": 2.5,
+  "Rail_Clear": 0.05,
+  "Click_D": 2.0,
+  "Click_H": 0.6,
+  "Click_Pos": 4.0,
+  "Arc_Samples": 60.0,
+  "Key_Plate": 3.0,
+  "Key_Plate_Margin": 3.0,
+  "Key_EndGap": 0.3,
+  "Dimple_Extra": 0.1,
+  "Horn_Height": 48.0,
+  "Horn_Curl_Deg": 95.0,
+  "Horn_Splay_Deg": 12.0,
+  "Horn_Tip_D": 3.0,
+  "Horn_Taper": 1.4,
+  "Horn_Segments": 48.0,
+  "Horn_Voxel": 0.35
+ },
+ "parts": {
+  "sleeve_print": {
+   "triangles": 3032,
+   "bbox_mm": {
+    "min": [
+     -76.0647,
+     -23.825,
+     41.1076
+    ],
+    "max": [
+     76.0647,
+     23.825,
+     98.466
+    ]
+   },
+   "volume_mm3": 30714.492,
+   "non_manifold_edges": 0,
+   "open_edges": 0,
+   "print_up": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "ref_frame": {
+   "triangles": 572,
+   "bbox_mm": {
+    "min": [
+     -81.1666,
+     -22.075,
+     24.102
+    ],
+    "max": [
+     81.1666,
+     22.075,
+     94.984
+    ]
+   },
+   "volume_mm3": 64453.751,
+   "non_manifold_edges": 0,
+   "open_edges": 0
+  }
+ },
+ "notes": [
+  "sleeve_print print_up +Y: flat, arc on the bed, front edge (-Y) down (spec v0.2, Printing)",
+  "ref_frame is not for print"
+ ]
+}

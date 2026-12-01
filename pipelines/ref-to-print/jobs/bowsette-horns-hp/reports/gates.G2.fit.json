@@ -1,0 +1,80 @@
+{
+  "schema": "check.report/1",
+  "check": "fit",
+  "job": null,
+  "passed": true,
+  "results": [
+    {
+      "part": "sleeve_print",
+      "rule": "fits_build_volume",
+      "passed": true,
+      "value": -56.655670166015625,
+      "limit": 0.0,
+      "unit": "mm",
+      "note": "extents 56.82 x 153.34 x 47.65 mm with print_up [0.0, 1.0, 0.0]"
+    },
+    {
+      "part": "sleeve_print",
+      "rule": "bbox_matches_manifest",
+      "passed": true,
+      "value": 4.286499023464785e-05,
+      "limit": 0.5,
+      "unit": "mm",
+      "note": "mesh bounds [[-76.672, -23.825, 37.957], [76.672, 23.825, 94.777]] vs manifest [[-76.672, -23.825, 37.957], [76.672, 23.825, 94.777]]"
+    },
+    {
+      "part": "horn_r",
+      "rule": "fits_build_volume",
+      "passed": true,
+      "value": -172.92436981201172,
+      "limit": 0.0,
+      "unit": "mm",
+      "note": "extents 18.33 x 37.08 x 42.60 mm with print_up [0.534, 0.0, 0.845]"
+    },
+    {
+      "part": "horn_r",
+      "rule": "bbox_matches_manifest",
+      "passed": true,
+      "value": 4.563598632500998e-05,
+      "limit": 0.5,
+      "unit": "mm",
+      "note": "mesh bounds [[40.218, -11.85, 80.174], [72.604, 25.225, 117.51]] vs manifest [[40.218, -11.85, 80.174], [72.604, 25.225, 117.51]]"
+    },
+    {
+      "part": "horn_l",
+      "rule": "fits_build_volume",
+      "passed": true,
+      "value": -172.92436981201172,
+      "limit": 0.0,
+      "unit": "mm",
+      "note": "extents 18.33 x 37.08 x 42.60 mm with print_up [-0.534, 0.0, 0.845]"
+    },
+    {
+      "part": "horn_l",
+      "rule": "bbox_matches_manifest",
+      "passed": true,
+      "value": 4.563598632500998e-05,
+      "limit": 0.5,
+      "unit": "mm",
+      "note": "mesh bounds [[-72.604, -11.85, 80.174], [-40.218, 25.225, 117.51]] vs manifest [[-72.604, -11.85, 80.174], [-40.218, 25.225, 117.51]]"
+    },
+    {
+      "part": "ref_frame",
+      "rule": "fits_build_volume",
+      "passed": true,
+      "value": -86.63188171386719,
+      "limit": 0.0,
+      "unit": "mm",
+      "note": "extents 163.37 x 44.15 x 69.97 mm, best with X up; no print_up given"
+    },
+    {
+      "part": "ref_frame",
+      "rule": "bbox_matches_manifest",
+      "passed": true,
+      "value": 4.0856933594568545e-05,
+      "limit": 0.5,
+      "unit": "mm",
+      "note": "mesh bounds [[-81.684, -22.075, 21.014], [81.684, 22.075, 90.984]] vs manifest [[-81.684, -22.075, 21.014], [81.684, 22.075, 90.984]]"
+    }
+  ]
+}

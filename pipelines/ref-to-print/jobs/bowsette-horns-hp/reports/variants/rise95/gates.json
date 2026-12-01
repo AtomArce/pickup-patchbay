@@ -1,0 +1,833 @@
+{
+ "schema": "bowsette.gates/1",
+ "job": "bowsette-horns-hp",
+ "passed": true,
+ "blender": "/Applications/Blender.app/Contents/MacOS/Blender",
+ "blender_trial_exit": 2,
+ "blender_trial_note": "exit 2 expected: no refs/ref-side.png for this job; stages run directly instead",
+ "stages": {
+  "G0.modular": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "sleeve_print",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_sleeve_print'], want exactly ['CHOMP_sleeve_print'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 152.129 vs parts/sleeve_print.stl 152.129"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 47.650 vs parts/sleeve_print.stl 47.650"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 57.358 vs parts/sleeve_print.stl 57.358"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 30714.5 vs parts/sleeve_print.stl 30714.5 mm3"
+    },
+    {
+     "part": "horn_r",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "horn_r",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_horn_r'], want exactly ['CHOMP_horn_r'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "horn_r",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "horn_r",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 32.799 vs parts/horn_r.stl 32.799"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 37.076 vs parts/horn_r.stl 37.076"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 36.987 vs parts/horn_r.stl 36.987"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 7212.0 vs parts/horn_r.stl 7212.0 mm3"
+    },
+    {
+     "part": "horn_l",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "horn_l",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_horn_l'], want exactly ['CHOMP_horn_l'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "horn_l",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "horn_l",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 32.799 vs parts/horn_l.stl 32.799"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 37.076 vs parts/horn_l.stl 37.076"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 36.987 vs parts/horn_l.stl 36.987"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 7212.0 vs parts/horn_l.stl 7212.0 mm3"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_ref_frame'], want exactly ['CHOMP_ref_frame'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 162.333 vs parts/ref_frame.stl 162.333"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 44.150 vs parts/ref_frame.stl 44.150"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 70.882 vs parts/ref_frame.stl 70.882"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 64453.8 vs parts/ref_frame.stl 64453.8 mm3"
+    }
+   ]
+  },
+  "G1.mesh": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "sleeve_print",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 30714.493623131024,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 3032.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.2496319999999912,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1950 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "horn_r",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 7211.958734737814,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 40214.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 2.95003197494236,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1507 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "horn_l",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 7211.958734737818,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 40214.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 2.930891933478958,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1519 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 64453.751544422295,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 572.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 6.598487999999989,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1942 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    }
+   ]
+  },
+  "G1.parts": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "sleeve_print",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 30714.491643558216,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 3032.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.249632971191403,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1950 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "horn_r",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 7211.958740270023,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 40214.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 2.950030558760371,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1507 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "horn_l",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 7211.95874027002,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 40214.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 2.930891629835495,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1519 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 64453.75106482508,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 572.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 6.598487036132809,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1942 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    }
+   ]
+  },
+  "G2.fit": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "sleeve_print",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -57.87054443359375,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 57.36 x 152.13 x 47.65 mm with print_up [0.0, 1.0, 0.0]"
+    },
+    {
+     "part": "sleeve_print",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 2.778320312302185e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-76.065, -23.825, 41.108], [76.065, 23.825, 98.466]] vs manifest [[-76.065, -23.825, 41.108], [76.065, 23.825, 98.466]]"
+    },
+    {
+     "part": "horn_r",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -172.92436981201172,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 18.33 x 37.08 x 42.60 mm with print_up [0.549, 0.0, 0.836]"
+    },
+    {
+     "part": "horn_r",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.589843750579803e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[40.272, -11.85, 83.597], [73.071, 25.225, 120.584]] vs manifest [[40.272, -11.85, 83.597], [73.071, 25.225, 120.584]]"
+    },
+    {
+     "part": "horn_l",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -172.92436981201172,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 18.33 x 37.08 x 42.60 mm with print_up [-0.549, 0.0, 0.836]"
+    },
+    {
+     "part": "horn_l",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.589843750579803e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-73.071, -11.85, 83.597], [-40.272, 25.225, 120.584]] vs manifest [[-73.071, -11.85, 83.597], [-40.272, 25.225, 120.584]]"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -87.6668701171875,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 162.33 x 44.15 x 70.88 mm, best with X up; no print_up given"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 3.505859375252385e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-81.167, -22.075, 24.102], [81.167, 22.075, 94.984]] vs manifest [[-81.167, -22.075, 24.102], [81.167, 22.075, 94.984]]"
+    }
+   ]
+  },
+  "G2.mate": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "sleeve_on_frame",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "sleeve_on_frame",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 0.149962966707918,
+     "limit": 0.1,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "horn_r_rail",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_l_rail",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    }
+   ]
+  }
+ },
+ "failures": []
+}

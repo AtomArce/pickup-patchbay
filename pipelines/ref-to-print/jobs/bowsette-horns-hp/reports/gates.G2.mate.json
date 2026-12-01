@@ -1,0 +1,44 @@
+{
+  "schema": "check.report/1",
+  "check": "mate",
+  "job": "bowsette-horns-hp",
+  "passed": true,
+  "results": [
+    {
+      "part": "sleeve_on_frame",
+      "rule": "no_intersection",
+      "passed": true,
+      "value": 0.0,
+      "limit": 0.01,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "sleeve_on_frame",
+      "rule": "min_gap",
+      "passed": true,
+      "value": 0.14996393205274028,
+      "limit": 0.1,
+      "unit": "mm",
+      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+      "part": "horn_r_rail",
+      "rule": "no_intersection",
+      "passed": true,
+      "value": 1.5723084970886703e-05,
+      "limit": 0.01,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "horn_l_rail",
+      "rule": "no_intersection",
+      "passed": true,
+      "value": 1.5723084970886703e-05,
+      "limit": 0.01,
+      "unit": "mm3",
+      "note": ""
+    }
+  ]
+}

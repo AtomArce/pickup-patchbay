@@ -1,0 +1,188 @@
+{
+  "schema": "check.report/1",
+  "check": "mesh",
+  "job": "bowsette-horns-hp",
+  "passed": true,
+  "results": [
+    {
+      "part": "sleeve_print",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "sleeve_print",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "sleeve_print",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 30710.941439094768,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "sleeve_print",
+      "rule": "max_triangles",
+      "passed": true,
+      "value": 3032.0,
+      "limit": 200000.0,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "sleeve_print",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 1.2496406005859342,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1940 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "horn_r",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "horn_r",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "horn_r",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 7211.958784562906,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "horn_r",
+      "rule": "max_triangles",
+      "passed": true,
+      "value": 40214.0,
+      "limit": 200000.0,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "horn_r",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 2.9414443892690856,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1508 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "horn_l",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "horn_l",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "horn_l",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 7211.958784562904,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "horn_l",
+      "rule": "max_triangles",
+      "passed": true,
+      "value": 40214.0,
+      "limit": 200000.0,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "horn_l",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 2.811398520571396,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1520 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "ref_frame",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "ref_frame",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "ref_frame",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 64430.707009605096,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "ref_frame",
+      "rule": "max_triangles",
+      "passed": true,
+      "value": 572.0,
+      "limit": 200000.0,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "ref_frame",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 6.598570286009811,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1947 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    }
+  ]
+}

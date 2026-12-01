@@ -1,6 +1,6 @@
 """Lane B: the two stand-in Bowsette horns with their nominal male dovetail keys.
 
-Builds parts/horn_R.stl and parts/horn_L.stl (plus form/*.obj, build/*.blend and
+Builds parts/horn_r.stl and parts/horn_l.stl (plus form/*.obj, build/*.blend and
 reports/lane_horn.json), in the seated, assembled position on the sleeve's pads.
 
 Command (cwd = the job dir):
@@ -20,7 +20,7 @@ How it is built (pad-local frame of geom.py: x = arc tangent, y = world Y, z = o
    instead of lying on them. Section shrinks as (1-u)^Horn_Taper to a Horn_Tip_D circle, squares
    off to a circle (superellipse n 4 -> 2), carries faint growth ridges, and ends in a hemisphere.
    Voxel remesh (Horn_Voxel), then EXACT union with the key.
-3. horn_R = local mesh mapped by geom.pad_frame(p, "R"); horn_L = bpyutil.mirror_x of it.
+3. horn_r = local mesh mapped by geom.pad_frame(p, "R"); horn_l = bpyutil.mirror_x of it.
    print_up = pad normal (x negated for L): key bottom on the bed.
 
 Problems hit and fixes: none blocking. The root ring is deliberately not the exact plate outline:
@@ -213,11 +213,11 @@ def main():
         "Key (dovetail, plate, dimple) is exact and nominal; only the horn body is voxel-remeshed (%.2f mm)." % p["Horn_Voxel"],
         "Horn body lowest local z = %.3f (plate_z0 = %.3f)." % (body_zmin, D["plate_z0"]),
         "Root ring = plate outline + %.2f mm at the plate top, inset %.2f mm at %.1f mm down, so the horn wall crosses the plate sides." % (ROOT_OUTSET, ROOT_INSET, ROOT_SINK),
-        "Exported seated (assembled) in world coordinates; horn_L = mirror_x(horn_R).",
+        "Exported seated (assembled) in world coordinates; horn_l = mirror_x(horn_r).",
     ]
-    sR = bpyutil.write_part(a.job_dir, "horn_R", vR, tR, up_R)
-    sL = bpyutil.write_part(a.job_dir, "horn_L", vL, tL, up_L)
-    bpyutil.write_lane_report(a.job_dir, "horn", {"horn_R": sR, "horn_L": sL}, p, notes)
+    sR = bpyutil.write_part(a.job_dir, "horn_r", vR, tR, up_R)
+    sL = bpyutil.write_part(a.job_dir, "horn_l", vL, tL, up_L)
+    bpyutil.write_lane_report(a.job_dir, "horn", {"horn_r": sR, "horn_l": sL}, p, notes)
 
 
 main()

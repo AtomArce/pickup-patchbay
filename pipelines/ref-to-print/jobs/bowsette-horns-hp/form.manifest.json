@@ -1,0 +1,114 @@
+{
+ "schema": "form.manifest/1",
+ "job": "bowsette-horns-hp",
+ "units": "mm",
+ "up_axis": "Z",
+ "parts": [
+  {
+   "name": "sleeve_print",
+   "file": "form/sleeve_print.obj",
+   "bbox_mm": {
+    "min": [
+     -76.6722,
+     -23.825,
+     37.9572
+    ],
+    "max": [
+     76.6722,
+     23.825,
+     94.7771
+    ]
+   },
+   "triangles": 3032
+  },
+  {
+   "name": "horn_r",
+   "file": "form/horn_r.obj",
+   "bbox_mm": {
+    "min": [
+     40.2178,
+     -11.8503,
+     80.1736
+    ],
+    "max": [
+     72.6035,
+     25.2253,
+     117.5103
+    ]
+   },
+   "triangles": 40214
+  },
+  {
+   "name": "horn_l",
+   "file": "form/horn_l.obj",
+   "bbox_mm": {
+    "min": [
+     -72.6035,
+     -11.8503,
+     80.1736
+    ],
+    "max": [
+     -40.2178,
+     25.2253,
+     117.5103
+    ]
+   },
+   "triangles": 40214
+  },
+  {
+   "name": "ref_frame",
+   "file": "form/ref_frame.obj",
+   "bbox_mm": {
+    "min": [
+     -81.6841,
+     -22.075,
+     21.0138
+    ],
+    "max": [
+     81.6841,
+     22.075,
+     90.9842
+    ]
+   },
+   "triangles": 572
+  }
+ ],
+ "locators": [
+  {
+   "name": "rail_R",
+   "kind": "anchor",
+   "origin": [
+    47.8248,
+    -12.0,
+    86.761
+   ],
+   "direction": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "parts": [
+    "sleeve_print",
+    "horn_r"
+   ]
+  },
+  {
+   "name": "rail_L",
+   "kind": "anchor",
+   "origin": [
+    -47.8248,
+    -12.0,
+    86.761
+   ],
+   "direction": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "parts": [
+    "sleeve_print",
+    "horn_l"
+   ]
+  }
+ ]
+}
