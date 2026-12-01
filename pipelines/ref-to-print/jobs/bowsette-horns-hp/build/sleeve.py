@@ -1,0 +1,151 @@
+"""Lane A: the TPU sleeve with both horn pads (sleeve_print) and the stand-in headband (ref_frame).
+
+    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python build/sleeve.py -- \
+        [--params params.json] [--job-dir .] [--set Band_Rise=95 ...]
+
+Writes parts/sleeve_print.stl, parts/ref_frame.stl, form/*.obj, build/*.blend and reports/lane_sleeve.json.
+
+How it is built (the macro's maths from geom.py, Blender in place of FreeCAD's Part workbench):
+1. Loft: the macro's C-profile is placed at every ring parameter (geom.sleeve_ts, Arc_Samples
+   rings from -t_end to +t_end), quads join the rings and the two ends are capped with one n-gon
+   each. That is watertight by construction; no sweep or boolean is involved. ref_frame is lofted
+   the same way from keepout_profile with Clear = 0 on geom.ref_ts, which shares the sleeve's rings.
+2. Pad (right, in the macro's local frame): a box, x +-Pad_Len/2, y +-Pad_Width/2, z from
+   top_v - Pad_Sink to top_v + Pad_Height. EXACT difference of the female slot (geom.female_profile:
+   the male section grown Rail_Clear square to every face), open at the front, closed by Rail_Stop
+   at the back. EXACT union of the click bump: a spherical cap with its pole on the slot axis,
+   embedded 0.2 mm into the floor. EXACT difference of a keepout grown 0.3 mm outward, so the
+   pad's underside ends inside the sleeve wall (no face of the pad lies on the sleeve's inner face).
+3. Left pad: the right pad mirrored across X = 0. sleeve_print = sleeve UNION pad_R UNION pad_L.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import bmesh  # noqa: E402
+
+import bpyutil  # noqa: E402
+import geom  # noqa: E402
+
+KEEPOUT_GROW = 0.3  # the pad cut stops this far outside the sleeve's inner face (inside its wall)
+BUMP_SEGMENTS, BUMP_RINGS = 32, 12
+
+
+def loft(name, profile, ts, a, b):
+    """Rings of profile (u, v) at each t, quads between rings, n-gon caps. Watertight, outward normals."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new(geom.to3d(a, b, t, u, v)) for (u, v) in profile] for t in ts]
+    n = len(profile)
+    for r0, r1 in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+    bm.faces.new(rings[0])
+    bm.faces.new(list(reversed(rings[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = bpyutil.object_from_bmesh(name, bm)
+    bm.free()
+    return ob
+
+
+def local_prism(name, section_xz, y0, y1, frame):
+    """Prism of a (x, z) section from y0 to y1 in the pad-local frame, mapped to world."""
+    bm = bmesh.new()
+    f0 = [bm.verts.new(geom.apply(frame, (x, y0, z))) for x, z in section_xz]
+    f1 = [bm.verts.new(geom.apply(frame, (x, y1, z))) for x, z in section_xz]
+    n = len(section_xz)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((f0[i], f0[j], f1[j], f1[i]))
+    bm.faces.new(f0)
+    bm.faces.new(list(reversed(f1)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = bpyutil.object_from_bmesh(name, bm)
+    bm.free()
+    return ob
+
+
+def spherical_cap(name, centre, r, zmin, frame):
+    """Sphere of radius r cut flat at local z = zmin, pole exactly at centre + (0, 0, r)."""
+    cx, cy, cz = centre
+    th_max = math.acos(max(-1.0, min(1.0, (zmin - cz) / r)))
+    bm = bmesh.new()
+    apex = bm.verts.new(geom.apply(frame, (cx, cy, cz + r)))
+    rings = []
+    for k in range(1, BUMP_RINGS + 1):
+        th = th_max * k / BUMP_RINGS
+        z = cz + r * math.cos(th)
+        rr = r * math.sin(th)
+        rings.append([bm.verts.new(geom.apply(frame, (cx + rr * math.cos(2 * math.pi * s / BUMP_SEGMENTS),
+                                                      cy + rr * math.sin(2 * math.pi * s / BUMP_SEGMENTS), z)))
+                      for s in range(BUMP_SEGMENTS)])
+    S = BUMP_SEGMENTS
+    for s in range(S):
+        bm.faces.new((apex, rings[0][s], rings[0][(s + 1) % S]))
+    for r0, r1 in zip(rings, rings[1:]):
+        for s in range(S):
+            bm.faces.new((r0[s], r1[s], r1[(s + 1) % S], r0[(s + 1) % S]))
+    bm.faces.new(list(reversed(rings[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = bpyutil.object_from_bmesh(name, bm)
+    bm.free()
+    return ob
+
+
+def build_pad(p, D, frame):
+    px, py = D["pad_x"], D["pad_y"]
+    box = [(-px, D["pad_base"]), (px, D["pad_base"]), (px, D["pad_top"]), (-px, D["pad_top"])]
+    pad = local_prism("pad_R", box, -py, py, frame)
+    slot = local_prism("slot", geom.female_profile(p), D["slot_y0"], D["stop_y"], frame)
+    bpyutil.boolean(pad, slot, "DIFFERENCE")
+    bump = spherical_cap("bump", D["bump_centre"], D["bump_r"], D["bump_zmin"], frame)
+    bpyutil.boolean(pad, bump, "UNION")
+    return pad
+
+
+def grown_keepout(p, D):
+    hw, c, t = p["Frame_Width"] / 2.0, D["clear"], p["Frame_Thick"]
+    prof = [(-hw - c, c + KEEPOUT_GROW), (hw + c, c + KEEPOUT_GROW), (hw + c, -t - c - 1.0), (-hw - c, -t - c - 1.0)]
+    ts = [t_ for t_ in geom.sleeve_ts(p) if t_ > 0]
+    return loft("keepout", prof, ts, D["a"], D["b"])
+
+
+def main():
+    a = bpyutil.args()
+    p = a.p
+    D = geom.derived(p)
+    bpyutil.empty_scene()
+    warn = geom.checks(p)[0] + geom.extra_checks(p)
+    for w in warn:
+        print("SLEEVE WARNING:", w)
+
+    sleeve = loft("sleeve", geom.sleeve_profile(p), geom.sleeve_ts(p), D["a"], D["b"])
+    pad_r = build_pad(p, D, geom.pad_frame(p, "R"))
+    bpyutil.boolean(pad_r, grown_keepout(p, D), "DIFFERENCE")
+    vr, tr = bpyutil.triangles(pad_r)
+    vl, tl = bpyutil.mirror_x(vr, tr)
+    pad_l = bpyutil.object_from_pydata("pad_L", vl, tl)
+    bpyutil.boolean(sleeve, pad_r, "UNION")
+    bpyutil.boolean(sleeve, pad_l, "UNION")
+    sv, st = bpyutil.triangles(sleeve)
+
+    ref_p = dict(p, Clear=0.0, Liner=0.0)
+    ref = loft("ref_frame", geom.keepout_profile(ref_p), geom.ref_ts(p), D["a"], D["b"])
+    rv, rt = bpyutil.triangles(ref)
+
+    parts = {
+        "sleeve_print": bpyutil.write_part(a.job_dir, "sleeve_print", sv, st, print_up=(0.0, 1.0, 0.0)),
+        "ref_frame": bpyutil.write_part(a.job_dir, "ref_frame", rv, rt),
+    }
+    notes = ["sleeve_print print_up +Y: flat, arc on the bed, front edge (-Y) down (spec v0.2, Printing)",
+             "ref_frame is not for print"] + [f"warning: {w}" for w in warn]
+    bpyutil.write_lane_report(a.job_dir, "sleeve", parts, p, notes)
+
+
+if __name__ == "__main__":
+    main()

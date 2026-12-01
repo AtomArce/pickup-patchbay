@@ -362,6 +362,24 @@ def write_stl(path, verts, tris):
     Path(path).write_bytes(bytes(out))
 
 
+def read_stl(path):
+    """Binary STL -> (verts, tris) with vertices merged on exact float32 equality."""
+    data = Path(path).read_bytes()
+    (n,) = struct.unpack_from("<I", data, 80)
+    index, verts, tris = {}, [], []
+    for f in range(n):
+        vals = struct.unpack_from("<12f", data, 84 + 50 * f)
+        tri = []
+        for k in range(3):
+            v = vals[3 + 3 * k: 6 + 3 * k]
+            if v not in index:
+                index[v] = len(verts)
+                verts.append(v)
+            tri.append(index[v])
+        tris.append(tuple(tri))
+    return verts, tris
+
+
 def write_obj(path, verts, tris):
     """OBJ with shared vertices and no normals or UVs (mesh_check reads it as watertight)."""
     lines = ["# bowsette-horns-hp"]
