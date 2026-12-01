@@ -1,0 +1,317 @@
+# -*- coding: utf-8 -*-
+"""
+AirPods Max headband sleeve with two horn mounts  (Loot Drop, starter v0.2, soft TPU, 1 Dec 2026)
+
+WHAT IT MAKES
+  1. Sleeve      - a soft TPU (95A) saddle that sits on top of the AirPods Max headband
+                   frame and flexes over to hook under its front and back edges. Open underneath, so
+                   the mesh canopy hangs free and is never pressed (Apple drawing
+                   notes 6 and 7). Ends stop short of the sliding arms (note 9).
+  2. HornMount_L / HornMount_R - raised pads on the sleeve, each with the shared
+                   horn rail: a female dovetail running front-to-back, closed at the
+                   back, with a small click bump near the open front.
+  3. HornRail_Male - the matching male dovetail key (with dimple) to add to the
+                   base of each horn, so one horn set fits every Loot Drop mount.
+  4. Ref_Frame   - a grey stand-in for the headband frame, for checking fit. Not for print.
+
+HOW TO USE
+  Macro > Macros... > run this file. The first run makes a spreadsheet called
+  "Params" in the active document (or a new document). Edit values in column B,
+  then run the macro again: it reads the sheet and rebuilds every body.
+  All lengths in mm. Values marked EST in column C are estimates from Apple's
+  drawing - replace them with your caliper readings.
+
+STATUS
+  Untested: FreeCAD could not be installed where this was written. The geometry
+  maths (arc, positions, clearances) was checked in plain Python; the FreeCAD
+  calls follow the Part workbench API (FreeCAD 0.21 / 1.0) but have not been run.
+
+SOURCES
+  Apple AirPods Max dimensional drawing (developer.apple.com/accessories, dated
+  2024-09-19), sheet 3. See the D-03 headset sheet tab "AirPods Max dims (checked)".
+"""
+
+import math
+
+# --------------------------------------------------------------------------
+# Parameters: (alias, default, note). Defaults come from Apple's drawing or are
+# starting guesses. EST = estimate, replace with a caliper measurement.
+# --------------------------------------------------------------------------
+PARAMS = [
+    # headband frame (what the sleeve sits on)
+    ("Band_HalfSpan",   84.31, "Outer arc half-width, arm joint level. Apple 168.62/2"),
+    ("Band_Rise",       91.0,  "EST Outer arc height, sliding-arm joint to top of frame (scaled off drawing)"),
+    ("Frame_Width",     44.15, "Frame width front-to-back. Apple top view 44.15 (measure)"),
+    ("Frame_Thick",      6.6,  "EST Frame radial thickness at top. 19.43-12.83 from drawing"),
+    ("Canopy_Width",    30.75, "Mesh canopy width front-to-back. Apple top view 30.75"),
+    # sleeve
+    ("Cover_HalfLen",   95.0,  "Sleeve length from top centre to each end, along the arc"),
+    ("Arm_Keepout",     12.0,  "Minimum arc distance from sleeve end down to the sliding-arm joint"),
+    ("Wall",             1.6,  "Sleeve wall thickness (top and sides). TPU 95A: 1.4-2.0"),
+    ("Clear",            0.15, "Fit clearance all round the frame. TPU 0.1-0.2; keep above 0 so it never squeezes (Apple note 6)"),
+    ("Hook_In",          2.0,  "How far each lip tucks under the frame edge (TPU flexes over)"),
+    ("Hook_Thick",       1.2,  "Lip thickness"),
+    ("Canopy_Gap",       2.0,  "Minimum side gap from a lip to the canopy edge"),
+    ("Liner",            0.0,  "Separate liner thickness (not needed for an all-TPU sleeve). Added to Clear"),
+    # horn mounts
+    ("Horn_Offset",     45.0,  "Each horn's distance from top centre along the arc"),
+    ("Pad_Len",         30.0,  "Mount pad length along the arc"),
+    ("Pad_Width",       24.0,  "Mount pad width front-to-back (rail length)"),
+    ("Pad_Height",       8.0,  "Pad height above the sleeve top (taller for a stiffer TPU rail)"),
+    ("Pad_Sink",         3.0,  "How far the pad base sinks into the sleeve to fuse on the curve"),
+    # shared horn rail (dovetail, slides in from the front)
+    ("Rail_TopW",        8.0,  "Dovetail width at the pad top (narrow neck)"),
+    ("Rail_BaseW",      12.0,  "Dovetail width at the slot floor"),
+    ("Rail_Depth",       4.0,  "Dovetail depth"),
+    ("Rail_Stop",        2.5,  "Closed back wall thickness"),
+    ("Rail_Clear",       0.05, "Clearance per side, male to female rail. TPU grips: 0.05; PETG insert: 0.15"),
+    ("Click_D",          2.0,  "Click bump diameter (female) / dimple (male)"),
+    ("Click_H",          0.6,  "Click bump height (TPU bump is soft, so a little taller)"),
+    ("Click_Pos",        4.0,  "Click bump distance in from the open front"),
+    # output
+    ("Arc_Samples",     60.0,  "Points used to draw the arc (more = smoother)"),
+]
+
+
+# --------------------------------------------------------------------------
+# Pure geometry (no FreeCAD needed; testable in plain Python)
+# Frame outer arc: x = a*sin(t), z = b*cos(t); t = 0 at the top, z = 0 at the
+# sliding-arm joint. Y is front-to-back.
+# --------------------------------------------------------------------------
+def arc_point(a, b, t):
+    return (a * math.sin(t), b * math.cos(t))
+
+
+def arc_tangent(a, b, t):
+    tx, tz = a * math.cos(t), -b * math.sin(t)
+    n = math.hypot(tx, tz)
+    return (tx / n, tz / n)
+
+
+def arc_normal(a, b, t):
+    """Outward unit normal."""
+    nx, nz = math.sin(t) / a, math.cos(t) / b
+    n = math.hypot(nx, nz)
+    return (nx / n, nz / n)
+
+
+def arc_length(a, b, t0, t1, steps=2000):
+    s, h = 0.0, (t1 - t0) / steps
+    for i in range(steps):
+        tm = t0 + (i + 0.5) * h
+        s += math.hypot(a * math.cos(tm), b * math.sin(tm)) * h
+    return s
+
+
+def t_at_length(a, b, s_target):
+    """Ellipse parameter t (from the top) whose arc length from the top is s_target."""
+    lo, hi = 0.0, math.pi / 2
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if arc_length(a, b, 0.0, mid, 400) < s_target:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def sleeve_profile(p):
+    """Cross-section of the sleeve as (u, v) points: u front-back, v outward
+    from the frame's outer surface. Frame occupies |u|<=W/2, -T<=v<=0."""
+    hw = p["Frame_Width"] / 2.0
+    c = p["Clear"] + p["Liner"]
+    w, t = p["Wall"], p["Frame_Thick"]
+    h, ht = p["Hook_In"], p["Hook_Thick"]
+    o = hw + c + w
+    return [
+        (-o, c + w), (o, c + w), (o, -t - c - ht), (hw - h, -t - c - ht),
+        (hw - h, -t - c), (hw + c, -t - c), (hw + c, c), (-hw - c, c),
+        (-hw - c, -t - c), (-hw + h, -t - c), (-hw + h, -t - c - ht), (-o, -t - c - ht),
+    ]
+
+
+def keepout_profile(p):
+    hw = p["Frame_Width"] / 2.0
+    c = p["Clear"] + p["Liner"]
+    t = p["Frame_Thick"]
+    return [(-hw - c, c), (hw + c, c), (hw + c, -t - c), (-hw - c, -t - c)]
+
+
+def checks(p):
+    """Return a list of warnings for parameter combinations that break fit rules."""
+    warn = []
+    a, b = p["Band_HalfSpan"], p["Band_Rise"]
+    quarter = arc_length(a, b, 0.0, math.pi / 2)
+    if p["Cover_HalfLen"] > quarter - p["Arm_Keepout"]:
+        warn.append("Sleeve reaches within %.1f mm of the sliding arms (limit %.1f). Shorten Cover_HalfLen."
+                    % (quarter - p["Cover_HalfLen"], p["Arm_Keepout"]))
+    lip_inner = p["Frame_Width"] / 2.0 - p["Hook_In"]
+    gap = lip_inner - p["Canopy_Width"] / 2.0
+    if gap < p["Canopy_Gap"]:
+        warn.append("Lips come within %.2f mm of the canopy edge (want %.1f). Reduce Hook_In." % (gap, p["Canopy_Gap"]))
+    if p["Horn_Offset"] + p["Pad_Len"] / 2.0 > p["Cover_HalfLen"]:
+        warn.append("Horn pad runs past the sleeve end. Reduce Horn_Offset or Pad_Len.")
+    if p["Horn_Offset"] - p["Pad_Len"] / 2.0 < 0:
+        warn.append("The two horn pads overlap at the top. Increase Horn_Offset.")
+    if p["Rail_TopW"] >= p["Rail_BaseW"]:
+        warn.append("Rail_TopW must be narrower than Rail_BaseW for a dovetail.")
+    if p["Rail_Depth"] + 1.0 > p["Pad_Height"]:
+        warn.append("Rail_Depth leaves under 1 mm of pad below the slot. Raise Pad_Height.")
+    if p["Rail_Stop"] + p["Click_Pos"] + p["Click_D"] > p["Pad_Width"]:
+        warn.append("Pad_Width too short for the rail stop and click bump.")
+    return warn, quarter
+
+
+# --------------------------------------------------------------------------
+# FreeCAD part
+# --------------------------------------------------------------------------
+def _run_freecad():
+    import FreeCAD as App
+    import Part
+    V = App.Vector
+
+    doc = App.ActiveDocument or App.newDocument("HeadbandSleeve")
+
+    # ---- spreadsheet -----------------------------------------------------
+    sheet = doc.getObject("Params")
+    if sheet is None:
+        sheet = doc.addObject("Spreadsheet::Sheet", "Params")
+        sheet.set("A1", "Parameter")
+        sheet.set("B1", "Value (mm)")
+        sheet.set("C1", "Note")
+        for i, (name, val, note) in enumerate(PARAMS, start=2):
+            sheet.set("A%d" % i, name)
+            sheet.set("B%d" % i, str(val))
+            sheet.set("C%d" % i, "'" + note)
+            sheet.setAlias("B%d" % i, name)
+        doc.recompute()
+    p = {}
+    for name, val, _ in PARAMS:
+        try:
+            p[name] = float(sheet.get(name))
+        except Exception:
+            p[name] = float(val)
+
+    warn, quarter = checks(p)
+    for w in warn:
+        App.Console.PrintWarning("Sleeve check: " + w + "\n")
+    App.Console.PrintMessage("Quarter arc length (top to arm joint): %.1f mm\n" % quarter)
+
+    a, b = p["Band_HalfSpan"], p["Band_Rise"]
+    n = max(12, int(p["Arc_Samples"]))
+
+    def to3d(t, u, v):
+        x, z = arc_point(a, b, t)
+        nx, nz = arc_normal(a, b, t)
+        return V(x + v * nx, u, z + v * nz)
+
+    def spine(t0, t1):
+        pts = [to3d(t0 + (t1 - t0) * i / (n - 1), 0, 0) for i in range(n)]
+        bs = Part.BSplineCurve()
+        bs.interpolate(pts)
+        return Part.Wire(bs.toShape())
+
+    def sweep(profile_uv, t0, t1):
+        prof_pts = [to3d(t0, u, v) for (u, v) in profile_uv]
+        prof = Part.makePolygon(prof_pts + [prof_pts[0]])
+        mk = Part.BRepOffsetAPI.MakePipeShell(spine(t0, t1))
+        mk.setBiNormalMode(V(0, 1, 0))          # keep the section square to Y
+        mk.add(prof, False, False)
+        mk.build()
+        mk.makeSolid()
+        return mk.shape()
+
+    t_end = t_at_length(a, b, p["Cover_HalfLen"])
+    sleeve = sweep(sleeve_profile(p), -t_end, t_end)
+    t_ko = min(t_at_length(a, b, p["Cover_HalfLen"] + 20.0), math.pi / 2 - 1e-3)
+    keepout = sweep(keepout_profile(p), -t_ko, t_ko)
+
+    # ---- horn mounts -------------------------------------------------------
+    top_v = p["Clear"] + p["Liner"] + p["Wall"]
+    hw_rail_top = p["Rail_TopW"] / 2.0 + p["Rail_Clear"]
+    hw_rail_base = p["Rail_BaseW"] / 2.0 + p["Rail_Clear"]
+
+    def local_placement(t):
+        x, z = arc_point(a, b, t)
+        tx, tz = arc_tangent(a, b, t)
+        nx, nz = arc_normal(a, b, t)
+        m = App.Matrix(tx, 0, nx, x,
+                       0, 1, 0, 0,
+                       tz, 0, nz, z,
+                       0, 0, 0, 1)
+        return App.Placement(m)
+
+    def mount(t):
+        L, W = p["Pad_Len"], p["Pad_Width"]
+        base = top_v - p["Pad_Sink"]
+        height = p["Pad_Sink"] + p["Pad_Height"]
+        pad = Part.makeBox(L, W, height, V(-L / 2, -W / 2, base))
+        # female dovetail along Y, open at the front (-Y), closed at the back
+        top = top_v + p["Pad_Height"]
+        floor = top - p["Rail_Depth"] - p["Rail_Clear"]
+        y0, y1 = -W / 2 - 0.1, W / 2 - p["Rail_Stop"]
+        tri = [V(-hw_rail_top, y0, top + 0.1), V(hw_rail_top, y0, top + 0.1),
+               V(hw_rail_base, y0, floor), V(-hw_rail_base, y0, floor)]
+        slot_face = Part.Face(Part.makePolygon(tri + [tri[0]]))
+        slot = slot_face.extrude(V(0, y1 - y0, 0))
+        pad = pad.cut(slot)
+        bump = Part.makeSphere(p["Click_D"] / 2.0,
+                               V(0, -W / 2 + p["Click_Pos"], floor - p["Click_D"] / 2.0 + p["Click_H"]))
+        bump = bump.common(Part.makeBox(p["Click_D"] * 2, p["Click_D"] * 2, p["Click_H"] + 0.01,
+                                        V(-p["Click_D"], -W / 2 + p["Click_Pos"] - p["Click_D"], floor)))
+        pad = pad.fuse(bump)
+        pad.Placement = local_placement(t)
+        return pad
+
+    t_horn = t_at_length(a, b, p["Horn_Offset"])
+    mount_r = mount(t_horn).cut(keepout)
+    mount_l = mount(-t_horn).cut(keepout)
+    sleeve = sleeve.cut(keepout)
+
+    # ---- male rail key for the horns --------------------------------------
+    W = p["Pad_Width"]
+    key_len = W - p["Rail_Stop"] - 0.3
+    d = p["Rail_Depth"]
+    tri = [V(-p["Rail_TopW"] / 2, 0, 0), V(p["Rail_TopW"] / 2, 0, 0),
+           V(p["Rail_BaseW"] / 2, 0, -d), V(-p["Rail_BaseW"] / 2, 0, -d)]
+    key = Part.Face(Part.makePolygon(tri + [tri[0]])).extrude(V(0, key_len, 0))
+    stem = Part.makeBox(p["Rail_BaseW"] + 6, key_len, 3, V(-(p["Rail_BaseW"] + 6) / 2, 0, 0))
+    key = key.fuse(stem)          # 3 mm plate on top: blend this into the horn base
+    dimple = Part.makeSphere(p["Click_D"] / 2.0 + 0.1, V(0, p["Click_Pos"], -d - p["Click_D"] / 2.0 + p["Click_H"] + 0.1))
+    key = key.cut(dimple)
+
+    # ---- write bodies ---------------------------------------------------------
+    def put(name, shape, color=None):
+        obj = doc.getObject(name)
+        if obj is None:
+            obj = doc.addObject("Part::Feature", name)
+        obj.Shape = shape
+        if color and App.GuiUp:
+            obj.ViewObject.ShapeColor = color
+        return obj
+
+    put("Sleeve", sleeve, (0.1, 0.1, 0.1))
+    put("HornMount_L", mount_l, (0.6, 0.1, 0.1))
+    put("HornMount_R", mount_r, (0.6, 0.1, 0.1))
+    key.Placement = App.Placement(V(0, -60, 0), App.Rotation())
+    put("HornRail_Male", key, (0.8, 0.65, 0.2))
+    ref = sweep([(u, v) for (u, v) in keepout_profile({**p, "Clear": 0.0, "Liner": 0.0})], -t_ko, t_ko)
+    put("Ref_Frame", ref, (0.75, 0.75, 0.75))
+
+    # one printable body: sleeve + both mounts
+    put("Sleeve_Print", sleeve.fuse([mount_l, mount_r]).removeSplitter(), (0.1, 0.1, 0.1))
+    doc.recompute()
+    App.Console.PrintMessage("Headband sleeve rebuilt. Export Sleeve_Print and HornRail_Male as STL.\n")
+
+
+if __name__ == "__main__":
+    try:
+        import FreeCAD  # noqa: F401
+        _run_freecad()
+    except ImportError:
+        # plain-Python check of the defaults
+        p = {k: v for k, v, _ in PARAMS}
+        warn, quarter = checks(p)
+        print("Quarter arc length: %.1f mm" % quarter)
+        print("Horn centre at t = %.3f rad" % t_at_length(p["Band_HalfSpan"], p["Band_Rise"], p["Horn_Offset"]))
+        print("Warnings:", warn or "none")

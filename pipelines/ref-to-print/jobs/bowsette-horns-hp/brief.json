@@ -1,0 +1,32 @@
+{
+  "schema": "brief/1",
+  "job": "bowsette-horns-hp",
+  "title": "Loot Drop: Bowsette-style horns on a soft TPU sleeve over the AirPods Max headband",
+  "units": "mm",
+  "printer": "ender3-v3se.json",
+  "target": {"bbox_mm": [175, 48, 160], "tolerance_pct": 5},
+  "parts": [
+    {"name": "sleeve_print", "colour": "black", "material": "TPU95A", "shape": "analytic",
+     "notes": "Sleeve and both horn pads as one body, female dovetail with closed back and click bump in each pad. Print flat, arc on the bed, front edge down (print_up +Y)"},
+    {"name": "horn_R", "colour": "red", "material": "PLA", "shape": "organic",
+     "notes": "Parametric stand-in horn (no real horn model found) with the nominal male rail key blended into its base. +X side"},
+    {"name": "horn_L", "colour": "red", "material": "PLA", "shape": "organic",
+     "notes": "Mirror of horn_R. -X side"},
+    {"name": "ref_frame", "colour": "grey", "material": "none", "shape": "analytic",
+     "notes": "NOT FOR PRINT. Stand-in for the headband frame, used only for the clearance checks and renders"}
+  ],
+  "motion": [
+    {"name": "sleeve_on_frame", "type": "fixed", "parts": ["ref_frame", "sleeve_print"], "notes": "Clearance fit, never touching (Apple note 6)"},
+    {"name": "horn_R_rail", "type": "fixed", "parts": ["sleeve_print", "horn_R"], "notes": "Dovetail slides in from the front to the closed back; click bump holds it"},
+    {"name": "horn_L_rail", "type": "fixed", "parts": ["sleeve_print", "horn_L"]}
+  ],
+  "refs": [],
+  "constraints": {"min_wall_mm": 1.2, "clearance_mm": 0.05, "max_triangles_per_part": 200000},
+  "assumptions": [
+    "Written by the agent on 2026-12-01 from spec v0.2 and PLAN.md (Atom's decisions of 1 Dec); numbers live in params.json",
+    "TPU 95A override for this job: clearance_mm 0.05 is the spec's rail grip per side (soft TPU closes the gap); the printer profile's 0.3 is a rigid-PLA slide fit and does not apply. min_wall_mm stays 1.2 (three 0.4 mm lines), the same as the printer profile; the 1.2 mm lip sits exactly on it",
+    "Band_Rise and Frame_Thick are estimates (EST) until the caliper readings arrive",
+    "Horns are PLA (rigid); only the sleeve is TPU. The printer profile lists PLA only: TPU on the Ender 3 V3 SE is unverified",
+    "Nothing is printed in this job (gate G-D open)"
+  ]
+}

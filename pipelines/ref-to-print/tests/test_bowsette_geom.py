@@ -1,0 +1,112 @@
+"""Tests for jobs/bowsette-horns-hp/build/geom.py: the macro's maths and the build's derived sizes."""
+
+from __future__ import annotations
+
+import importlib.util
+import math
+from pathlib import Path
+
+import pytest
+import trimesh
+
+JOB = Path(__file__).resolve().parents[1] / "jobs" / "bowsette-horns-hp"
+spec = importlib.util.spec_from_file_location("bowsette_geom", JOB / "build" / "geom.py")
+geom = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(geom)
+
+
+@pytest.fixture
+def p():
+    return geom.load_params()
+
+
+def test_defaults_match_the_spec(p):
+    warn, quarter = geom.checks(p)
+    assert quarter == pytest.approx(137.7, abs=0.05)
+    assert geom.derived(p)["t_horn"] == pytest.approx(0.53, abs=0.005)
+    assert warn == []
+    assert geom.extra_checks(p) == []
+
+
+def test_every_param_is_tagged():
+    tags = geom.param_tags()
+    assert set(tags.values()) <= {"apple", "EST", "design"}
+    assert tags["Band_Rise"] == "EST" and tags["Frame_Thick"] == "EST"
+    assert tags["Band_HalfSpan"] == "apple"
+
+
+def test_arc_frame_is_orthonormal_and_on_the_arc(p):
+    a, b = p["Band_HalfSpan"], p["Band_Rise"]
+    for t in (-1.2, -0.3, 0.0, 0.53, 1.4):
+        tx, tz = geom.arc_tangent(a, b, t)
+        nx, nz = geom.arc_normal(a, b, t)
+        assert tx * nx + tz * nz == pytest.approx(0, abs=1e-12)
+        x, z = geom.arc_point(a, b, t)
+        assert (x / a) ** 2 + (z / b) ** 2 == pytest.approx(1)
+        assert geom.foot_t(a, b, x + 3 * nx, z + 3 * nz) == pytest.approx(t, abs=1e-6)
+
+
+def test_t_at_length_inverts_arc_length(p):
+    a, b = p["Band_HalfSpan"], p["Band_Rise"]
+    t = geom.t_at_length(a, b, 95.0)
+    assert geom.arc_length(a, b, 0, t) == pytest.approx(95.0, abs=0.01)
+
+
+def test_pad_frame_is_right_handed_and_mirrors(p):
+    m = geom.pad_frame(p, "R")
+    x = [m[i][0] for i in range(3)]
+    y = [m[i][1] for i in range(3)]
+    z = [m[i][2] for i in range(3)]
+    cross = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
+    assert cross == pytest.approx(z)
+    left = geom.pad_frame(p, "L")
+    assert left[0][3] == pytest.approx(-m[0][3]) and left[2][3] == pytest.approx(m[2][3])
+    pt = (1.0, 2.0, 3.0)
+    back = geom.apply(geom.invert_rigid(m), geom.apply(m, pt))
+    assert back == pytest.approx(pt)
+
+
+def test_rail_clearance_is_square_to_every_face(p):
+    assert geom.rail_side_gap(p) == pytest.approx(p["Rail_Clear"], abs=1e-9)
+    D = geom.derived(p)
+    female, male = geom.female_profile(p), geom.male_profile(p)
+    assert male[0][1] - female[0][1] == pytest.approx(p["Rail_Clear"])  # floor
+    assert D["floor"] - D["top_v"] >= 1.0  # pad left under the slot
+
+
+def test_bump_and_dimple_line_up_when_seated(p):
+    D = geom.derived(p)
+    assert D["dimple_centre"][1] == pytest.approx(D["bump_centre"][1], abs=1e-9)
+    assert D["key_back"] == pytest.approx(D["stop_y"])
+    assert D["macro_dimple_offset"] == pytest.approx(0.3)  # what the macro's numbers gave
+    s = geom.bump_dimple_slack(p)
+    assert s["apex_gap"] >= p["Rail_Clear"] and s["radial_slack"] >= p["Rail_Clear"]
+
+
+def test_ref_grid_contains_the_sleeve_grid(p):
+    ts, rs = geom.sleeve_ts(p), geom.ref_ts(p)
+    assert len(ts) == int(p["Arc_Samples"])
+    for t in ts:
+        assert min(abs(t - r) for r in rs) < 1e-9
+    assert rs[-1] == pytest.approx(geom.keepout_t(p))
+    assert rs == sorted(rs)
+
+
+def test_band_rise_override(p):
+    q = geom.load_params(overrides={"Band_Rise": 95})
+    assert q["Band_Rise"] == 95.0
+    warn, quarter = geom.checks(q)
+    assert warn == [] and quarter > geom.checks(p)[1]
+    with pytest.raises(KeyError):
+        geom.load_params(overrides={"Band_Ryse": 95})
+
+
+def test_stl_and_obj_writers_round_trip(tmp_path):
+    box = trimesh.creation.box(extents=(2, 3, 4))
+    verts, tris = box.vertices.tolist(), box.faces.tolist()
+    geom.write_stl(tmp_path / "b.stl", verts, tris)
+    geom.write_obj(tmp_path / "b.obj", verts, tris)
+    for name in ("b.stl", "b.obj"):
+        m = trimesh.load(tmp_path / name, force="mesh")
+        assert m.is_watertight and m.volume == pytest.approx(24, rel=1e-6)
+    assert math.isclose(trimesh.load(tmp_path / "b.stl").extents[2], 4, rel_tol=1e-6)
