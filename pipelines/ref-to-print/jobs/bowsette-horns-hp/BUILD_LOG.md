@@ -8,11 +8,12 @@ Built on 2026-12-01 on mottmini (Blender 5.2.5 LTS, macOS), branch `bowsette-sle
 
 | What | Result |
 |---|---|
-| One-command rebuild from `params.json` | **works**, about 4.5 s (`build_all: PASS`) |
-| `reports/fit.json` | **pass**, 12 of 12 rules |
+| One-command rebuild from `params.json` | **works**, about 6.5 s (`build_all: PASS`) |
+| `reports/fit.json` | **pass**, 13 of 13 rules |
 | Seated-pose clash (`checks/assembly_clash.py`) | **pass**: 0.0 mm³ for every pair |
-| G0.modular / G1 / G2 | **pass** (run directly; `blender_trial` exits 2 because the job has no reference image) |
-| `uv run pytest -q` | **pass**: 300 passed, 12 skipped |
+| G0.modular / G1 (printed parts and stand-ins) / G2 | **pass** (run directly; `blender_trial` exits 2 because the job has no reference image) |
+| `uv run pytest -q` | **pass**: 301 passed, 12 skipped |
+| Stand-in headband | **remodelled** after Atom's model: two rails plus the mesh canopy's U (section below) |
 | Band_Rise = 95 rebuild | **pass**, with every check green (`reports/variants/rise95/`) |
 | Rebuilding twice gives the same STL bytes | **yes** (`reports/stl.sha1`) |
 | Re-run on ciara with Blender 4.2 | **not done**: the ciara session runs it |
@@ -58,7 +59,7 @@ Only Blender 4.2-safe API is used: bmesh (create_uvsphere with `radius`, triangu
 
 ## Coordinates
 
-World units are mm. X runs across the head (+X is the horn_r side), Y runs front to back (front = -Y; the rail opens there), Z is up, and Z = 0 at the sliding-arm joints. The frame's outer arc is x = a sin t, z = b cos t, with t = 0 at the top.
+World units are mm. Since the headband remodel (below), the frame is two rails with the canopy slung between them. X runs across the head (+X is the horn_r side), Y runs front to back (front = -Y; the rail opens there), Z is up, and Z = 0 at the sliding-arm joints. The frame's outer arc is x = a sin t, z = b cos t, with t = 0 at the top.
 
 The pad-local frame is the macro's `local_placement`: origin on the arc at the horn's t, x along the tangent, y along world Y, z along the outward normal. `geom.pad_frame(p, "R")` returns it. The left side is the right side mirrored across X = 0, for both the pads and the horns.
 
@@ -121,13 +122,42 @@ The subagent was given a written contract: the key numbers from `geom.derived`, 
 
 ### Step 4: this log
 
+### Step 5: headband remodel (after Atom's model, same day)
+
+Atom proposed moving the sleeve inside the frame, onto the mesh, and supplied `airpods_max.glb`. That file is the Sketchfab "Airpods MAX" by Empty (CC BY 4.0), the mesh spec v0.2 already rates as **looks only, never fit**. It is not committed. Any render that shows it must credit the author.
+
+1. **Sliced the model.** Scaled it to Apple's 168.62 mm width and sliced it with bmesh `bisect_plane` across the band at x = 0, 20, 40, 45 and 60 mm, plus along the centre plane. The scripts live in the session scratchpad and are one-offs, not part of the build.
+2. **What the sections show** (unverified, model-derived):
+   - The frame is **two rails** (front and back), oval in the model, not a solid bar.
+   - The mesh canopy hangs between the rails' inner bottom edges in a **U**, concave up, about 13.5 mm deep at the centre. The section is the same at the top and at the horn.
+   - Apple's numbers fit this reading: 44.15 is the outside of both rails, 30.75 is the gap between them (the model gives 30.8), 12.83 is the canopy's drop below the frame's inner edge (the model gives about 13.7), and 6.6 is the rail height. Each rail is therefore (44.15 - 30.75) / 2 = **6.7 mm** wide.
+3. **New parameters:**
+   - `Frame_EdgeR` 2.0, tagged **EST**: the rail corner radius, somewhere between the model's oval and a square bar; spec caliper item 3.
+   - `Canopy_Drop` 12.83, tagged **apple**.
+   - `Canopy_Thick` 1.0, tagged **EST**.
+   - `Canopy_Samples` 25.
+4. **New geometry functions in `geom.py`:**
+   - `rail_width` and `rail_profiles`: two rounded rectangles.
+   - `canopy_profile`: a parabolic U, 1 mm thick, kept 0.5 mm in from the rails so the stand-ins do not overlap.
+5. **New stand-ins in `sleeve.py`:**
+   - `ref_frame` is now the two rails: two shells in one part, 10360 triangles.
+   - New part `ref_canopy`: 7196 triangles.
+   - Both are lofted on the sleeve's ring grid.
+6. **The sleeve itself is unchanged.** The C-channel's top wall bridges the rails, its side walls sit 0.15 mm outside them, and the lips tuck 2 mm under the rails' outer bottom edges. `views/section_horn.png` shows this.
+7. **New checks:**
+   - The fit rule `canopy_clearance` (sleeve and horns at least Canopy_Gap = 2 mm from the canopy stand-in, no intersection) measures **5.20 mm**, at the lip ends. The horns measure 12.58 mm, from the key's front corner to the canopy's edge, which sits only about 6.4 mm below the rail tops (checked with trimesh too).
+   - The mate `sleeve_off_canopy` (clearance 2.0) measures 5.20.
+   - The clash pairs gained canopy~sleeve and canopy~each horn; all 0.0 mm³.
+8. **New render** `section_horn.png`: every part EXACT-intersected with a 0.5 mm slab through the right pad's centre, square to the arc. It shows the C over both rails, the lips, the canopy's U, the pad, the stop, the key and plate, and the bump inside the dimple.
+9. **Not done yet:** the inside-the-rails insert Atom proposed. It needs the canopy's travel when worn (the head pushes the U up toward the rails) and the real rail section. See the open items.
+
 ## Departures from the macro (deliberate, each with a reason)
 
 1. **Rail clearance square to every face.** The macro widened the slot by Rail_Clear horizontally but drew the sides through z = top + 0.1. With the defaults, that gives a horizontal gap of 0.098 mm at the neck and 0.026 mm at the floor (square to the face, about 0.023 mm), instead of 0.05 mm. `geom.female_profile` moves each side square to itself by Rail_Clear (a horizontal shift of 0.0559) and drops the floor by Rail_Clear. Measured: sides 0.0500 and floor 0.0500.
 2. **Bump and dimple line up when seated.** The macro put the dimple at Click_Pos from the key's front, with `key_len = W - Rail_Stop - 0.3`. Seated against the stop, the key's front sits 0.3 mm inside the pad's front, so the dimple landed **0.30 mm** off the bump: the offset the plan predicted. The parameter was fixed rather than hidden: the dimple is now at `Click_Pos - Key_EndGap` from the key front. Measured offset: **0.0000 mm**. Bump apex to dimple top: 0.25 mm. The smallest gap between the dimple and the sleeve is 0.074 mm.
 3. **The seated pose is defined.** The key's back end touches the stop (0 gap) and the plate rests on the pad top (0 gap); the sides and floor keep 0.05 mm. Both contacts are by design. The mates are `fixed` with `clearance_mm: 0`, and mate_check's overlap is 1.6e-5 mm³ (limit 0.01).
 4. **Coplanar faces avoided on purpose.** The cutters run 0.5 mm past the faces they open, the bump is embedded 0.2 mm, and the pad keepout is grown 0.3 mm.
-5. **`ref_frame` shares the sleeve's rings** (see Lane A, step 2).
+5. **`ref_frame` shares the sleeve's rings** (see Lane A, step 2). Since Step 5 it is two rails, not the macro's solid `keepout_profile` bar.
 6. **Hook_Thick is 1.25, not 1.2** (failure 5 below).
 
 ## What failed and how it was fixed
@@ -143,6 +173,8 @@ The subagent was given a written contract: the key numbers from `geom.derived`, 
 | 7 | `build/*.blend1` files appeared | Blender keeps a backup when it saves over a file | `preferences.filepaths.save_version = 0` before saving |
 | 8 | Two rebuilds gave different horn STL bytes | the voxel remesh and EXACT boolean don't keep element order; the geometry was identical (same 20109 vertices, 40214 triangles, volume) | `geom.canonical` sorts vertices and triangles, keeping the winding, before writing. Two rebuilds are now byte-identical |
 | 9 | `rail_closeup.png` was hidden behind the pulled-forward horn | camera placement | the close-up shows the pad without the horn; `rail_front_seated.png` shows the key in the slot |
+| 10 | G1 `min_wall = 0.002 (limit 1.2)` on `ref_canopy` | the 1 mm canopy stand-in is thinner than a print wall on purpose, and it is never printed | **scoped, not loosened**: `form.manifest.json` lists only printed parts (brief material is not `none`). `gates.py` runs mesh_check with the brief's limits on the printed STLs (G1.parts) and, as G1.refs, runs watertight, winding, volume and triangle checks without min_wall on `ref_frame` and `ref_canopy`. The 1.2 mm limit is unchanged for every printed part |
+| 11 | First `section_horn.png` (an orthographic camera with its near clip on the cut plane) showed the inside of the hollow meshes | clipping does not cap a section | EXACT-intersect each part with a 0.5 mm slab instead |
 
 ## Check results (default parameters)
 
@@ -150,7 +182,8 @@ The subagent was given a written contract: the key numbers from `geom.derived`, 
 
 | Rule | Value | Limit |
 |---|---|---|
-| sleeve_frame_gap (Apple note 6) | 0.1500 mm, 0 intersecting triangle pairs | ≥ 0.1 |
+| sleeve_frame_gap (Apple note 6), to the two rails | 0.1500 mm, 0 intersecting triangle pairs | ≥ 0.1 |
+| canopy_clearance (notes 6 and 7), to the canopy stand-in | sleeve 5.20 mm; horns 12.58 mm; no intersection | ≥ 2.0 |
 | lip_canopy_gap (note 7) | 4.70 mm | ≥ 2.0 |
 | arm_keepout (note 9) | 42.74 mm of arc | ≥ 12 |
 | rail_clearance R / L | sides 0.0500 and floor 0.0500 | 0.05 ± 0.005 |
@@ -159,25 +192,26 @@ The subagent was given a written contract: the key numbers from `geom.derived`, 
 | bed_fit sleeve_print (print_up +Y) | 153.3 × 56.8 × 47.7 mm | 210 × 210 × 250 |
 | bed_fit horn_r / horn_l (print_up = pad normal) | 18.3 × 37.1 × 42.6 mm | 210 × 210 × 250 |
 
-`reports/clash.json` (`checks/assembly_clash.py`, seated, EXACT intersect): 0.0 mm³ for sleeve~horn_r, sleeve~horn_l, ref_frame~sleeve, horn~horn and each horn~ref_frame. No swing; the bump is meant to interfere while the key slides in.
+`reports/clash.json` (`checks/assembly_clash.py`, seated, EXACT intersect): 0.0 mm³ for sleeve~horn_r, sleeve~horn_l, ref_frame~sleeve, ref_canopy~sleeve, horn~horn and each horn against ref_frame and ref_canopy. No swing; the bump is meant to interfere while the key slides in.
 
 `reports/gates.json`:
 
 | Stage | Result |
 |---|---|
-| G0.modular | pass, 36 rules |
-| G1.mesh (form OBJs) | pass, 20 rules |
-| G1.parts (STLs) | pass, 20 rules |
-| G2.fit | pass, 8 rules |
-| G2.mate | pass, 4 rules: sleeve~frame gap 0.14996 (≥ 0.1); horn rails overlap 1.6e-5 mm³ (≤ 0.01) |
+| G0.modular | pass, 45 rules |
+| G1.mesh (form OBJs, printed parts) | pass, 15 rules |
+| G1.parts (printed STLs) | pass, 15 rules |
+| G1.refs (stand-ins, no wall rule) | pass, 8 rules |
+| G2.fit | pass, 10 rules |
+| G2.mate | pass, 6 rules: sleeve~frame gap 0.14996 (≥ 0.1); sleeve~canopy gap 5.20 (≥ 2.0); horn rails overlap 1.6e-5 mm³ (≤ 0.01) |
 
-Smallest walls: sleeve_print 1.2496, horn_r 2.95, horn_l 2.77 and ref_frame 6.60 mm (limit 1.2).
+Smallest walls on the printed parts: sleeve_print 1.2496, horn_r 2.95 and horn_l 2.77 mm (limit 1.2).
 
 **Gate thresholds for TPU (override, not a waiver).** `printer/ender3-v3se.json` is unchanged: clearance 0.3 and min wall 1.2, both PLA placeholders. The job-level constraints in `brief.json`, which the gates already read, carry the TPU values: `clearance_mm 0.05` (the spec's rail grip; it goes into `parts.manifest.json`'s `clearance_mm`) and `min_wall_mm 1.2`. The brief schema is closed, so a `materials.tpu95a` block would have meant a schema change. The per-job constraints block already reaches the gates, so no new wiring was needed. `fit.json` records both sets under `gate_thresholds`.
 
 **Band_Rise = 95** (`reports/variants/rise95/`): every rule passes.
 - Quarter arc 140.95 mm; arm keepout 45.95 mm.
-- Gap 0.1500, rails 0.0500 / 0.0500, bump offset 0.0000.
+- Gap 0.1500, canopy clearance 5.20, rails 0.0500 / 0.0500, bump offset 0.0000.
 - sleeve_print 3032 triangles; the horns are unchanged at 40214 triangles and only move.
 - G0, G1 and G2 pass.
 
@@ -187,6 +221,7 @@ Smallest walls: sleeve_print 1.2496, horn_r 2.95, horn_l 2.77 and ref_frame 6.60
 - `exploded.png`: the horns pulled out of the front of their rails and lifted.
 - `rail_closeup.png`: the right pad from the front and above. It shows the dovetail, the click bump and the closed back wall.
 - `rail_front_seated.png`: looking straight down the rail with the horn seated, the key in the slot.
+- `section_horn.png`: a true cross-section through the right horn. It shows the sleeve's C over the two rails, the canopy's U, and the pad with the key, the stop and the bump in the dimple.
 - `print_orientation.png`: each part turned to its print_up on a 220 × 220 bed outline. The sleeve lies front edge down, and both horns stand on their key bottoms.
 
 I looked at all of them as PNGs. They have **not** been looked over in the 5.2 GUI yet.
@@ -206,6 +241,9 @@ I looked at all of them as PNGs. They have **not** been looked over in the 5.2 G
 7. **Look-over in the 5.2 GUI**, as the plan asks.
 8. **IoU gate.** Unmeasured until there is a reference image (for example, an Etsy listing photo in `refs/`, which is not committed).
 9. **The horn stands about 0.17 mm proud of the plate** at its root (the subagent's root-ring choice). It is harmless on a 30 × 24 pad; it would matter on a mount whose pad is the same size as the plate.
+10. **Headband stand-in assumptions:** the rail corner radius (`Frame_EdgeR` 2.0) and the canopy thickness (1.0) are EST, and the parabolic U is a stand-in shape. Calipers and a photo of the rail section replace them.
+11. **Canopy travel when worn.** Wearing the headphones pushes the U up toward the rails. Nobody has measured how far. The current sleeve keeps 5.2 mm at rest; it should be rechecked against the worn position.
+12. **Atom's inside-the-rails insert** (floating above the mesh) is not designed yet. It needs items 10 and 11. Atom prefers floating to resting; see the reasoning about weight and Apple notes 6 and 7.
 
 ## Turning this into dsh tasks and skills
 

@@ -8,8 +8,11 @@ plan's fallback applies and the same stage functions are called directly, in-pro
               mesh CHOMP_<part>, mm units, no linked library, no code in text blocks), exported
               alone and compared with parts/<part>.stl
   G1.mesh     checks.mesh_check on form.manifest.json (watertight, winding, volume, triangle cap and
-              min_wall from brief.json constraints)
-  G1.parts    checks.mesh_check on parts.manifest.json (the same rules on the printed STLs)
+              min_wall from brief.json constraints). The form manifest lists only printed parts
+  G1.parts    checks.mesh_check --mesh on the printed STLs (the same rules and limits)
+  G1.refs     checks.mesh_check --mesh on the stand-ins (brief material "none": ref_frame, ref_canopy):
+              watertight, winding, volume and triangle cap, NO min_wall: they are never printed and
+              the 1 mm canopy stand-in is thinner than a print wall on purpose
   G2.fit      checks.fit_check (fits the bed; print_up from parts.manifest.json)
   G2.mate     checks.mate_check (no overlap; sleeve to ref_frame keeps 0.1 mm)
 Writes reports/gates.json (+ reports/gates.<stage>.json). Exit 0 only if every stage passed.
@@ -46,12 +49,23 @@ def main(argv=None):
 
     trial_code = blender_trial.main(["--job-dir", d, "--out", str(reports / "trial.json")])
     names = [p["name"] for p in json.loads((job / "parts.manifest.json").read_text())["parts"]]
+    brief = json.loads((job / "brief.json").read_text())
+    cons, job_name = brief["constraints"], brief["job"]
+    printed = [p["name"] for p in brief["parts"] if p.get("material") != "none"]
+    refs = [p["name"] for p in brief["parts"] if p.get("material") == "none"]
     stages = {
         "G0.modular": blender_trial.modular_stage(job, a.blender, names),
         "G1.mesh": blender_trial.run_stage("form", mesh_check.main, ["--job-dir", d, "--manifest", "form"],
                                            reports / "gates.G1.mesh.json"),
-        "G1.parts": blender_trial.run_stage("parts", mesh_check.main, ["--job-dir", d, "--manifest", "parts"],
+        "G1.parts": blender_trial.run_stage("parts", mesh_check.main,
+                                            ["--mesh", *[str(job / "parts" / f"{n}.stl") for n in printed],
+                                             "--min-wall", str(cons["min_wall_mm"]),
+                                             "--max-triangles", str(cons["max_triangles_per_part"]), "--job", job_name],
                                             reports / "gates.G1.parts.json"),
+        "G1.refs": blender_trial.run_stage("refs", mesh_check.main,
+                                           ["--mesh", *[str(job / "parts" / f"{n}.stl") for n in refs],
+                                            "--max-triangles", str(cons["max_triangles_per_part"]), "--job", job_name],
+                                           reports / "gates.G1.refs.json"),
         "G2.fit": blender_trial.run_stage("parts", fit_check.main, ["--job-dir", d], reports / "gates.G2.fit.json"),
         "G2.mate": blender_trial.run_stage("parts", mate_check.main, ["--job-dir", d], reports / "gates.G2.mate.json"),
     }

@@ -8,6 +8,10 @@
   "Frame_Width": 44.15,
   "Frame_Thick": 6.6,
   "Canopy_Width": 30.75,
+  "Frame_EdgeR": 2.0,
+  "Canopy_Drop": 12.83,
+  "Canopy_Thick": 1.0,
+  "Canopy_Samples": 25.0,
   "Cover_HalfLen": 95.0,
   "Arm_Keepout": 12.0,
   "Wall": 1.6,
@@ -67,7 +71,7 @@
    ]
   },
   "ref_frame": {
-   "triangles": 572,
+   "triangles": 10360,
    "bbox_mm": {
     "min": [
      -81.1666,
@@ -80,13 +84,31 @@
      94.984
     ]
    },
-   "volume_mm3": 64453.751,
+   "volume_mm3": 18007.758,
+   "non_manifold_edges": 0,
+   "open_edges": 0
+  },
+  "ref_canopy": {
+   "triangles": 7196,
+   "bbox_mm": {
+    "min": [
+     -74.9365,
+     -14.875,
+     20.9976
+    ],
+    "max": [
+     74.9365,
+     14.875,
+     88.5645
+    ]
+   },
+   "volume_mm3": 5664.223,
    "non_manifold_edges": 0,
    "open_edges": 0
   }
  },
  "notes": [
   "sleeve_print print_up +Y: flat, arc on the bed, front edge (-Y) down (spec v0.2, Printing)",
-  "ref_frame is not for print"
+  "ref_frame (two rails) and ref_canopy (mesh U) are stand-ins, not for print"
  ]
 }

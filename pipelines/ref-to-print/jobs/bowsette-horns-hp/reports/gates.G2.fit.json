@@ -75,6 +75,24 @@
       "limit": 0.5,
       "unit": "mm",
       "note": "mesh bounds [[-81.684, -22.075, 21.014], [81.684, 22.075, 90.984]] vs manifest [[-81.684, -22.075, 21.014], [81.684, 22.075, 90.984]]"
+    },
+    {
+      "part": "ref_canopy",
+      "rule": "fits_build_volume",
+      "passed": true,
+      "value": -99.12809753417969,
+      "limit": 0.0,
+      "unit": "mm",
+      "note": "extents 150.87 x 29.75 x 66.51 mm, best with X up; no print_up given"
+    },
+    {
+      "part": "ref_canopy",
+      "rule": "bbox_matches_manifest",
+      "passed": true,
+      "value": 4.8767089850798584e-05,
+      "limit": 0.5,
+      "unit": "mm",
+      "note": "mesh bounds [[-75.436, -14.875, 18.057], [75.436, 14.875, 84.565]] vs manifest [[-75.436, -14.875, 18.057], [75.436, 14.875, 84.565]]"
     }
   ]
 }

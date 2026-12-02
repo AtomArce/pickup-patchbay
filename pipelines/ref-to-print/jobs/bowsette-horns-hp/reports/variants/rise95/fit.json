@@ -27,8 +27,16 @@
    "value": 0.15,
    "limit": 0.1,
    "unit": "mm",
-   "note": "0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-26.47, 4.41, 90.18]",
+   "note": "0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-26.47, -19.0, 90.18]",
    "intersecting_pairs": 0
+  },
+  {
+   "rule": "canopy_clearance",
+   "passed": true,
+   "value": 5.2,
+   "limit": 2.0,
+   "unit": "mm",
+   "note": "sleeve_print 5.200 mm, 0 intersecting pairs; horn_r 12.579 mm, 0 intersecting pairs; horn_l 12.579 mm, 0 intersecting pairs. Canopy stand-in: U drops 12.83 below the rails (apple), 1.0 thick (EST)"
   },
   {
    "rule": "lip_canopy_gap",

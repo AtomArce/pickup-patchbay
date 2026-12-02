@@ -332,7 +332,88 @@
      "value": 0.0,
      "limit": 0.01,
      "unit": "",
-     "note": "isolated 64430.7 vs parts/ref_frame.stl 64430.7 mm3"
+     "note": "isolated 18001.3 vs parts/ref_frame.stl 18001.3 mm3"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_ref_canopy'], want exactly ['CHOMP_ref_canopy'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 150.872 vs parts/ref_canopy.stl 150.872"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 29.750 vs parts/ref_canopy.stl 29.750"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 66.507 vs parts/ref_canopy.stl 66.507"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 5653.7 vs parts/ref_canopy.stl 5653.7 mm3"
     }
    ]
   },
@@ -474,51 +555,6 @@
      "limit": 1.2,
      "unit": "mm",
      "note": "1520 of 2000 rays met an opposite face; side-face exits at edges not counted"
-    },
-    {
-     "part": "ref_frame",
-     "rule": "watertight",
-     "passed": true,
-     "value": 0.0,
-     "limit": null,
-     "unit": "edges",
-     "note": ""
-    },
-    {
-     "part": "ref_frame",
-     "rule": "winding",
-     "passed": true,
-     "value": null,
-     "limit": null,
-     "unit": "",
-     "note": ""
-    },
-    {
-     "part": "ref_frame",
-     "rule": "volume_positive",
-     "passed": true,
-     "value": 64430.70888527283,
-     "limit": null,
-     "unit": "mm3",
-     "note": ""
-    },
-    {
-     "part": "ref_frame",
-     "rule": "max_triangles",
-     "passed": true,
-     "value": 572.0,
-     "limit": 200000.0,
-     "unit": "",
-     "note": ""
-    },
-    {
-     "part": "ref_frame",
-     "rule": "min_wall",
-     "passed": true,
-     "value": 6.598570601735433,
-     "limit": 1.2,
-     "unit": "mm",
-     "note": "1947 of 2000 rays met an opposite face; side-face exits at edges not counted"
     }
    ]
   },
@@ -660,7 +696,13 @@
      "limit": 1.2,
      "unit": "mm",
      "note": "1520 of 2000 rays met an opposite face; side-face exits at edges not counted"
-    },
+    }
+   ]
+  },
+  "G1.refs": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
     {
      "part": "ref_frame",
      "rule": "watertight",
@@ -683,7 +725,7 @@
      "part": "ref_frame",
      "rule": "volume_positive",
      "passed": true,
-     "value": 64430.707009605096,
+     "value": 18001.3196520089,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -692,19 +734,46 @@
      "part": "ref_frame",
      "rule": "max_triangles",
      "passed": true,
-     "value": 572.0,
+     "value": 10360.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
     },
     {
-     "part": "ref_frame",
-     "rule": "min_wall",
+     "part": "ref_canopy",
+     "rule": "watertight",
      "passed": true,
-     "value": 6.598570286009811,
-     "limit": 1.2,
-     "unit": "mm",
-     "note": "1947 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 5653.672716571079,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 7196.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
     }
    ]
   },
@@ -783,6 +852,24 @@
      "limit": 0.5,
      "unit": "mm",
      "note": "mesh bounds [[-81.684, -22.075, 21.014], [81.684, 22.075, 90.984]] vs manifest [[-81.684, -22.075, 21.014], [81.684, 22.075, 90.984]]"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -99.12809753417969,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 150.87 x 29.75 x 66.51 mm, best with X up; no print_up given"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.8767089850798584e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-75.436, -14.875, 18.057], [75.436, 14.875, 84.565]] vs manifest [[-75.436, -14.875, 18.057], [75.436, 14.875, 84.565]]"
     }
    ]
   },
@@ -803,8 +890,26 @@
      "part": "sleeve_on_frame",
      "rule": "min_gap",
      "passed": true,
-     "value": 0.14996393205274028,
+     "value": 0.14996594722451553,
      "limit": 0.1,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "sleeve_off_canopy",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "sleeve_off_canopy",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 5.200000762939453,
+     "limit": 2.0,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
     },

@@ -179,6 +179,49 @@ def ref_ts(p):
     return [-t for t in reversed(pos)] + ([0.0] if has_zero else []) + pos
 
 
+def rail_width(p):
+    """Each frame rail's width: Apple's frame width is outside to outside of the two rails and its
+    canopy width is the gap between them."""
+    return (p["Frame_Width"] - p["Canopy_Width"]) / 2.0
+
+
+def rail_profiles(p, corner_pts=8):
+    """The two frame rails as rounded rectangles (u, v), CCW, each Frame_Thick tall from v = -T to 0.
+    The macro (and this build before 2026-12-01) treated the frame as one solid 44.15 x 6.6 bar; the
+    real frame is two rails with the canopy slung between them (Sketchfab section, see params.json)."""
+    hw, w, t = p["Frame_Width"] / 2.0, rail_width(p), p["Frame_Thick"]
+    r = max(0.0, min(p["Frame_EdgeR"], w / 2.0 - 1e-3, t / 2.0 - 1e-3))
+    out = []
+    for sign in (-1.0, 1.0):
+        u0, u1 = (hw - w, hw) if sign > 0 else (-hw, -hw + w)
+        corners = [(u1 - r, -t + r, -90.0), (u1 - r, -r, 0.0), (u0 + r, -r, 90.0), (u0 + r, -t + r, 180.0)]
+        pts = []
+        for cu, cv, a0 in corners:
+            for k in range(corner_pts + 1):
+                a = math.radians(a0 + 90.0 * k / corner_pts)
+                pts.append((cu + r * math.cos(a), cv + r * math.sin(a)))
+        out.append(pts)
+    return out
+
+
+def canopy_profile(p):
+    """Stand-in mesh canopy section (u, v), CCW: a parabolic U between the rails' inner bottom
+    edges. Its underside drops Canopy_Drop below the frame's bottom (v = -T) at the centre;
+    Canopy_Thick thick. Kept 0.5 mm in from the rails so the stand-ins do not overlap."""
+    hc = p["Canopy_Width"] / 2.0 - 0.5
+    t, drop, th = p["Frame_Thick"], p["Canopy_Drop"], p["Canopy_Thick"]
+    n = max(5, int(p["Canopy_Samples"]))
+    us = [-hc + 2 * hc * i / (n - 1) for i in range(n)]
+    half = p["Canopy_Width"] / 2.0
+
+    def under(u):
+        return -t - drop * (1.0 - (u / half) ** 2)
+
+    bottom = [(u, under(u)) for u in us]
+    top = [(u, under(u) + th) for u in reversed(us)]
+    return bottom + top
+
+
 def pad_frame(p, side="R"):
     """4x4 row-major matrix, pad-local -> world, for the horn pad on `side` ('R' = +X, 'L' = -X).
     The macro's local_placement: columns are tangent, Y, normal, origin."""

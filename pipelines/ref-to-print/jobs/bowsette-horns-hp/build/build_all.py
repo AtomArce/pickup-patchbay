@@ -32,7 +32,7 @@ ROOT = JOB.parent.parent  # pipelines/ref-to-print
 sys.path.insert(0, str(HERE))
 import geom  # noqa: E402
 
-COLOURS = {"sleeve_print": "black", "horn_r": "red", "horn_l": "red", "ref_frame": "grey"}
+COLOURS = {"sleeve_print": "black", "horn_r": "red", "horn_l": "red", "ref_frame": "grey", "ref_canopy": "lightgrey"}
 
 
 def child(script, words, cwd):
@@ -56,7 +56,7 @@ def manifests(job_dir, p):
     for lane in ("sleeve", "horn"):
         lanes.update(json.loads((job_dir / "reports" / f"lane_{lane}.json").read_text())["parts"])
     brief = json.loads((JOB / "brief.json").read_text())
-    order = ["sleeve_print", "horn_r", "horn_l", "ref_frame"]
+    order = ["sleeve_print", "horn_r", "horn_l", "ref_frame", "ref_canopy"]
     parts = []
     for n in order:
         s = lanes[n]
@@ -71,6 +71,8 @@ def manifests(job_dir, p):
         "parts": parts,
         "mates": [
             {"name": "sleeve_on_frame", "type": "fixed", "a": "ref_frame", "b": "sleeve_print", "clearance_mm": 0.1},
+            {"name": "sleeve_off_canopy", "type": "fixed", "a": "ref_canopy", "b": "sleeve_print",
+             "clearance_mm": p["Canopy_Gap"]},
             {"name": "horn_r_rail", "type": "fixed", "a": "sleeve_print", "b": "horn_r", "clearance_mm": 0},
             {"name": "horn_l_rail", "type": "fixed", "a": "sleeve_print", "b": "horn_l", "clearance_mm": 0},
         ],
@@ -83,9 +85,10 @@ def manifests(job_dir, p):
         o = geom.apply(m, (0.0, D["slot_y0"] + geom.CUT_EXT, D["pad_top"]))
         locators.append({"name": f"rail_{side}", "kind": "anchor", "origin": [round(c, 4) for c in o],
                          "direction": [0.0, 1.0, 0.0], "parts": ["sleeve_print", f"horn_{side.lower()}"]})
+    printed = [pt["name"] for pt in brief["parts"] if pt.get("material") != "none"]
     fm = {"schema": "form.manifest/1", "job": "bowsette-horns-hp", "units": "mm", "up_axis": "Z",
           "parts": [{"name": n, "file": f"form/{n}.obj", "bbox_mm": lanes[n]["bbox_mm"], "triangles": lanes[n]["triangles"]}
-                    for n in order],
+                    for n in order if n in printed],
           "locators": locators}
     (job_dir / "form.manifest.json").write_text(json.dumps(fm, indent=1) + "\n")
     # G0.modular's shared-data file: plain numbers only (the parts are built from these and nothing else)
@@ -126,7 +129,8 @@ def main():
     codes["fit"] = finish("fit_report", child(HERE / "fit_report.py", words, job_dir), log)
     clash = ["--job-dir", str(job_dir), "--pair", "sleeve_print~horn_r", "--pair", "sleeve_print~horn_l",
              "--pair", "ref_frame~sleeve_print", "--pair", "horn_l~horn_r", "--pair", "horn_r~ref_frame",
-             "--pair", "horn_l~ref_frame", "--out", str(job_dir / "reports" / "clash.json")]
+             "--pair", "horn_l~ref_frame", "--pair", "ref_canopy~sleeve_print", "--pair", "horn_r~ref_canopy",
+             "--pair", "horn_l~ref_canopy", "--out", str(job_dir / "reports" / "clash.json")]
     codes["clash"] = finish("assembly_clash (seated)", child(ROOT / "checks" / "assembly_clash.py", clash, job_dir), log)
     if not a.no_renders:
         codes["render"] = finish("render", child(HERE / "render.py", words, job_dir), log)

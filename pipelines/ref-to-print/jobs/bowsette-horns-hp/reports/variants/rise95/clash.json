@@ -20,6 +20,15 @@
   },
   "horn_l~ref_frame": {
    "mm3": 0.0
+  },
+  "ref_canopy~sleeve_print": {
+   "mm3": 0.0
+  },
+  "horn_r~ref_canopy": {
+   "mm3": 0.0
+  },
+  "horn_l~ref_canopy": {
+   "mm3": 0.0
   }
  },
  "swing": {},

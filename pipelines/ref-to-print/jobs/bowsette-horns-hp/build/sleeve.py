@@ -1,15 +1,16 @@
-"""Lane A: the TPU sleeve with both horn pads (sleeve_print) and the stand-in headband (ref_frame).
+"""Lane A: the TPU sleeve with both horn pads (sleeve_print) and the stand-in headband (ref_frame, ref_canopy).
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python build/sleeve.py -- \
         [--params params.json] [--job-dir .] [--set Band_Rise=95 ...]
 
-Writes parts/sleeve_print.stl, parts/ref_frame.stl, form/*.obj, build/*.blend and reports/lane_sleeve.json.
+Writes parts/sleeve_print.stl, parts/ref_frame.stl, parts/ref_canopy.stl, form/*.obj, build/*.blend and reports/lane_sleeve.json.
 
 How it is built (the macro's maths from geom.py, Blender in place of FreeCAD's Part workbench):
 1. Loft: the macro's C-profile is placed at every ring parameter (geom.sleeve_ts, Arc_Samples
    rings from -t_end to +t_end), quads join the rings and the two ends are capped with one n-gon
-   each. That is watertight by construction; no sweep or boolean is involved. ref_frame is lofted
-   the same way from keepout_profile with Clear = 0 on geom.ref_ts, which shares the sleeve's rings.
+   each. That is watertight by construction; no sweep or boolean is involved. The stand-ins are
+   lofted the same way on geom.ref_ts, which shares the sleeve's rings: ref_frame is the two rails
+   (geom.rail_profiles, two shells in one part) and ref_canopy the mesh's U (geom.canopy_profile).
 2. Pad (right, in the macro's local frame): a box, x +-Pad_Len/2, y +-Pad_Width/2, z from
    top_v - Pad_Sink to top_v + Pad_Height. EXACT difference of the female slot (geom.female_profile:
    the male section grown Rail_Clear square to every face), open at the front, closed by Rail_Stop
@@ -38,7 +39,21 @@ BUMP_SEGMENTS, BUMP_RINGS = 32, 12
 
 def loft(name, profile, ts, a, b):
     """Rings of profile (u, v) at each t, quads between rings, n-gon caps. Watertight, outward normals."""
+    return loft_many(name, [profile], ts, a, b)
+
+
+def loft_many(name, profiles, ts, a, b):
+    """One object holding a separate lofted shell per profile (e.g. the two frame rails)."""
     bm = bmesh.new()
+    for profile in profiles:
+        _loft_into(bm, profile, ts, a, b)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = bpyutil.object_from_bmesh(name, bm)
+    bm.free()
+    return ob
+
+
+def _loft_into(bm, profile, ts, a, b):
     rings = [[bm.verts.new(geom.to3d(a, b, t, u, v)) for (u, v) in profile] for t in ts]
     n = len(profile)
     for r0, r1 in zip(rings, rings[1:]):
@@ -47,10 +62,6 @@ def loft(name, profile, ts, a, b):
             bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
     bm.faces.new(rings[0])
     bm.faces.new(list(reversed(rings[-1])))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    ob = bpyutil.object_from_bmesh(name, bm)
-    bm.free()
-    return ob
 
 
 def local_prism(name, section_xz, y0, y1, frame):
@@ -134,16 +145,18 @@ def main():
     bpyutil.boolean(sleeve, pad_l, "UNION")
     sv, st = bpyutil.triangles(sleeve)
 
-    ref_p = dict(p, Clear=0.0, Liner=0.0)
-    ref = loft("ref_frame", geom.keepout_profile(ref_p), geom.ref_ts(p), D["a"], D["b"])
+    ref = loft_many("ref_frame", geom.rail_profiles(p), geom.ref_ts(p), D["a"], D["b"])
     rv, rt = bpyutil.triangles(ref)
+    canopy = loft("ref_canopy", geom.canopy_profile(p), geom.ref_ts(p), D["a"], D["b"])
+    cv, ct = bpyutil.triangles(canopy)
 
     parts = {
         "sleeve_print": bpyutil.write_part(a.job_dir, "sleeve_print", sv, st, print_up=(0.0, 1.0, 0.0)),
         "ref_frame": bpyutil.write_part(a.job_dir, "ref_frame", rv, rt),
+        "ref_canopy": bpyutil.write_part(a.job_dir, "ref_canopy", cv, ct),
     }
     notes = ["sleeve_print print_up +Y: flat, arc on the bed, front edge (-Y) down (spec v0.2, Printing)",
-             "ref_frame is not for print"] + [f"warning: {w}" for w in warn]
+             "ref_frame (two rails) and ref_canopy (mesh U) are stand-ins, not for print"] + [f"warning: {w}" for w in warn]
     bpyutil.write_lane_report(a.job_dir, "sleeve", parts, p, notes)
 
 

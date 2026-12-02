@@ -13,10 +13,13 @@
     {"name": "horn_l", "colour": "red", "material": "PLA", "shape": "organic",
      "notes": "Mirror of horn_r. -X side"},
     {"name": "ref_frame", "colour": "grey", "material": "none", "shape": "analytic",
-     "notes": "NOT FOR PRINT. Stand-in for the headband frame, used only for the clearance checks and renders"}
+     "notes": "NOT FOR PRINT. Stand-in for the headband frame: two rails (front and back), used only for the clearance checks and renders"},
+    {"name": "ref_canopy", "colour": "lightgrey", "material": "none", "shape": "analytic",
+     "notes": "NOT FOR PRINT. Stand-in for the mesh canopy slung between the rails in a U; the sleeve must keep Canopy_Gap from it (Apple notes 6 and 7)"}
   ],
   "motion": [
     {"name": "sleeve_on_frame", "type": "fixed", "parts": ["ref_frame", "sleeve_print"], "notes": "Clearance fit, never touching (Apple note 6)"},
+    {"name": "sleeve_off_canopy", "type": "fixed", "parts": ["ref_canopy", "sleeve_print"], "notes": "Never touching: at least Canopy_Gap (2 mm)"},
     {"name": "horn_r_rail", "type": "fixed", "parts": ["sleeve_print", "horn_r"], "notes": "Dovetail slides in from the front to the closed back; click bump holds it"},
     {"name": "horn_l_rail", "type": "fixed", "parts": ["sleeve_print", "horn_l"]}
   ],

@@ -4,14 +4,14 @@
  "overrides": [
   "Band_Rise=95"
  ],
- "seconds": 4.5,
+ "seconds": 6.5,
  "passed": true,
  "steps": [
   {
    "step": "lane sleeve",
    "exit": 0,
    "tail": [
-    "LANE sleeve: sleeve_print tris=3032 nm=0 vol=30714.492, ref_frame tris=572 nm=0 vol=64453.751"
+    "LANE sleeve: sleeve_print tris=3032 nm=0 vol=30714.492, ref_frame tris=10360 nm=0 vol=18007.758, ref_canopy tris=7196 nm=0 vol=5664.223"
    ]
   },
   {
@@ -26,7 +26,8 @@
    "exit": 0,
    "tail": [
     "FIT PASS (/private/tmp/claude-503/-Users-minimott-dev-ai-vfx-lab/d5f577e8-7461-4d3a-9162-3da7b1af1804/scratchpad/rise95/reports/fit.json)",
-    "  pass  sleeve_frame_gap         0.15  0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-26.47, 4.41, 90.18]",
+    "  pass  sleeve_frame_gap         0.15  0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-26.47, -19.0, 90.18]",
+    "  pass  canopy_clearance         5.2  sleeve_print 5.200 mm, 0 intersecting pairs; horn_r 12.579 mm, 0 intersecting pairs; horn_l 12.579 mm, 0 intersecting pairs. Canopy stand-in: U drops 12.83 below the rails (apple), 1.0 thick (EST)",
     "  pass  lip_canopy_gap           4.7  lip inner edge at |y| = 20.075, canopy edge 15.375",
     "  pass  arm_keepout              45.9549  furthest sleeve point at t = 1.0831 rad; quarter arc 140.95",
     "  pass  rail_clearance_R         0.05  sides 0.0500, floor 0.0500 (want 0.05 +- 0.005); back end on the stop 0.0000 and plate on the pad top: contact by design (seated pose)",
@@ -55,6 +56,7 @@
     "RENDER exploded.png",
     "RENDER rail_closeup.png",
     "RENDER rail_front_seated.png",
+    "RENDER section_horn.png",
     "RENDER print_orientation.png"
    ]
   }

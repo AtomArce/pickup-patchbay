@@ -54,23 +54,6 @@
     ]
    },
    "triangles": 40214
-  },
-  {
-   "name": "ref_frame",
-   "file": "form/ref_frame.obj",
-   "bbox_mm": {
-    "min": [
-     -81.6841,
-     -22.075,
-     21.0138
-    ],
-    "max": [
-     81.6841,
-     22.075,
-     90.9842
-    ]
-   },
-   "triangles": 572
   }
  ],
  "locators": [

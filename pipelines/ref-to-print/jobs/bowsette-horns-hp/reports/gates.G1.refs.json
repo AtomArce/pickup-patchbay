@@ -1,0 +1,80 @@
+{
+  "schema": "check.report/1",
+  "check": "mesh",
+  "job": "bowsette-horns-hp",
+  "passed": true,
+  "results": [
+    {
+      "part": "ref_frame",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "ref_frame",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "ref_frame",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 18001.3196520089,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "ref_frame",
+      "rule": "max_triangles",
+      "passed": true,
+      "value": 10360.0,
+      "limit": 200000.0,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "ref_canopy",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "ref_canopy",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "ref_canopy",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 5653.672716571079,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "ref_canopy",
+      "rule": "max_triangles",
+      "passed": true,
+      "value": 7196.0,
+      "limit": 200000.0,
+      "unit": "",
+      "note": ""
+    }
+  ]
+}

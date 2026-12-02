@@ -4,7 +4,8 @@
         [--params params.json] [--job-dir .] [--set Band_Rise=95 ...]
 
 Reads parts/*.stl (geom.read_stl) and measures, in the seated pose the lanes export:
-  sleeve_frame_gap   smallest sleeve-to-ref_frame distance >= 0.1 mm, and no surface intersection (Apple note 6)
+  sleeve_frame_gap   smallest sleeve-to-ref_frame (two rails) distance >= 0.1 mm, no surface intersection (Apple note 6)
+  canopy_clearance   sleeve and horns stay >= Canopy_Gap (2 mm) from the canopy stand-in, no intersection (notes 6, 7)
   lip_canopy_gap     each lip's inner edge >= Canopy_Gap (2 mm) from the canopy edge (Apple note 7)
   arm_keepout        arc from each sleeve end to the arm joint >= Arm_Keepout (12 mm) (Apple note 9)
   rail_clearance     male to female, square to the faces: sides and floor = Rail_Clear (0.05) +- 0.005 mm
@@ -101,6 +102,7 @@ def main():
 
     sv, st, sb = load(job, "sleeve_print")
     rv, rt, rb = load(job, "ref_frame")
+    cv, ct, cb = load(job, "ref_canopy")
 
     # --- sleeve vs ref_frame (Apple note 6) ---
     inter = sb.overlap(rb)
@@ -111,7 +113,22 @@ def main():
                         note=f"{len(inter)} intersecting triangle pairs; nominal Clear {D['clear']}; nearest at "
                              f"{[round(c, 2) for c in where]}", intersecting_pairs=len(inter)))
 
-    # --- lips vs canopy (note 7) and sleeve ends vs arm joints (note 9) ---
+    # --- sleeve and horns vs the mesh canopy (notes 6 and 7): measured on the canopy stand-in ---
+    canopy_pts = samples(cv, ct)
+    near = {}
+    for name in ("sleeve_print", "horn_r", "horn_l"):
+        vv, tt, bb = (sv, st, sb) if name == "sleeve_print" else load(job, name)
+        g_a, _ = min_dist(canopy_pts, bb)
+        g_b, _ = min_dist(samples(vv, tt, n=2), cb)
+        near[name] = (min(g_a, g_b), len(bb.overlap(cb)))
+    worst = min(near, key=lambda n: near[n][0])
+    results.append(rule("canopy_clearance", all(g >= p["Canopy_Gap"] and not k for g, k in near.values()),
+                        near[worst][0], p["Canopy_Gap"],
+                        note="; ".join(f"{n} {g:.3f} mm, {k} intersecting pairs" for n, (g, k) in near.items())
+                             + f". Canopy stand-in: U drops {p['Canopy_Drop']} below the rails (apple), "
+                               f"{p['Canopy_Thick']} thick (EST)"))
+
+    # --- lips vs canopy edge, sideways (note 7) and sleeve ends vs arm joints (note 9) ---
     A, B = D["a"], D["b"]
     lip_u, t_max = [], 0.0
     for x, y, z in sv:

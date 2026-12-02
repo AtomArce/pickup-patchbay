@@ -2,14 +2,14 @@
  "schema": "bowsette.build/1",
  "blender": "5.2.5 LTS",
  "overrides": [],
- "seconds": 4.5,
+ "seconds": 6.5,
  "passed": true,
  "steps": [
   {
    "step": "lane sleeve",
    "exit": 0,
    "tail": [
-    "LANE sleeve: sleeve_print tris=3032 nm=0 vol=30710.941, ref_frame tris=572 nm=0 vol=64430.707"
+    "LANE sleeve: sleeve_print tris=3032 nm=0 vol=30710.941, ref_frame tris=10360 nm=0 vol=18001.32, ref_canopy tris=7196 nm=0 vol=5653.673"
    ]
   },
   {
@@ -24,7 +24,8 @@
    "exit": 0,
    "tail": [
     "FIT PASS (/Users/minimott/dev/pickup-patchbay/pipelines/ref-to-print/jobs/bowsette-horns-hp/reports/fit.json)",
-    "  pass  sleeve_frame_gap         0.15  0 intersecting triangle pairs; nominal Clear 0.15; nearest at [11.58, -22.08, 90.13]",
+    "  pass  sleeve_frame_gap         0.15  0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-8.46, -19.0, 90.53]",
+    "  pass  canopy_clearance         5.2  sleeve_print 5.200 mm, 0 intersecting pairs; horn_r 12.582 mm, 0 intersecting pairs; horn_l 12.582 mm, 0 intersecting pairs. Canopy stand-in: U drops 12.83 below the rails (apple), 1.0 thick (EST)",
     "  pass  lip_canopy_gap           4.7  lip inner edge at |y| = 20.075, canopy edge 15.375",
     "  pass  arm_keepout              42.7383  furthest sleeve point at t = 1.0988 rad; quarter arc 137.74",
     "  pass  rail_clearance_R         0.05  sides 0.0500, floor 0.0500 (want 0.05 +- 0.005); back end on the stop 0.0000 and plate on the pad top: contact by design (seated pose)",
@@ -53,6 +54,7 @@
     "RENDER exploded.png",
     "RENDER rail_closeup.png",
     "RENDER rail_front_seated.png",
+    "RENDER section_horn.png",
     "RENDER print_orientation.png"
    ]
   }

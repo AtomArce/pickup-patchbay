@@ -138,51 +138,6 @@
       "limit": 1.2,
       "unit": "mm",
       "note": "1520 of 2000 rays met an opposite face; side-face exits at edges not counted"
-    },
-    {
-      "part": "ref_frame",
-      "rule": "watertight",
-      "passed": true,
-      "value": 0.0,
-      "limit": null,
-      "unit": "edges",
-      "note": ""
-    },
-    {
-      "part": "ref_frame",
-      "rule": "winding",
-      "passed": true,
-      "value": null,
-      "limit": null,
-      "unit": "",
-      "note": ""
-    },
-    {
-      "part": "ref_frame",
-      "rule": "volume_positive",
-      "passed": true,
-      "value": 64430.707009605096,
-      "limit": null,
-      "unit": "mm3",
-      "note": ""
-    },
-    {
-      "part": "ref_frame",
-      "rule": "max_triangles",
-      "passed": true,
-      "value": 572.0,
-      "limit": 200000.0,
-      "unit": "",
-      "note": ""
-    },
-    {
-      "part": "ref_frame",
-      "rule": "min_wall",
-      "passed": true,
-      "value": 6.598570286009811,
-      "limit": 1.2,
-      "unit": "mm",
-      "note": "1947 of 2000 rays met an opposite face; side-face exits at edges not counted"
     }
   ]
 }

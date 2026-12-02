@@ -123,3 +123,26 @@ def test_canonical_order_is_stable_and_keeps_winding():
     cv, ct = geom.canonical(v, t)
     m = trimesh.Trimesh(cv, ct, process=False)
     assert m.is_watertight and m.volume == pytest.approx(24)
+
+
+def _area(pts):
+    return sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1]
+               for i in range(len(pts))) / 2
+
+
+def test_frame_is_two_rails_with_the_canopy_between(p):
+    w = geom.rail_width(p)
+    assert w == pytest.approx((44.15 - 30.75) / 2)
+    hw = p["Frame_Width"] / 2
+    for pts in geom.rail_profiles(p):
+        us, vs = [u for u, _ in pts], [v for _, v in pts]
+        assert max(us) - min(us) == pytest.approx(w) and max(vs) - min(vs) == pytest.approx(p["Frame_Thick"])
+        assert max(abs(u) for u in us) == pytest.approx(hw)
+        assert _area(pts) > 0  # CCW
+    c = geom.canopy_profile(p)
+    assert min(v for _, v in c) == pytest.approx(-p["Frame_Thick"] - p["Canopy_Drop"])
+    assert max(abs(u) for u, _ in c) < p["Canopy_Width"] / 2  # stays inside the rails
+    assert _area(c) > 0
+    # the macro's own lip-to-canopy check and the sleeve's inner walls still clear the rails
+    prof = geom.sleeve_profile(p)
+    assert min(u for u, v in prof if u > 0) > p["Canopy_Width"] / 2

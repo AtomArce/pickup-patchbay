@@ -95,7 +95,26 @@
      90.9842
     ]
    },
-   "volume_mm3": 64430.707
+   "volume_mm3": 18001.32
+  },
+  {
+   "name": "ref_canopy",
+   "stl": "parts/ref_canopy.stl",
+   "source": "mesh",
+   "colour": "lightgrey",
+   "bbox_mm": {
+    "min": [
+     -75.436,
+     -14.875,
+     18.0574
+    ],
+    "max": [
+     75.436,
+     14.875,
+     84.5646
+    ]
+   },
+   "volume_mm3": 5653.673
   }
  ],
  "mates": [
@@ -105,6 +124,13 @@
    "a": "ref_frame",
    "b": "sleeve_print",
    "clearance_mm": 0.1
+  },
+  {
+   "name": "sleeve_off_canopy",
+   "type": "fixed",
+   "a": "ref_canopy",
+   "b": "sleeve_print",
+   "clearance_mm": 2.0
   },
   {
    "name": "horn_r_rail",
