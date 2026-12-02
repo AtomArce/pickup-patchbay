@@ -80,7 +80,7 @@
      "value": 0.0,
      "limit": 0.05,
      "unit": "mm",
-     "note": "isolated 57.358 vs parts/sleeve_print.stl 57.358"
+     "note": "isolated 57.533 vs parts/sleeve_print.stl 57.533"
     },
     {
      "part": "sleeve_print",
@@ -89,7 +89,7 @@
      "value": 0.0,
      "limit": 0.01,
      "unit": "",
-     "note": "isolated 30714.5 vs parts/sleeve_print.stl 30714.5 mm3"
+     "note": "isolated 44193.2 vs parts/sleeve_print.stl 44193.2 mm3"
     },
     {
      "part": "horn_r",
@@ -414,6 +414,87 @@
      "limit": 0.01,
      "unit": "",
      "note": "isolated 5664.2 vs parts/ref_canopy.stl 5664.2 mm3"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_ref_canopy_worn'], want exactly ['CHOMP_ref_canopy_worn'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 150.866 vs parts/ref_canopy_worn.stl 150.866"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 29.750 vs parts/ref_canopy_worn.stl 29.750"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 66.143 vs parts/ref_canopy_worn.stl 66.143"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 6097.8 vs parts/ref_canopy_worn.stl 6097.8 mm3"
     }
    ]
   },
@@ -443,7 +524,7 @@
      "part": "sleeve_print",
      "rule": "volume_positive",
      "passed": true,
-     "value": 30714.493623131024,
+     "value": 44193.212604622335,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -452,7 +533,7 @@
      "part": "sleeve_print",
      "rule": "max_triangles",
      "passed": true,
-     "value": 3032.0,
+     "value": 33132.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -461,10 +542,10 @@
      "part": "sleeve_print",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.2496319999999912,
+     "value": 1.3362768494390562,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1950 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1932 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
      "part": "horn_r",
@@ -584,7 +665,7 @@
      "part": "sleeve_print",
      "rule": "volume_positive",
      "passed": true,
-     "value": 30714.491643558216,
+     "value": 44193.211184128166,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -593,7 +674,7 @@
      "part": "sleeve_print",
      "rule": "max_triangles",
      "passed": true,
-     "value": 3032.0,
+     "value": 33132.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -602,10 +683,10 @@
      "part": "sleeve_print",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.249632971191403,
+     "value": 1.3362770763149077,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1950 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1932 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
      "part": "horn_r",
@@ -774,6 +855,42 @@
      "limit": 200000.0,
      "unit": "",
      "note": ""
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 6097.815145326079,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 7196.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
     }
    ]
   },
@@ -788,16 +905,16 @@
      "value": -57.87054443359375,
      "limit": 0.0,
      "unit": "mm",
-     "note": "extents 57.36 x 152.13 x 47.65 mm with print_up [0.0, 1.0, 0.0]"
+     "note": "extents 57.53 x 152.13 x 47.65 mm with print_up [0.0, 1.0, 0.0]"
     },
     {
      "part": "sleeve_print",
      "rule": "bbox_matches_manifest",
      "passed": true,
-     "value": 2.778320312302185e-05,
+     "value": 2.804565429670447e-05,
      "limit": 0.5,
      "unit": "mm",
-     "note": "mesh bounds [[-76.065, -23.825, 41.108], [76.065, 23.825, 98.466]] vs manifest [[-76.065, -23.825, 41.108], [76.065, 23.825, 98.466]]"
+     "note": "mesh bounds [[-76.065, -23.825, 40.933], [76.065, 23.825, 98.466]] vs manifest [[-76.065, -23.825, 40.933], [76.065, 23.825, 98.466]]"
     },
     {
      "part": "horn_r",
@@ -870,6 +987,24 @@
      "limit": 0.5,
      "unit": "mm",
      "note": "mesh bounds [[-74.936, -14.875, 20.998], [74.936, 14.875, 88.564]] vs manifest [[-74.936, -14.875, 20.998], [74.936, 14.875, 88.564]]"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -99.13377380371094,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 150.87 x 29.75 x 66.14 mm, best with X up; no print_up given"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 1.7651367187454525e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-75.433, -14.875, 22.933], [75.433, 14.875, 89.076]] vs manifest [[-75.433, -14.875, 22.933], [75.433, 14.875, 89.076]]"
     }
    ]
   },
@@ -890,7 +1025,7 @@
      "part": "sleeve_on_frame",
      "rule": "min_gap",
      "passed": true,
-     "value": 0.1499629325231536,
+     "value": 0.14996303144847237,
      "limit": 0.1,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -908,7 +1043,25 @@
      "part": "sleeve_off_canopy",
      "rule": "min_gap",
      "passed": true,
-     "value": 5.200000762939453,
+     "value": 2.458179064176016,
+     "limit": 2.0,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "sleeve_off_canopy_worn",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "sleeve_off_canopy_worn",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 2.0119105955317083,
      "limit": 2.0,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"

@@ -12,6 +12,7 @@
   "Canopy_Drop": 12.83,
   "Canopy_Thick": 1.0,
   "Canopy_Samples": 25.0,
+  "Canopy_Travel": 8.0,
   "Cover_HalfLen": 95.0,
   "Arm_Keepout": 12.0,
   "Wall": 1.6,
@@ -20,6 +21,12 @@
   "Hook_Thick": 1.25,
   "Canopy_Gap": 2.0,
   "Liner": 0.0,
+  "Mount_Style": 1.0,
+  "Insert_Wall": 1.6,
+  "Insert_Hook_Thick": 1.8,
+  "Hook_LeadIn": 0.8,
+  "Hook_Release": 0.3,
+  "Hook_EndRelief": 10.0,
   "Horn_Offset": 45.0,
   "Pad_Len": 30.0,
   "Pad_Width": 24.0,
@@ -48,12 +55,12 @@
  },
  "parts": {
   "sleeve_print": {
-   "triangles": 3032,
+   "triangles": 33100,
    "bbox_mm": {
     "min": [
      -76.6722,
      -23.825,
-     37.9572
+     37.7818
     ],
     "max": [
      76.6722,
@@ -61,7 +68,7 @@
      94.7771
     ]
    },
-   "volume_mm3": 30710.941,
+   "volume_mm3": 44194.341,
    "non_manifold_edges": 0,
    "open_edges": 0,
    "print_up": [
@@ -105,9 +112,29 @@
    "volume_mm3": 5653.673,
    "non_manifold_edges": 0,
    "open_edges": 0
+  },
+  "ref_canopy_worn": {
+   "triangles": 7196,
+   "bbox_mm": {
+    "min": [
+     -75.934,
+     -14.875,
+     19.9008
+    ],
+    "max": [
+     75.934,
+     14.875,
+     85.0764
+    ]
+   },
+   "volume_mm3": 6091.145,
+   "non_manifold_edges": 0,
+   "open_edges": 0
   }
  },
  "notes": [
+  "Mount_Style 1: insert (body between the rails, caps, outer hooks)",
+  "ref_canopy_worn: the canopy risen Canopy_Travel (EST guess) as when worn",
   "sleeve_print print_up +Y: flat, arc on the bed, front edge (-Y) down (spec v0.2, Printing)",
   "ref_frame (two rails) and ref_canopy (mesh U) are stand-ins, not for print"
  ]

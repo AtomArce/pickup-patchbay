@@ -50,6 +50,11 @@
       "tag": "design",
       "note": "Points across the canopy's U section (stand-in only)"
     },
+    "Canopy_Travel": {
+      "value": 8.0,
+      "tag": "EST",
+      "note": "GUESS, not measured: how far the canopy's U rises at the centre when worn (the head pushes it up toward the rails). The worn stand-in drops Canopy_Drop - Canopy_Travel. Measure it and replace"
+    },
     "Cover_HalfLen": {
       "value": 95.0,
       "tag": "design",
@@ -89,6 +94,36 @@
       "value": 0.0,
       "tag": "design",
       "note": "Separate liner thickness, not needed for all-TPU. Added to Clear"
+    },
+    "Mount_Style": {
+      "value": 1,
+      "tag": "design",
+      "note": "0 = spec v0.2 sleeve (C-channel around the frame). 1 = insert (Atom, 2026-12-01): a hollow body between the rails whose underside follows the canopy's curve, kept Canopy_Gap above its worn position, plus thin caps over the rail tops and hooks under the rails' outer bottom edges (away from where the canopy joins the rails)"
+    },
+    "Insert_Wall": {
+      "value": 1.6,
+      "tag": "design",
+      "note": "Insert (style 1): wall of the hollow body (deck, sides, curved underside)"
+    },
+    "Insert_Hook_Thick": {
+      "value": 1.8,
+      "tag": "design",
+      "note": "Insert (style 1) hook thickness. At least Hook_LeadIn + 0.85 so the chamfered tip keeps a 1.2 mm wall (1.25 with both chamfers measured 0.66 mm at the tip, 2026-12-01)"
+    },
+    "Hook_LeadIn": {
+      "value": 0.8,
+      "tag": "design",
+      "note": "45-degree chamfer on each hook's lower inner corner, so the hook cams over the rail when pushed on (easy install)"
+    },
+    "Hook_Release": {
+      "value": 0.3,
+      "tag": "design",
+      "note": "45-degree chamfer on each hook's upper inner corner (eases removal; the hook still sits under the rail)"
+    },
+    "Hook_EndRelief": {
+      "value": 10.0,
+      "tag": "design",
+      "note": "Insert (style 1): no hooks for this arc length at each end, so an end can be lifted by a fingertip to peel the insert off"
     },
     "Horn_Offset": {
       "value": 45.0,

@@ -26,7 +26,7 @@
       "part": "sleeve_print",
       "rule": "volume_positive",
       "passed": true,
-      "value": 30710.943924261974,
+      "value": 44194.34263521684,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -35,7 +35,7 @@
       "part": "sleeve_print",
       "rule": "max_triangles",
       "passed": true,
-      "value": 3032.0,
+      "value": 33100.0,
       "limit": 200000.0,
       "unit": "",
       "note": ""
@@ -44,10 +44,10 @@
       "part": "sleeve_print",
       "rule": "min_wall",
       "passed": true,
-      "value": 1.2496399999999994,
+      "value": 1.3300973325156666,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1940 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "1936 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
       "part": "horn_r",

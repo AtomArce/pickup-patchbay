@@ -6,8 +6,9 @@ assembled.png          all parts seated on the stand-in headband (ref_frame, gre
 exploded.png           horns pulled out of the front of their rails and lifted, showing how they slide in
 rail_closeup.png       the right pad from the front and above, horn removed: female dovetail, click bump, closed back
 rail_front_seated.png  the right pad straight from the front with the horn seated (key in the slot)
-section_horn.png       cross-section through the right horn's centre (camera near-clip on the cut plane): the
-                       sleeve's C over the two rails, the canopy's U below, the pad, the dovetail and the key
+section_horn.png       cross-section through the right horn's centre: the mount over/between the two rails, the
+                       canopy's U at rest (grey) and worn (blue, guessed), the pad, the dovetail and the key
+section_top.png        cross-section through the top centre (no pad): the mount's own section
 print_orientation.png  every printed part turned so its print_up is +Z, on a 220 x 220 bed outline
 """
 
@@ -26,7 +27,7 @@ import bpyutil  # noqa: E402
 import geom  # noqa: E402
 
 COL = {"sleeve_print": (0.08, 0.08, 0.09, 1), "horn_r": (0.75, 0.12, 0.10, 1), "horn_l": (0.75, 0.12, 0.10, 1),
-       "ref_frame": (0.72, 0.72, 0.74, 1), "ref_canopy": (0.55, 0.60, 0.66, 1), "bed": (0.85, 0.87, 0.9, 1)}
+       "ref_frame": (0.72, 0.72, 0.74, 1), "ref_canopy": (0.55, 0.60, 0.66, 1), "ref_canopy_worn": (0.45, 0.62, 0.85, 1), "bed": (0.85, 0.87, 0.9, 1)}
 RES = (1400, 1000)
 
 
@@ -90,7 +91,7 @@ def main():
     D = geom.derived(p)
     views = job / "views"
     views.mkdir(parents=True, exist_ok=True)
-    mesh = {n: geom.read_stl(job / "parts" / f"{n}.stl") for n in ("sleeve_print", "horn_r", "horn_l", "ref_frame", "ref_canopy")}
+    mesh = {n: geom.read_stl(job / "parts" / f"{n}.stl") for n in ("sleeve_print", "horn_r", "horn_l", "ref_frame", "ref_canopy", "ref_canopy_worn")}
     fr = geom.pad_frame(p, "R")
     normal_r = Vector((fr[0][2], fr[1][2], fr[2][2]))
     slide = D["key_len"] + 12.0
@@ -141,23 +142,25 @@ def main():
     cam.data.ortho_scale = 62
     shoot(sc, views / "rail_front_seated.png")
 
-    # cross-section at the right horn: each part EXACT-intersected with a 0.5 mm slab square to the
-    # arc tangent through the pad centre, viewed straight along the tangent
-    sc, cam = setup()
-    slab_xz = [(-0.25, -32.0), (0.25, -32.0), (0.25, 70.0), (-0.25, 70.0)]
-    for n in ("sleeve_print", "horn_r", "ref_frame", "ref_canopy"):
-        ob = add(n, *mesh[n])
-        bv = [geom.apply(fr, (x, y, z)) for y in (-45.0, 45.0) for (x, z) in slab_xz]
-        bt = [(0, 1, 2), (0, 2, 3), (4, 6, 5), (4, 7, 6), (0, 4, 5), (0, 5, 1), (1, 5, 6), (1, 6, 2),
-              (2, 6, 7), (2, 7, 3), (3, 7, 4), (3, 4, 0)]
-        slab = bpyutil.object_from_pydata("slab", bv, bt)
-        bpyutil.boolean(ob, slab, "INTERSECT")
-    tangent = Vector((fr[0][0], fr[1][0], fr[2][0]))
-    centre = Vector(geom.apply(fr, (0.0, 0.0, 2.0)))
-    cam.location = centre - tangent * 400
-    cam.rotation_euler = tangent.to_track_quat("-Z", "Y").to_euler()
-    cam.data.ortho_scale = 64
-    shoot(sc, views / "section_horn.png")
+    # cross-sections: each part EXACT-intersected with a 0.5 mm slab square to the arc, viewed along it.
+    # section_horn: through the right pad's centre; section_top: through the top centre (t = 0)
+    for view, frame, parts in (("section_horn", fr, ("sleeve_print", "horn_r", "ref_frame", "ref_canopy", "ref_canopy_worn")),
+                               ("section_top", geom.arc_frame(p, 0.0), ("sleeve_print", "ref_frame", "ref_canopy", "ref_canopy_worn"))):
+        sc, cam = setup()
+        slab_xz = [(-0.25, -32.0), (0.25, -32.0), (0.25, 70.0), (-0.25, 70.0)]
+        for n in parts:
+            ob = add(n, *mesh[n])
+            bv = [geom.apply(frame, (x, y, z)) for y in (-45.0, 45.0) for (x, z) in slab_xz]
+            bt = [(0, 1, 2), (0, 2, 3), (4, 6, 5), (4, 7, 6), (0, 4, 5), (0, 5, 1), (1, 5, 6), (1, 6, 2),
+                  (2, 6, 7), (2, 7, 3), (3, 7, 4), (3, 4, 0)]
+            slab = bpyutil.object_from_pydata("slab", bv, bt)
+            bpyutil.boolean(ob, slab, "INTERSECT")
+        tangent = Vector((frame[0][0], frame[1][0], frame[2][0]))
+        centre = Vector(geom.apply(frame, (0.0, 0.0, 2.0 if view == "section_horn" else -6.0)))
+        cam.location = centre - tangent * 400
+        cam.rotation_euler = tangent.to_track_quat("-Z", "Y").to_euler()
+        cam.data.ortho_scale = 64 if view == "section_horn" else 56
+        shoot(sc, views / f"{view}.png")
 
     # print orientation
     import json

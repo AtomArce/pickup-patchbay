@@ -8,11 +8,12 @@ Built on 2026-12-01 on mottmini (Blender 5.2.5 LTS, macOS), branch `bowsette-sle
 
 | What | Result |
 |---|---|
-| One-command rebuild from `params.json` | **works**, about 6.5 s (`build_all: PASS`) |
-| `reports/fit.json` | **pass**, 13 of 13 rules |
+| Mount design | **Mount_Style 1, the insert** (Atom, 2026-12-01): a body between the rails, thin caps, outer hooks. Style 0 (the v0.2 sleeve) still builds and passes (`reports/variants/style0/`) |
+| One-command rebuild from `params.json` | **works**, about 13 s (`build_all: PASS`) |
+| `reports/fit.json` | **pass**, 16 of 16 rules (one, install_flex, is advisory) |
 | Seated-pose clash (`checks/assembly_clash.py`) | **pass**: 0.0 mm³ for every pair |
 | G0.modular / G1 (printed parts and stand-ins) / G2 | **pass** (run directly; `blender_trial` exits 2 because the job has no reference image) |
-| `uv run pytest -q` | **pass**: 301 passed, 12 skipped |
+| `uv run pytest -q` | **pass**: 304 passed, 12 skipped |
 | Stand-in headband | **remodelled** after Atom's model: two rails plus the mesh canopy's U (section below) |
 | Band_Rise = 95 rebuild | **pass**, with every check green (`reports/variants/rise95/`) |
 | Rebuilding twice gives the same STL bytes | **yes** (`reports/stl.sha1`) |
@@ -151,6 +152,42 @@ Atom proposed moving the sleeve inside the frame, onto the mesh, and supplied `a
 8. **New render** `section_horn.png`: every part EXACT-intersected with a 0.5 mm slab through the right pad's centre, square to the arc. It shows the C over both rails, the lips, the canopy's U, the pad, the stop, the key and plate, and the bump inside the dimple.
 9. **Not done yet:** the inside-the-rails insert Atom proposed. It needs the canopy's travel when worn (the head pushes the U up toward the rails) and the real rail section. See the open items.
 
+### Step 6: the insert (mount style 1, Atom's design)
+
+Atom asked for the mount to sit inside the frame and float above the mesh. When asked how it should stay on, Atom chose **thin caps on the rail tops plus hooks under the rails' outer edges**. The other options were snapping under the inner edges, which is where the canopy joins the rails and would end about 1 mm from it, and resting on the rails with no hooks. Atom added a requirement: **it must be easy to put on and take off.**
+
+1. **New parameters:**
+   - `Mount_Style` 1 is the insert; 0 is the v0.2 sleeve.
+   - `Canopy_Travel` 8.0, tagged **EST, a guess**: how far the U rises when worn. Nobody has measured it.
+   - `Insert_Wall` 1.6.
+   - `Insert_Hook_Thick` 1.8.
+   - `Hook_LeadIn` 0.8: a 45° chamfer so the hooks cam over the rails.
+   - `Hook_Release` 0.3.
+   - `Hook_EndRelief` 10: no hooks over the last 10 mm at each end, so a fingertip can lift an end and peel the insert off.
+2. **New geometry functions in `geom.py`:**
+   - `worn_params` and `canopy_top`.
+   - `offset_above_canopy`: the gap is offset **square to the canopy's surface**. A plain vertical offset loses about 15 % of the gap on the slopes.
+   - `insert_profile`: the caps sit Clear (0.15) over the rail tops, the outer walls Clear outside the rails, and the hooks Hook_In (2.0) under the rails' outer bottom edges. The body sits Clear inside the rails' inner faces, and its underside is Canopy_Gap + 0.02 above the **worn** canopy. The 0.02 margin covers the error between two faceted curves.
+   - `insert_cavity_profile`: the body is hollow with Insert_Wall walls, and the cavity's top is 0.2 mm under the deck so it is not coplanar with the caps' undersides.
+   - `hook_flex_strain`: a rough cantilever estimate of how far the outer wall bends to get the hooks over the rails.
+3. **`sleeve.py` style 1:**
+   - Loft the insert section, then EXACT-subtract the cavity, lofted over ±(Cover_HalfLen - Insert_Wall).
+   - EXACT-subtract two hook cutters over the last Hook_EndRelief of arc at each end.
+   - Add the same pads as before, with no keepout cut, because nothing of the frame sits under the deck.
+   - The horns are unchanged, because the pad tops are in the same place.
+   - New stand-in part `ref_canopy_worn`, which is `canopy_profile(worn_params(p))`.
+4. **New fit rules:**
+   - `canopy_clearance_worn`.
+   - `hook_end_relief`: measured from the furthest hook vertex.
+   - `install_flex`: **advisory**. It reports the strain estimate with no pass or fail, because no TPU 95A limit has been verified.
+   - `lip_canopy_gap` now looks only at material outside the rails. The body inside the rails is covered by the two canopy rules.
+5. **New render** `section_top.png`: the insert's own section at the top centre, with the canopy at rest (grey) and worn (blue).
+6. **Result:**
+   - sleeve_print is 33100 triangles and **44.2 cm³**, against 30.7 cm³ for the v0.2 sleeve. In TPU 95A at about 1.2 g/cm³ (unverified), that is roughly 53 g at full infill, before infill savings.
+   - Smallest wall 1.33 mm.
+   - Gap to the worn canopy **2.012 mm** (limit 2.0); at rest 2.458 mm.
+   - Rail and dovetail numbers unchanged.
+
 ## Departures from the macro (deliberate, each with a reason)
 
 1. **Rail clearance square to every face.** The macro widened the slot by Rail_Clear horizontally but drew the sides through z = top + 0.1. With the defaults, that gives a horizontal gap of 0.098 mm at the neck and 0.026 mm at the floor (square to the face, about 0.023 mm), instead of 0.05 mm. `geom.female_profile` moves each side square to itself by Rail_Clear (a horizontal shift of 0.0559) and drops the floor by Rail_Clear. Measured: sides 0.0500 and floor 0.0500.
@@ -174,6 +211,8 @@ Atom proposed moving the sleeve inside the frame, onto the mesh, and supplied `a
 | 8 | Two rebuilds gave different horn STL bytes | the voxel remesh and EXACT boolean don't keep element order; the geometry was identical (same 20109 vertices, 40214 triangles, volume) | `geom.canonical` sorts vertices and triangles, keeping the winding, before writing. Two rebuilds are now byte-identical |
 | 9 | `rail_closeup.png` was hidden behind the pulled-forward horn | camera placement | the close-up shows the pad without the horn; `rail_front_seated.png` shows the key in the slot |
 | 10 | G1 `min_wall = 0.002 (limit 1.2)` on `ref_canopy` | the 1 mm canopy stand-in is thinner than a print wall on purpose, and it is never printed | **scoped, not loosened**: `form.manifest.json` lists only printed parts (brief material is not `none`). `gates.py` runs mesh_check with the brief's limits on the printed STLs (G1.parts) and, as G1.refs, runs watertight, winding, volume and triangle checks without min_wall on `ref_frame` and `ref_canopy`. The 1.2 mm limit is unchanged for every printed part |
+| 12 | G1 `min_wall = 0.80` on the insert (0.64 at Band_Rise 95) | the hook tip: the 0.8 lead-in and 0.3 release chamfers on a 1.25 mm hook left a 0.15 mm tip face, and the lead-in chamfer met the hook's top face as a knife edge. A real print problem | **changed the design**: a new `Insert_Hook_Thick` 1.8 (at least Hook_LeadIn + 0.85, now checked in `extra_checks`). The v0.2 lip stays 1.25. Smallest wall 1.33 |
+| 13 | A new test failed: "hook" points at u = 0 | my test's filter also caught the body's underside | filter to points outside the rails |
 | 11 | First `section_horn.png` (an orthographic camera with its near clip on the cut plane) showed the inside of the hollow meshes | clipping does not cap a section | EXACT-intersect each part with a 0.5 mm slab instead |
 
 ## Check results (default parameters)
@@ -183,7 +222,10 @@ Atom proposed moving the sleeve inside the frame, onto the mesh, and supplied `a
 | Rule | Value | Limit |
 |---|---|---|
 | sleeve_frame_gap (Apple note 6), to the two rails | 0.1500 mm, 0 intersecting triangle pairs | ≥ 0.1 |
-| canopy_clearance (notes 6 and 7), to the canopy stand-in | sleeve 5.20 mm; horns 12.58 mm; no intersection | ≥ 2.0 |
+| canopy_clearance (notes 6 and 7), canopy at rest | insert 2.458 mm; horns 12.58 mm; no intersection | ≥ 2.0 |
+| canopy_clearance_worn, canopy risen 8 mm (**guess**) | insert **2.012 mm**; horns 12.09 mm | ≥ 2.0 |
+| hook_end_relief (style 1) | 10.0 mm of hook-free arc at each end | ≥ 9.5 |
+| install_flex (advisory) | about 10 % bending strain in the outer wall to pass a 2 mm hook | no limit set |
 | lip_canopy_gap (note 7) | 4.70 mm | ≥ 2.0 |
 | arm_keepout (note 9) | 42.74 mm of arc | ≥ 12 |
 | rail_clearance R / L | sides 0.0500 and floor 0.0500 | 0.05 ± 0.005 |
@@ -198,20 +240,20 @@ Atom proposed moving the sleeve inside the frame, onto the mesh, and supplied `a
 
 | Stage | Result |
 |---|---|
-| G0.modular | pass, 45 rules |
+| G0.modular | pass, 54 rules |
 | G1.mesh (form OBJs, printed parts) | pass, 15 rules |
 | G1.parts (printed STLs) | pass, 15 rules |
-| G1.refs (stand-ins, no wall rule) | pass, 8 rules |
-| G2.fit | pass, 10 rules |
-| G2.mate | pass, 6 rules: sleeve~frame gap 0.14996 (≥ 0.1); sleeve~canopy gap 5.20 (≥ 2.0); horn rails overlap 1.6e-5 mm³ (≤ 0.01) |
+| G1.refs (stand-ins, no wall rule) | pass, 12 rules |
+| G2.fit | pass, 12 rules |
+| G2.mate | pass, 8 rules, including the gaps to the rails, the canopy at rest and the canopy worn |
 
-Smallest walls on the printed parts: sleeve_print 1.2496, horn_r 2.95 and horn_l 2.77 mm (limit 1.2).
+Smallest walls on the printed parts: sleeve_print 1.33 (insert; 1.2496 for style 0), horn_r 2.94 and horn_l 2.81 mm (limit 1.2).
 
 **Gate thresholds for TPU (override, not a waiver).** `printer/ender3-v3se.json` is unchanged: clearance 0.3 and min wall 1.2, both PLA placeholders. The job-level constraints in `brief.json`, which the gates already read, carry the TPU values: `clearance_mm 0.05` (the spec's rail grip; it goes into `parts.manifest.json`'s `clearance_mm`) and `min_wall_mm 1.2`. The brief schema is closed, so a `materials.tpu95a` block would have meant a schema change. The per-job constraints block already reaches the gates, so no new wiring was needed. `fit.json` records both sets under `gate_thresholds`.
 
 **Band_Rise = 95** (`reports/variants/rise95/`): every rule passes.
 - Quarter arc 140.95 mm; arm keepout 45.95 mm.
-- Gap 0.1500, canopy clearance 5.20, rails 0.0500 / 0.0500, bump offset 0.0000.
+- Gap 0.1500, canopy clearance 2.458 at rest and 2.012 worn, rails 0.0500 / 0.0500, bump offset 0.0000. Style 0 also passes all 15 of its rules (`reports/variants/style0/`).
 - sleeve_print 3032 triangles; the horns are unchanged at 40214 triangles and only move.
 - G0, G1 and G2 pass.
 
@@ -222,6 +264,7 @@ Smallest walls on the printed parts: sleeve_print 1.2496, horn_r 2.95 and horn_l
 - `rail_closeup.png`: the right pad from the front and above. It shows the dovetail, the click bump and the closed back wall.
 - `rail_front_seated.png`: looking straight down the rail with the horn seated, the key in the slot.
 - `section_horn.png`: a true cross-section through the right horn. It shows the sleeve's C over the two rails, the canopy's U, and the pad with the key, the stop and the bump in the dimple.
+- `section_top.png`: the insert's section at the top centre, with the caps, hooks, hollow body, rails, and the canopy at rest and worn.
 - `print_orientation.png`: each part turned to its print_up on a 220 × 220 bed outline. The sleeve lies front edge down, and both horns stand on their key bottoms.
 
 I looked at all of them as PNGs. They have **not** been looked over in the 5.2 GUI yet.
@@ -242,8 +285,9 @@ I looked at all of them as PNGs. They have **not** been looked over in the 5.2 G
 8. **IoU gate.** Unmeasured until there is a reference image (for example, an Etsy listing photo in `refs/`, which is not committed).
 9. **The horn stands about 0.17 mm proud of the plate** at its root (the subagent's root-ring choice). It is harmless on a 30 × 24 pad; it would matter on a mount whose pad is the same size as the plate.
 10. **Headband stand-in assumptions:** the rail corner radius (`Frame_EdgeR` 2.0) and the canopy thickness (1.0) are EST, and the parabolic U is a stand-in shape. Calipers and a photo of the rail section replace them.
-11. **Canopy travel when worn.** Wearing the headphones pushes the U up toward the rails. Nobody has measured how far. The current sleeve keeps 5.2 mm at rest; it should be rechecked against the worn position.
-12. **Atom's inside-the-rails insert** (floating above the mesh) is not designed yet. It needs items 10 and 11. Atom prefers floating to resting; see the reasoning about weight and Apple notes 6 and 7.
+11. **Canopy travel when worn (`Canopy_Travel` 8 mm is a guess).** It is now the number the insert depends on most: the body clears the guessed worn canopy by only 2.01 mm. To measure it, wear the headphones (or press the canopy up by hand) and measure from the rail tops down to the canopy at the centre, then put the drop into `params.json` and rebuild. If the canopy rises more than 8 mm, the body needs to be shallower, and the rebuild will fail `canopy_clearance_worn` until it is.
+12. **Ease of fitting is unverified.** The install_flex estimate (about 10 % strain) is a cantilever sum with no TPU 95A data behind it. The coupon print decides. To make it easier: `Hook_In` 1.5 (about 7.6 %), a thinner `Wall`, or a longer `Hook_EndRelief`.
+13. **Weight.** The insert is 44 cm³ against 31 cm³ for the v0.2 sleeve, mostly the body. Infill or a smaller `Canopy_Gap` (at the cost of margin) would bring it down.
 
 ## Turning this into dsh tasks and skills
 

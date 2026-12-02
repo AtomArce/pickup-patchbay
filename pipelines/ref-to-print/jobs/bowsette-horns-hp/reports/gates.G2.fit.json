@@ -11,16 +11,16 @@
       "value": -56.655670166015625,
       "limit": 0.0,
       "unit": "mm",
-      "note": "extents 56.82 x 153.34 x 47.65 mm with print_up [0.0, 1.0, 0.0]"
+      "note": "extents 57.00 x 153.34 x 47.65 mm with print_up [0.0, 1.0, 0.0]"
     },
     {
       "part": "sleeve_print",
       "rule": "bbox_matches_manifest",
       "passed": true,
-      "value": 4.286499023464785e-05,
+      "value": 4.8907470706183176e-05,
       "limit": 0.5,
       "unit": "mm",
-      "note": "mesh bounds [[-76.672, -23.825, 37.957], [76.672, 23.825, 94.777]] vs manifest [[-76.672, -23.825, 37.957], [76.672, 23.825, 94.777]]"
+      "note": "mesh bounds [[-76.672, -23.825, 37.782], [76.672, 23.825, 94.777]] vs manifest [[-76.672, -23.825, 37.782], [76.672, 23.825, 94.777]]"
     },
     {
       "part": "horn_r",
@@ -93,6 +93,24 @@
       "limit": 0.5,
       "unit": "mm",
       "note": "mesh bounds [[-75.436, -14.875, 18.057], [75.436, 14.875, 84.565]] vs manifest [[-75.436, -14.875, 18.057], [75.436, 14.875, 84.565]]"
+    },
+    {
+      "part": "ref_canopy_worn",
+      "rule": "fits_build_volume",
+      "passed": true,
+      "value": -98.13191223144531,
+      "limit": 0.0,
+      "unit": "mm",
+      "note": "extents 151.87 x 29.75 x 65.18 mm, best with X up; no print_up given"
+    },
+    {
+      "part": "ref_canopy_worn",
+      "rule": "bbox_matches_manifest",
+      "passed": true,
+      "value": 4.388427734625111e-05,
+      "limit": 0.5,
+      "unit": "mm",
+      "note": "mesh bounds [[-75.934, -14.875, 19.901], [75.934, 14.875, 85.076]] vs manifest [[-75.934, -14.875, 19.901], [75.934, 14.875, 85.076]]"
     }
   ]
 }

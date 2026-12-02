@@ -15,7 +15,7 @@
     "min": [
      -76.6722,
      -23.825,
-     37.9572
+     37.7818
     ],
     "max": [
      76.6722,
@@ -23,7 +23,7 @@
      94.7771
     ]
    },
-   "volume_mm3": 30710.941,
+   "volume_mm3": 44194.341,
    "print_up": [
     0.0,
     1.0,
@@ -115,6 +115,25 @@
     ]
    },
    "volume_mm3": 5653.673
+  },
+  {
+   "name": "ref_canopy_worn",
+   "stl": "parts/ref_canopy_worn.stl",
+   "source": "mesh",
+   "colour": "lightblue",
+   "bbox_mm": {
+    "min": [
+     -75.934,
+     -14.875,
+     19.9008
+    ],
+    "max": [
+     75.934,
+     14.875,
+     85.0764
+    ]
+   },
+   "volume_mm3": 6091.145
   }
  ],
  "mates": [
@@ -129,6 +148,13 @@
    "name": "sleeve_off_canopy",
    "type": "fixed",
    "a": "ref_canopy",
+   "b": "sleeve_print",
+   "clearance_mm": 2.0
+  },
+  {
+   "name": "sleeve_off_canopy_worn",
+   "type": "fixed",
+   "a": "ref_canopy_worn",
    "b": "sleeve_print",
    "clearance_mm": 2.0
   },

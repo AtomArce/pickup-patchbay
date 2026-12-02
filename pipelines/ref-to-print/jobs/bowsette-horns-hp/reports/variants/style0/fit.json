@@ -1,0 +1,154 @@
+{
+ "schema": "bowsette.fit/1",
+ "job": "bowsette-horns-hp",
+ "passed": true,
+ "params_overrides": [
+  "Mount_Style=0"
+ ],
+ "param_warnings": [],
+ "gate_thresholds": {
+  "printer_profile": {
+   "clearance_mm": 0.3,
+   "min_wall_mm": 1.2,
+   "source": "printer/ender3-v3se.json (rigid PLA, unchanged)"
+  },
+  "job_override_tpu95a": {
+   "min_wall_mm": 1.2,
+   "clearance_mm": 0.05,
+   "max_triangles_per_part": 200000,
+   "source": "brief.json constraints (per-job; read by mesh_check and, through parts.manifest.json, by mate_check)",
+   "why": "Spec v0.2: 0.05 mm per side is the TPU rail grip and the 1.2 mm lip is three 0.4 mm lines. The printer's 0.3 mm is a PLA slide-fit placeholder."
+  }
+ },
+ "results": [
+  {
+   "rule": "sleeve_frame_gap",
+   "passed": true,
+   "value": 0.15,
+   "limit": 0.1,
+   "unit": "mm",
+   "note": "0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-8.46, -19.0, 90.53]",
+   "intersecting_pairs": 0
+  },
+  {
+   "rule": "canopy_clearance",
+   "passed": true,
+   "value": 5.2,
+   "limit": 2.0,
+   "unit": "mm",
+   "note": "sleeve_print 5.200 mm, 0 intersecting pairs; horn_r 12.582 mm, 0 intersecting pairs; horn_l 12.582 mm, 0 intersecting pairs. Canopy stand-in rest: U drops Canopy_Drop (apple), 1.0 thick (EST)"
+  },
+  {
+   "rule": "canopy_clearance_worn",
+   "passed": true,
+   "value": 5.2,
+   "limit": 2.0,
+   "unit": "mm",
+   "note": "sleeve_print 5.200 mm, 0 intersecting pairs; horn_r 12.088 mm, 0 intersecting pairs; horn_l 12.088 mm, 0 intersecting pairs. Canopy stand-in WORN: U risen Canopy_Travel = 8.0 (EST GUESS), 1.0 thick (EST)"
+  },
+  {
+   "rule": "lip_canopy_gap",
+   "passed": true,
+   "value": 4.7,
+   "limit": 2.0,
+   "unit": "mm",
+   "note": "lip inner edge at |y| = 20.075, canopy edge 15.375"
+  },
+  {
+   "rule": "install_flex",
+   "passed": true,
+   "value": 0.1008,
+   "limit": null,
+   "unit": "",
+   "note": "ADVISORY estimate: outer wall bends ~10.1% to pass a 2.0 mm hook over the rail (cantilever, Wall 1.6); hook lead-in 0.8 mm, release chamfer 0.3 mm. No verified TPU 95A limit; the coupon print decides"
+  },
+  {
+   "rule": "arm_keepout",
+   "passed": true,
+   "value": 42.7383,
+   "limit": 12.0,
+   "unit": "mm",
+   "note": "furthest sleeve point at t = 1.0988 rad; quarter arc 137.74"
+  },
+  {
+   "rule": "rail_clearance_R",
+   "passed": true,
+   "value": 0.05,
+   "limit": 0.05,
+   "unit": "mm",
+   "note": "sides 0.0500, floor 0.0500 (want 0.05 +- 0.005); back end on the stop 0.0000 and plate on the pad top: contact by design (seated pose)",
+   "sides": 0.05,
+   "floor": 0.05,
+   "back_end": 0.0
+  },
+  {
+   "rule": "pad_under_slot_R",
+   "passed": true,
+   "value": 3.95,
+   "limit": 1.0,
+   "unit": "mm",
+   "note": "slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 5.562 mm"
+  },
+  {
+   "rule": "bump_dimple_R",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02,
+   "unit": "mm",
+   "note": "bump apex y -8.0000 z 6.3000; dimple apex y -8.0000 z 6.5500; smallest dimple-to-sleeve gap 0.0742 (>= 0.05); the macro's numbers gave 0.30 mm offset (fixed: dimple at Click_Pos - Key_EndGap)",
+   "dimple_gap": 0.0742
+  },
+  {
+   "rule": "rail_clearance_L",
+   "passed": true,
+   "value": 0.05,
+   "limit": 0.05,
+   "unit": "mm",
+   "note": "sides 0.0500, floor 0.0500 (want 0.05 +- 0.005); back end on the stop 0.0000 and plate on the pad top: contact by design (seated pose)",
+   "sides": 0.05,
+   "floor": 0.05,
+   "back_end": 0.0
+  },
+  {
+   "rule": "pad_under_slot_L",
+   "passed": true,
+   "value": 3.95,
+   "limit": 1.0,
+   "unit": "mm",
+   "note": "slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 5.562 mm"
+  },
+  {
+   "rule": "bump_dimple_L",
+   "passed": true,
+   "value": 0.0,
+   "limit": 0.02,
+   "unit": "mm",
+   "note": "bump apex y -8.0000 z 6.3000; dimple apex y -8.0000 z 6.5500; smallest dimple-to-sleeve gap 0.0742 (>= 0.05); the macro's numbers gave 0.30 mm offset (fixed: dimple at Click_Pos - Key_EndGap)",
+   "dimple_gap": 0.0742
+  },
+  {
+   "rule": "bed_fit_sleeve_print",
+   "passed": true,
+   "value": -56.6557,
+   "limit": 0.0,
+   "unit": "mm",
+   "note": "153.3 x 56.8 x 47.7 mm with print_up [0.0, 1.0, 0.0]; usable 210 x 210 x 250"
+  },
+  {
+   "rule": "bed_fit_horn_r",
+   "passed": true,
+   "value": -172.9244,
+   "limit": 0.0,
+   "unit": "mm",
+   "note": "18.3 x 37.1 x 42.6 mm with print_up [0.534408, 0.0, 0.845227]; usable 210 x 210 x 250"
+  },
+  {
+   "rule": "bed_fit_horn_l",
+   "passed": true,
+   "value": -172.9244,
+   "limit": 0.0,
+   "unit": "mm",
+   "note": "18.3 x 37.1 x 42.6 mm with print_up [-0.534408, 0.0, 0.845227]; usable 210 x 210 x 250"
+  }
+ ]
+}

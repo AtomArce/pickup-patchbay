@@ -17,7 +17,7 @@
       "part": "sleeve_on_frame",
       "rule": "min_gap",
       "passed": true,
-      "value": 0.14996594722451553,
+      "value": 0.14996343872434595,
       "limit": 0.1,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -35,7 +35,25 @@
       "part": "sleeve_off_canopy",
       "rule": "min_gap",
       "passed": true,
-      "value": 5.200000762939453,
+      "value": 2.4582015566513595,
+      "limit": 2.0,
+      "unit": "mm",
+      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+      "part": "sleeve_off_canopy_worn",
+      "rule": "no_intersection",
+      "passed": true,
+      "value": 0.0,
+      "limit": 0.01,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "sleeve_off_canopy_worn",
+      "rule": "min_gap",
+      "passed": true,
+      "value": 2.011850027618962,
       "limit": 2.0,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"

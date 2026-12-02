@@ -25,16 +25,24 @@
    "value": 0.15,
    "limit": 0.1,
    "unit": "mm",
-   "note": "0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-8.46, -19.0, 90.53]",
+   "note": "0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-12.2, -19.53, 90.03]",
    "intersecting_pairs": 0
   },
   {
    "rule": "canopy_clearance",
    "passed": true,
-   "value": 5.2,
+   "value": 2.4582,
    "limit": 2.0,
    "unit": "mm",
-   "note": "sleeve_print 5.200 mm, 0 intersecting pairs; horn_r 12.582 mm, 0 intersecting pairs; horn_l 12.582 mm, 0 intersecting pairs. Canopy stand-in: U drops 12.83 below the rails (apple), 1.0 thick (EST)"
+   "note": "sleeve_print 2.458 mm, 0 intersecting pairs; horn_r 12.582 mm, 0 intersecting pairs; horn_l 12.582 mm, 0 intersecting pairs. Canopy stand-in rest: U drops Canopy_Drop (apple), 1.0 thick (EST)"
+  },
+  {
+   "rule": "canopy_clearance_worn",
+   "passed": true,
+   "value": 2.0118,
+   "limit": 2.0,
+   "unit": "mm",
+   "note": "sleeve_print 2.012 mm, 0 intersecting pairs; horn_r 12.088 mm, 0 intersecting pairs; horn_l 12.088 mm, 0 intersecting pairs. Canopy stand-in WORN: U risen Canopy_Travel = 8.0 (EST GUESS), 1.0 thick (EST)"
   },
   {
    "rule": "lip_canopy_gap",
@@ -43,6 +51,22 @@
    "limit": 2.0,
    "unit": "mm",
    "note": "lip inner edge at |y| = 20.075, canopy edge 15.375"
+  },
+  {
+   "rule": "hook_end_relief",
+   "passed": true,
+   "value": 10.0,
+   "limit": 10.0,
+   "unit": "mm",
+   "note": "arc length at each end with no hook, so a fingertip can lift an end to peel the insert off (measured from the furthest hook vertex)"
+  },
+  {
+   "rule": "install_flex",
+   "passed": true,
+   "value": 0.1008,
+   "limit": null,
+   "unit": "",
+   "note": "ADVISORY estimate: outer wall bends ~10.1% to pass a 2.0 mm hook over the rail (cantilever, Wall 1.6); hook lead-in 0.8 mm, release chamfer 0.3 mm. No verified TPU 95A limit; the coupon print decides"
   },
   {
    "rule": "arm_keepout",
@@ -69,7 +93,7 @@
    "value": 3.95,
    "limit": 1.0,
    "unit": "mm",
-   "note": "slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 5.562 mm"
+   "note": "slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 6.950 mm"
   },
   {
    "rule": "bump_dimple_R",
@@ -97,7 +121,7 @@
    "value": 3.95,
    "limit": 1.0,
    "unit": "mm",
-   "note": "slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 5.562 mm"
+   "note": "slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 6.950 mm"
   },
   {
    "rule": "bump_dimple_L",
@@ -114,7 +138,7 @@
    "value": -56.6557,
    "limit": 0.0,
    "unit": "mm",
-   "note": "153.3 x 56.8 x 47.7 mm with print_up [0.0, 1.0, 0.0]; usable 210 x 210 x 250"
+   "note": "153.3 x 57.0 x 47.7 mm with print_up [0.0, 1.0, 0.0]; usable 210 x 210 x 250"
   },
   {
    "rule": "bed_fit_horn_r",

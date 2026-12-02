@@ -7,7 +7,7 @@
   "target": {"bbox_mm": [175, 48, 160], "tolerance_pct": 5},
   "parts": [
     {"name": "sleeve_print", "colour": "black", "material": "TPU95A", "shape": "analytic",
-     "notes": "Sleeve and both horn pads as one body, female dovetail with closed back and click bump in each pad. Print flat, arc on the bed, front edge down (print_up +Y)"},
+     "notes": "Mount_Style 1 (default since 2026-12-01): insert, a hollow body between the rails following the canopy's curve, thin caps on the rail tops, hooks under the rails' outer edges, hook-free ends for peeling it off. Mount_Style 0: the v0.2 sleeve. Either way one body with both horn pads, female dovetail with closed back and click bump in each pad. Print flat, arc on the bed, front edge down (print_up +Y)"},
     {"name": "horn_r", "colour": "red", "material": "PLA", "shape": "organic",
      "notes": "Parametric stand-in horn (no real horn model found) with the nominal male rail key blended into its base. +X side"},
     {"name": "horn_l", "colour": "red", "material": "PLA", "shape": "organic",
@@ -15,11 +15,14 @@
     {"name": "ref_frame", "colour": "grey", "material": "none", "shape": "analytic",
      "notes": "NOT FOR PRINT. Stand-in for the headband frame: two rails (front and back), used only for the clearance checks and renders"},
     {"name": "ref_canopy", "colour": "lightgrey", "material": "none", "shape": "analytic",
-     "notes": "NOT FOR PRINT. Stand-in for the mesh canopy slung between the rails in a U; the sleeve must keep Canopy_Gap from it (Apple notes 6 and 7)"}
+     "notes": "NOT FOR PRINT. Stand-in for the mesh canopy slung between the rails in a U; the sleeve must keep Canopy_Gap from it (Apple notes 6 and 7)"},
+    {"name": "ref_canopy_worn", "colour": "lightblue", "material": "none", "shape": "analytic",
+     "notes": "NOT FOR PRINT. The canopy risen Canopy_Travel (EST guess) as when worn; the insert's body keeps Canopy_Gap from it"}
   ],
   "motion": [
     {"name": "sleeve_on_frame", "type": "fixed", "parts": ["ref_frame", "sleeve_print"], "notes": "Clearance fit, never touching (Apple note 6)"},
     {"name": "sleeve_off_canopy", "type": "fixed", "parts": ["ref_canopy", "sleeve_print"], "notes": "Never touching: at least Canopy_Gap (2 mm)"},
+    {"name": "sleeve_off_canopy_worn", "type": "fixed", "parts": ["ref_canopy_worn", "sleeve_print"], "notes": "Worn position (guess)"},
     {"name": "horn_r_rail", "type": "fixed", "parts": ["sleeve_print", "horn_r"], "notes": "Dovetail slides in from the front to the closed back; click bump holds it"},
     {"name": "horn_l_rail", "type": "fixed", "parts": ["sleeve_print", "horn_l"]}
   ],

@@ -119,6 +119,36 @@ def build_pad(p, D, frame):
     return pad
 
 
+def ts_between(p, s0, s1, n):
+    """n ring parameters from arc length s0 to s1 (signed, from the top)."""
+    a, b = p["Band_HalfSpan"], p["Band_Rise"]
+    sgn = lambda s: geom.t_at_length(a, b, abs(s)) * (1 if s >= 0 else -1)  # noqa: E731
+    return [sgn(s0 + (s1 - s0) * i / (n - 1)) for i in range(n)]
+
+
+def build_insert_body(p, D):
+    """Mount style 1: loft the insert section, hollow the body, and remove the hooks over the last
+    Hook_EndRelief of arc at each end (an end can then be lifted to peel the insert off)."""
+    body = loft("sleeve", geom.insert_profile(p), geom.sleeve_ts(p), D["a"], D["b"])
+    inner = p["Cover_HalfLen"] - p["Insert_Wall"]
+    n = max(12, int(p["Arc_Samples"]))
+    cavity = loft("cavity", geom.insert_cavity_profile(p), ts_between(p, -inner, inner, n), D["a"], D["b"])
+    bpyutil.boolean(body, cavity, "DIFFERENCE")
+    hw, c = p["Frame_Width"] / 2.0, p["Clear"] + p["Liner"]
+    o = hw + c + p["Wall"]
+    v_top = -p["Frame_Thick"] - c + 0.2  # 0.2 above the hooks' top face: no coplanar cut
+    v_bot = -p["Frame_Thick"] - c - p["Insert_Hook_Thick"] - 0.5
+    u0 = hw - p["Hook_In"] - 0.5
+    sides = [[(u0, v_bot), (o + 0.5, v_bot), (o + 0.5, v_top), (u0, v_top)],
+             [(-o - 0.5, v_bot), (-u0, v_bot), (-u0, v_top), (-o - 0.5, v_top)]]
+    L, R = p["Cover_HalfLen"], p["Hook_EndRelief"]
+    if R > 0:
+        for s0, s1 in ((L - R, L + 3.0), (-L - 3.0, -L + R)):
+            cut = loft_many("relief", sides, ts_between(p, s0, s1, 8), D["a"], D["b"])
+            bpyutil.boolean(body, cut, "DIFFERENCE")
+    return body
+
+
 def grown_keepout(p, D):
     hw, c, t = p["Frame_Width"] / 2.0, D["clear"], p["Frame_Thick"]
     prof = [(-hw - c, c + KEEPOUT_GROW), (hw + c, c + KEEPOUT_GROW), (hw + c, -t - c - 1.0), (-hw - c, -t - c - 1.0)]
@@ -135,9 +165,14 @@ def main():
     for w in warn:
         print("SLEEVE WARNING:", w)
 
-    sleeve = loft("sleeve", geom.sleeve_profile(p), geom.sleeve_ts(p), D["a"], D["b"])
-    pad_r = build_pad(p, D, geom.pad_frame(p, "R"))
-    bpyutil.boolean(pad_r, grown_keepout(p, D), "DIFFERENCE")
+    style = int(p["Mount_Style"])
+    if style == 1:
+        sleeve = build_insert_body(p, D)
+        pad_r = build_pad(p, D, geom.pad_frame(p, "R"))  # sits on the deck; no rails under it
+    else:
+        sleeve = loft("sleeve", geom.sleeve_profile(p), geom.sleeve_ts(p), D["a"], D["b"])
+        pad_r = build_pad(p, D, geom.pad_frame(p, "R"))
+        bpyutil.boolean(pad_r, grown_keepout(p, D), "DIFFERENCE")
     vr, tr = bpyutil.triangles(pad_r)
     vl, tl = bpyutil.mirror_x(vr, tr)
     pad_l = bpyutil.object_from_pydata("pad_L", vl, tl)
@@ -149,13 +184,19 @@ def main():
     rv, rt = bpyutil.triangles(ref)
     canopy = loft("ref_canopy", geom.canopy_profile(p), geom.ref_ts(p), D["a"], D["b"])
     cv, ct = bpyutil.triangles(canopy)
+    worn = loft("ref_canopy_worn", geom.canopy_profile(geom.worn_params(p)), geom.ref_ts(p), D["a"], D["b"])
+    wv, wt = bpyutil.triangles(worn)
 
     parts = {
         "sleeve_print": bpyutil.write_part(a.job_dir, "sleeve_print", sv, st, print_up=(0.0, 1.0, 0.0)),
         "ref_frame": bpyutil.write_part(a.job_dir, "ref_frame", rv, rt),
         "ref_canopy": bpyutil.write_part(a.job_dir, "ref_canopy", cv, ct),
+        "ref_canopy_worn": bpyutil.write_part(a.job_dir, "ref_canopy_worn", wv, wt),
     }
-    notes = ["sleeve_print print_up +Y: flat, arc on the bed, front edge (-Y) down (spec v0.2, Printing)",
+    notes = [f"Mount_Style {style}: " + ("insert (body between the rails, caps, outer hooks)" if style == 1
+                                          else "spec v0.2 sleeve around the frame"),
+             "ref_canopy_worn: the canopy risen Canopy_Travel (EST guess) as when worn",
+             "sleeve_print print_up +Y: flat, arc on the bed, front edge (-Y) down (spec v0.2, Printing)",
              "ref_frame (two rails) and ref_canopy (mesh U) are stand-ins, not for print"] + [f"warning: {w}" for w in warn]
     bpyutil.write_lane_report(a.job_dir, "sleeve", parts, p, notes)
 

@@ -23,6 +23,7 @@ from pathlib import Path
 PARAMS_FILE = Path(__file__).resolve().parent.parent / "params.json"
 CUT_EXT = 0.5  # cutters run this far past the faces they open, so no boolean face is coplanar
 BUMP_EMBED = 0.2  # the bump cap starts this far below the slot floor, inside the pad
+FACET_MARGIN = 0.02  # extra offset so two faceted curves (part and stand-in) still keep the full gap
 
 
 # --------------------------------------------------------------------------
@@ -222,11 +223,94 @@ def canopy_profile(p):
     return bottom + top
 
 
+def worn_params(p):
+    """Parameters for the canopy's worn position: the U rises Canopy_Travel at the centre (EST guess)."""
+    return dict(p, Canopy_Drop=max(0.0, p["Canopy_Drop"] - p["Canopy_Travel"]))
+
+
+def canopy_top(p, u):
+    """Top surface of the canopy stand-in at u (rest position for p, worn for worn_params(p))."""
+    half = p["Canopy_Width"] / 2.0
+    return -p["Frame_Thick"] - p["Canopy_Drop"] * (1.0 - (u / half) ** 2) + p["Canopy_Thick"]
+
+
+def offset_above_canopy(p, dist, u_limit, n=121):
+    """Curve kept `dist` above the canopy's top surface, measured square to the surface (not just
+    vertically, which would lose about 15 % on the slopes), sampled for |u| <= u_limit, from +u_limit
+    to -u_limit. p decides rest or worn (pass worn_params(p) for the worn U)."""
+    half = p["Canopy_Width"] / 2.0
+    drop = p["Canopy_Drop"]
+    pts = []
+    for i in range(4 * n + 1):
+        u = -half + 2 * half * i / (4 * n)
+        f = canopy_top(p, u)
+        df = 2.0 * drop * u / half ** 2
+        s = math.hypot(df, 1.0)
+        pts.append((u - dist * df / s, f + dist / s))
+    pts = [q for q in pts if abs(q[0]) <= u_limit] or [(0.0, canopy_top(p, 0.0) + dist)]
+
+    def at(u):  # interpolate the offset curve at u (it stays a function of u for these slopes)
+        seq = sorted(pts)
+        if u <= seq[0][0]:
+            return seq[0][1]
+        if u >= seq[-1][0]:
+            return seq[-1][1]
+        for (u0, v0), (u1, v1) in zip(seq, seq[1:]):
+            if u0 <= u <= u1:
+                return v0 + (v1 - v0) * (u - u0) / ((u1 - u0) or 1.0)
+        return seq[-1][1]
+
+    us = [u_limit - 2 * u_limit * i / (n - 1) for i in range(n)]
+    return [(u, at(u)) for u in us]
+
+
+def insert_profile(p):
+    """Mount style 1 section (u, v): thin caps over the rail tops (Wall thick, Clear above), outer
+    walls Clear outside the rails, hooks Hook_In under the rails' OUTER bottom edges (the canopy
+    joins the rails at their inner bottom edges), and a body between the rails, Clear from their
+    inner faces, whose underside follows the canopy's curve Canopy_Gap above its WORN position."""
+    hw, ui = p["Frame_Width"] / 2.0, p["Canopy_Width"] / 2.0
+    c = p["Clear"] + p["Liner"]
+    w, t, h, ht = p["Wall"], p["Frame_Thick"], p["Hook_In"], p["Insert_Hook_Thick"]
+    li, rel = p["Hook_LeadIn"], p["Hook_Release"]
+    o, tv = hw + c + w, c + w
+    hb, htop, uh = -t - c - ht, -t - c, hw - h
+    right = [(o, tv), (o, hb), (uh + li, hb), (uh, hb + li), (uh, htop - rel), (uh + rel, htop),
+             (hw + c, htop), (hw + c, c), (ui - c, c)]
+    under = offset_above_canopy(worn_params(p), p["Canopy_Gap"] + FACET_MARGIN, ui - c)
+    left = [(-u, v) for (u, v) in reversed(right)]
+    return right + under + left
+
+
+def insert_cavity_profile(p, deck_extra=0.2):
+    """The hollow inside the insert's body: Insert_Wall in from its sides and curved underside, and
+    Insert_Wall + deck_extra under the top (so the cavity's top is not coplanar with the caps' undersides)."""
+    ui, c = p["Canopy_Width"] / 2.0, p["Clear"] + p["Liner"]
+    iw = p["Insert_Wall"]
+    us = ui - c - iw
+    top = c + p["Wall"] - iw - deck_extra
+    bottom = offset_above_canopy(worn_params(p), p["Canopy_Gap"] + FACET_MARGIN + iw, us)  # from +us to -us
+    return [(us, top)] + bottom + [(-us, top)]
+
+
+def hook_flex_strain(p):
+    """Rough bending strain in the outer wall when a hook is pushed out by Hook_In to pass the rail:
+    a cantilever of length L (cap underside to hook top) and thickness Wall, eps = 3 t d / (2 L^2).
+    An estimate for comparing designs, not a verified TPU limit."""
+    L = p["Frame_Thick"] + 2 * (p["Clear"] + p["Liner"])
+    return 3.0 * p["Wall"] * p["Hook_In"] / (2.0 * L * L)
+
+
 def pad_frame(p, side="R"):
     """4x4 row-major matrix, pad-local -> world, for the horn pad on `side` ('R' = +X, 'L' = -X).
     The macro's local_placement: columns are tangent, Y, normal, origin."""
     a, b = p["Band_HalfSpan"], p["Band_Rise"]
-    t = t_at_length(a, b, p["Horn_Offset"]) * (1 if side == "R" else -1)
+    return arc_frame(p, t_at_length(a, b, p["Horn_Offset"]) * (1 if side == "R" else -1))
+
+
+def arc_frame(p, t):
+    """4x4 row-major, local -> world, on the frame's outer arc at parameter t (tangent, Y, normal, origin)."""
+    a, b = p["Band_HalfSpan"], p["Band_Rise"]
     x, z = arc_point(a, b, t)
     tx, tz = arc_tangent(a, b, t)
     nx, nz = arc_normal(a, b, t)
@@ -347,6 +431,8 @@ def extra_checks(p):
         warn.append("Dimple runs off the key front: Click_Pos too small for Key_EndGap.")
     if 2 * D["plate_half_x"] > p["Pad_Len"]:
         warn.append("Key plate is wider than the pad.")
+    if int(p.get("Mount_Style", 0)) == 1 and p["Insert_Hook_Thick"] < p["Hook_LeadIn"] + 0.85:
+        warn.append("Insert hook too thin for its lead-in chamfer: the tip drops under a 1.2 mm wall.")
     if p["Horn_Tip_D"] < 1.2:
         warn.append("Horn tip is thinner than the 1.2 mm wall gate.")
     s = bump_dimple_slack(p)

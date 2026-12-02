@@ -32,7 +32,7 @@ ROOT = JOB.parent.parent  # pipelines/ref-to-print
 sys.path.insert(0, str(HERE))
 import geom  # noqa: E402
 
-COLOURS = {"sleeve_print": "black", "horn_r": "red", "horn_l": "red", "ref_frame": "grey", "ref_canopy": "lightgrey"}
+COLOURS = {"sleeve_print": "black", "horn_r": "red", "horn_l": "red", "ref_frame": "grey", "ref_canopy": "lightgrey", "ref_canopy_worn": "lightblue"}
 
 
 def child(script, words, cwd):
@@ -56,7 +56,7 @@ def manifests(job_dir, p):
     for lane in ("sleeve", "horn"):
         lanes.update(json.loads((job_dir / "reports" / f"lane_{lane}.json").read_text())["parts"])
     brief = json.loads((JOB / "brief.json").read_text())
-    order = ["sleeve_print", "horn_r", "horn_l", "ref_frame", "ref_canopy"]
+    order = ["sleeve_print", "horn_r", "horn_l", "ref_frame", "ref_canopy", "ref_canopy_worn"]
     parts = []
     for n in order:
         s = lanes[n]
@@ -72,6 +72,8 @@ def manifests(job_dir, p):
         "mates": [
             {"name": "sleeve_on_frame", "type": "fixed", "a": "ref_frame", "b": "sleeve_print", "clearance_mm": 0.1},
             {"name": "sleeve_off_canopy", "type": "fixed", "a": "ref_canopy", "b": "sleeve_print",
+             "clearance_mm": p["Canopy_Gap"]},
+            {"name": "sleeve_off_canopy_worn", "type": "fixed", "a": "ref_canopy_worn", "b": "sleeve_print",
              "clearance_mm": p["Canopy_Gap"]},
             {"name": "horn_r_rail", "type": "fixed", "a": "sleeve_print", "b": "horn_r", "clearance_mm": 0},
             {"name": "horn_l_rail", "type": "fixed", "a": "sleeve_print", "b": "horn_l", "clearance_mm": 0},
@@ -130,7 +132,7 @@ def main():
     clash = ["--job-dir", str(job_dir), "--pair", "sleeve_print~horn_r", "--pair", "sleeve_print~horn_l",
              "--pair", "ref_frame~sleeve_print", "--pair", "horn_l~horn_r", "--pair", "horn_r~ref_frame",
              "--pair", "horn_l~ref_frame", "--pair", "ref_canopy~sleeve_print", "--pair", "horn_r~ref_canopy",
-             "--pair", "horn_l~ref_canopy", "--out", str(job_dir / "reports" / "clash.json")]
+             "--pair", "horn_l~ref_canopy", "--pair", "ref_canopy_worn~sleeve_print", "--out", str(job_dir / "reports" / "clash.json")]
     codes["clash"] = finish("assembly_clash (seated)", child(ROOT / "checks" / "assembly_clash.py", clash, job_dir), log)
     if not a.no_renders:
         codes["render"] = finish("render", child(HERE / "render.py", words, job_dir), log)

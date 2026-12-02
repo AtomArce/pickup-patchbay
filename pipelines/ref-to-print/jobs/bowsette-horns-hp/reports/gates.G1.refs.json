@@ -75,6 +75,42 @@
       "limit": 200000.0,
       "unit": "",
       "note": ""
+    },
+    {
+      "part": "ref_canopy_worn",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "ref_canopy_worn",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "ref_canopy_worn",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 6091.144909696668,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "ref_canopy_worn",
+      "rule": "max_triangles",
+      "passed": true,
+      "value": 7196.0,
+      "limit": 200000.0,
+      "unit": "",
+      "note": ""
     }
   ]
 }

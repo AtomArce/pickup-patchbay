@@ -146,3 +146,35 @@ def test_frame_is_two_rails_with_the_canopy_between(p):
     # the macro's own lip-to-canopy check and the sleeve's inner walls still clear the rails
     prof = geom.sleeve_profile(p)
     assert min(u for u, v in prof if u > 0) > p["Canopy_Width"] / 2
+
+
+def test_insert_keeps_the_gap_above_the_worn_canopy_square_to_it(p):
+    worn = geom.worn_params(p)
+    assert worn["Canopy_Drop"] == pytest.approx(p["Canopy_Drop"] - p["Canopy_Travel"])
+    prof = geom.insert_profile(p)
+    ui, c = p["Canopy_Width"] / 2, p["Clear"]
+    body_under = [q for q in prof if abs(q[0]) <= ui - c + 1e-9 and q[1] < 0]
+    half = p["Canopy_Width"] / 2 - 0.5
+    canopy = [(u / 50, geom.canopy_top(worn, u / 50)) for u in range(int(-half * 50), int(half * 50) + 1)]
+    gap = min(math.dist(a, b) for a in body_under for b in canopy)
+    assert gap >= p["Canopy_Gap"]
+    # hooks under the rails' OUTER bottom edges only, clear of the rails by Clear
+    hooks = [q for q in prof if q[1] < -p["Frame_Thick"] - c - 1e-9 and abs(q[0]) > ui]
+    assert min(abs(u) for u, _ in hooks) == pytest.approx(p["Frame_Width"] / 2 - p["Hook_In"])
+    assert abs(_area(prof)) > 100  # closed, non-degenerate
+    assert geom.extra_checks(p) == []  # hook thick enough for its lead-in
+
+
+def test_insert_cavity_sits_inside_the_body(p):
+    prof, cav = geom.insert_profile(p), geom.insert_cavity_profile(p)
+    assert max(abs(u) for u, _ in cav) == pytest.approx(p["Canopy_Width"] / 2 - p["Clear"] - p["Insert_Wall"])
+    assert max(v for _, v in cav) < p["Clear"]  # under the deck, and not coplanar with the caps' undersides
+    body_min = min(v for u, v in prof if abs(u) < 1e-9)
+    cav_min = min(v for u, v in cav if abs(u) < 1e-9)
+    assert cav_min - body_min == pytest.approx(p["Insert_Wall"], abs=0.01)
+
+
+def test_hook_flex_estimate_scales_with_hook_depth(p):
+    e = geom.hook_flex_strain(p)
+    assert 0 < e < 0.2
+    assert geom.hook_flex_strain(dict(p, Hook_In=1.0)) == pytest.approx(e / 2)
