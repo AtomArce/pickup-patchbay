@@ -99,10 +99,18 @@ def triangles(ob):
 def stats(verts, tris):
     """Triangles, bbox, signed volume, open and non-manifold edge counts from plain data."""
     bm = bmesh.new()
-    vs = [bm.verts.new(v) for v in verts]
+    # merge coincident points as an STL reader does, so two surfaces that only touch along an edge
+    # (Blender keeps their vertices apart) count as non-manifold here too
+    key, vs, remap = {}, [], []
+    for v in verts:
+        k = tuple(round(c, 5) for c in v)
+        if k not in key:
+            key[k] = len(vs)
+            vs.append(bm.verts.new(v))
+        remap.append(key[k])
     for t in tris:
         try:
-            bm.faces.new([vs[i] for i in t])
+            bm.faces.new([vs[remap[i]] for i in t])
         except ValueError:
             pass  # duplicate face: counted below as a missing triangle
     bm.edges.ensure_lookup_table()
@@ -186,3 +194,33 @@ def arc_rings(p, profile_at, ss):
         t = geom.s_to_t(p, s)
         out.append([geom.to3d(a, b, t, u, v) for (u, v) in profile_at(s)])
     return out
+
+
+def sector_local(name, r0, r1, z0, z1, a0, a1, frame, n=25):
+    """Annular sector r0..r1, z0..z1, angles a0..a1 (degrees) about the local z axis, mapped by frame."""
+    import math
+    rings = []
+    for k in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * k / n)
+        ca, sa = math.cos(a), math.sin(a)
+        rings.append([geom.apply(frame, (r * ca, r * sa, z)) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))])
+    return loft_rings(name, rings)
+
+
+def cylinder_local(name, r, z0, z1, frame, segs=96):
+    """Closed cylinder about the local z axis, from z0 to z1, mapped by frame."""
+    import math
+    bm = bmesh.new()
+    # facets offset by half a segment: no vertex column on the 0/90/180 deg lines that sectors use
+    ang = [2 * math.pi * k / segs for k in range(segs)]
+    bot = [bm.verts.new(geom.apply(frame, (r * math.cos(a), r * math.sin(a), z0))) for a in ang]
+    top = [bm.verts.new(geom.apply(frame, (r * math.cos(a), r * math.sin(a), z1))) for a in ang]
+    for k in range(segs):
+        j = (k + 1) % segs
+        bm.faces.new((bot[k], bot[j], top[j], top[k]))
+    bm.faces.new(list(reversed(bot)))
+    bm.faces.new(top)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = object_from_bmesh(name, bm)
+    bm.free()
+    return ob

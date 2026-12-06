@@ -22,7 +22,7 @@
   {
    "rule": "mount_frame_gap_r",
    "passed": true,
-   "value": 0.1484,
+   "value": 0.1308,
    "limit": 0.1,
    "unit": "mm",
    "note": "0 intersecting triangle pairs; nominal Clear 0.15"
@@ -30,7 +30,7 @@
   {
    "rule": "mount_frame_gap_l",
    "passed": true,
-   "value": 0.1484,
+   "value": 0.1308,
    "limit": 0.1,
    "unit": "mm",
    "note": "0 intersecting triangle pairs; nominal Clear 0.15"
@@ -38,15 +38,15 @@
   {
    "rule": "canopy_clearance",
    "passed": true,
-   "value": 2.4573,
+   "value": 2.4572,
    "limit": 2.0,
    "unit": "mm",
-   "note": "canopy rest: mount_r 2.457; mount_l 2.457; horn_r 8.533; horn_l 8.533"
+   "note": "canopy rest: mount_r 2.457; mount_l 2.457; horn_r 8.002; horn_l 8.002"
   },
   {
    "rule": "canopy_clearance_worn",
    "passed": true,
-   "value": 2.011,
+   "value": 2.0108,
    "limit": 2.0,
    "unit": "mm",
    "note": "canopy WORN, risen 8.0 (EST GUESS): mount_r 2.011; mount_l 2.011; horn_r 4.993; horn_l 4.993"
@@ -54,10 +54,10 @@
   {
    "rule": "lip_canopy_gap",
    "passed": true,
-   "value": 4.7,
+   "value": 3.7,
    "limit": 2.0,
    "unit": "mm",
-   "note": "hook inner edge at |y| = 20.075, canopy edge 15.375"
+   "note": "hook inner edge at |y| = 19.075, canopy edge 15.375"
   },
   {
    "rule": "arm_keepout",
@@ -70,8 +70,8 @@
   {
    "rule": "hook_end_relief",
    "passed": true,
-   "value": 4.0,
-   "limit": 4.0,
+   "value": 5.0,
+   "limit": 5.0,
    "unit": "mm",
    "note": "arc at each pod end with no hook, for lifting an end to take it off"
   },
@@ -84,14 +84,14 @@
    "note": "ADVISORY estimate: outer wall bends ~10.1% to pass a 2.0 mm hook over the rail. No verified TPU 95A limit; the coupon print decides"
   },
   {
-   "rule": "plug_fit_R",
+   "rule": "socket_fit_R",
    "passed": true,
-   "value": 0.0443,
+   "value": 0.044,
    "limit": 0.05,
    "unit": "mm",
-   "note": "sides 0.0443, plug floor 0.0443 (want 0.05 +- 0.01; the walls follow the arc, so tangential gaps scale ~0.93-1.0 with depth); 0 intersecting pairs",
-   "sides": 0.0443,
-   "floor": 0.0443
+   "note": "drop and slide: smallest gap horn to socket 0.0440, plug floor 0.0442 (want 0.05 +- 0.01; arc-following and slanted walls lose up to ~7 %); 0 intersecting pairs",
+   "sides": 0.044,
+   "floor": 0.0442
   },
   {
    "rule": "foot_flush_R",
@@ -99,7 +99,15 @@
    "value": 0.0016,
    "limit": 0.02,
    "unit": "mm",
-   "note": "largest height error against the design top 1.750: 30 probes just inside the foot's edge (horn) and just outside the pocket's (pod)"
+   "note": "largest height error against the design top 1.750: 22 probes just inside the foot's edge (horn) and just outside the pocket's (pod)"
+  },
+  {
+   "rule": "lock_holds_R",
+   "passed": true,
+   "value": 6.0,
+   "limit": null,
+   "unit": "probes",
+   "note": "dovetail lips over 8 mm of the foot, 0.8 mm undercut per side: every probe straight down meets the pod before the horn"
   },
   {
    "rule": "socket_floor_wall_R",
@@ -110,14 +118,14 @@
    "note": "TPU from the socket floor down to the pod's underside, on the plug axis"
   },
   {
-   "rule": "plug_fit_L",
+   "rule": "socket_fit_L",
    "passed": true,
-   "value": 0.0443,
+   "value": 0.044,
    "limit": 0.05,
    "unit": "mm",
-   "note": "sides 0.0443, plug floor 0.0443 (want 0.05 +- 0.01; the walls follow the arc, so tangential gaps scale ~0.93-1.0 with depth); 0 intersecting pairs",
-   "sides": 0.0443,
-   "floor": 0.0443
+   "note": "drop and slide: smallest gap horn to socket 0.0440, plug floor 0.0442 (want 0.05 +- 0.01; arc-following and slanted walls lose up to ~7 %); 0 intersecting pairs",
+   "sides": 0.044,
+   "floor": 0.0442
   },
   {
    "rule": "foot_flush_L",
@@ -125,7 +133,15 @@
    "value": 0.0016,
    "limit": 0.02,
    "unit": "mm",
-   "note": "largest height error against the design top 1.750: 30 probes just inside the foot's edge (horn) and just outside the pocket's (pod)"
+   "note": "largest height error against the design top 1.750: 22 probes just inside the foot's edge (horn) and just outside the pocket's (pod)"
+  },
+  {
+   "rule": "lock_holds_L",
+   "passed": true,
+   "value": 6.0,
+   "limit": null,
+   "unit": "probes",
+   "note": "dovetail lips over 8 mm of the foot, 0.8 mm undercut per side: every probe straight down meets the pod before the horn"
   },
   {
    "rule": "socket_floor_wall_L",
@@ -138,34 +154,34 @@
   {
    "rule": "bed_fit_mount_r",
    "passed": true,
-   "value": -175.9035,
+   "value": -169.0421,
    "limit": 0.0,
    "unit": "mm",
-   "note": "34.1 x 26.5 x 47.7 mm with print_up [0.0, 1.0, 0.0]"
+   "note": "41.0 x 28.9 x 48.1 mm with print_up [0.0, 1.0, 0.0]"
   },
   {
    "rule": "bed_fit_mount_l",
    "passed": true,
-   "value": -175.9035,
+   "value": -169.0421,
    "limit": 0.0,
    "unit": "mm",
-   "note": "34.1 x 26.5 x 47.7 mm with print_up [0.0, 1.0, 0.0]"
+   "note": "41.0 x 28.9 x 48.1 mm with print_up [0.0, 1.0, 0.0]"
   },
   {
    "rule": "bed_fit_horn_r",
    "passed": true,
-   "value": -173.1449,
+   "value": -172.8308,
    "limit": 0.0,
    "unit": "mm",
-   "note": "36.9 x 18.0 x 42.3 mm with print_up [0.534408, 0.0, 0.845227]"
+   "note": "37.2 x 19.6 x 42.3 mm with print_up [0.534408, 0.0, 0.845227]"
   },
   {
    "rule": "bed_fit_horn_l",
    "passed": true,
-   "value": -173.1449,
+   "value": -172.8308,
    "limit": 0.0,
    "unit": "mm",
-   "note": "36.9 x 18.0 x 42.3 mm with print_up [-0.534408, 0.0, 0.845227]"
+   "note": "37.2 x 19.6 x 42.3 mm with print_up [-0.534408, 0.0, 0.845227]"
   }
  ]
 }

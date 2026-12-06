@@ -78,7 +78,7 @@
     "Hook_In": {
       "value": 2.0,
       "tag": "design",
-      "note": "How far each lip tucks under the frame edge"
+      "note": "How far each lip tucks under the frame edge. Style 2 shell (6 Dec, rail-shaped): the hook wraps the rail's rounded outer-bottom corner and its tip stops at least Frame_EdgeR + Hook_LeadIn + 0.2 in from the rail's outer face"
     },
     "Hook_Thick": {
       "value": 1.25,
@@ -121,9 +121,9 @@
       "note": "45-degree chamfer on each hook's upper inner corner (eases removal; the hook still sits under the rail)"
     },
     "Hook_EndRelief": {
-      "value": 4.0,
+      "value": 5.0,
       "tag": "design",
-      "note": "No hooks for this arc length at each end of a mount, so an end can be lifted to peel it off (style 1 used 10 on a 190 mm insert; a style 2 pod is 36 mm)"
+      "note": "No hooks for this arc length at each end of a mount, so an end can be lifted to peel it off (style 1 used 10 on a 190 mm insert; a style 2 pod is 36 mm) (5 since 6 Dec: at 4 the cut started exactly where the 4 mm end rounding ends, a coincident boundary that broke the boolean)"
     },
     "Mount_Len": {
       "value": 36.0,
@@ -184,6 +184,61 @@
       "value": -90.0,
       "tag": "design",
       "note": "Style 2: turns the horn's curl about the plug axis. 0 curls back (+Y); -90 curls outward, away from the head's centre line (Atom's pin 2, 6 Dec: 'rotate 90')"
+    },
+    "Lock_Style": {
+      "value": 1,
+      "tag": "design",
+      "note": "Style 2 horn lock: 0 = friction plug (v2), 1 = drop and slide (push down at the open end, slide Slide_Len along the band so the foot's dovetail edges go under lips; a floor bump holds it), 2 = twist (round foot and plug, push down, turn Twist_Deg so two tabs go under lips). Atom, 6 Dec: 1 as the main build, 2 as a variant"
+    },
+    "Slide_Len": {
+      "value": 8.0,
+      "tag": "design",
+      "note": "Lock 1: how far the horn slides along the band to lock; also the length of foot held under the lips"
+    },
+    "Dove": {
+      "value": 0.8,
+      "tag": "design",
+      "note": "Lock 1: dovetail undercut of the foot's front and back edges, per side, over Foot_Depth (about 22 degrees)"
+    },
+    "Slide_Bump_H": {
+      "value": 0.3,
+      "tag": "design",
+      "note": "Lock 1: height of the floor bump behind the locked foot (stops it sliding back; the TPU gives as the foot rides over it)"
+    },
+    "Twist_Foot_D": {
+      "value": 18.0,
+      "tag": "design",
+      "note": "Lock 2: round foot diameter (flush with a flat round seat on the pod)"
+    },
+    "Twist_Plug_D": {
+      "value": 10.0,
+      "tag": "design",
+      "note": "Lock 2: round plug diameter"
+    },
+    "Twist_Deg": {
+      "value": 30.0,
+      "tag": "design",
+      "note": "Lock 2: turn from the entry slots to locked"
+    },
+    "Tab_W": {
+      "value": 3.0,
+      "tag": "design",
+      "note": "Lock 2: tab width (tangential)"
+    },
+    "Tab_L": {
+      "value": 1.5,
+      "tag": "design",
+      "note": "Lock 2: tab reach past the plug (radial) = lip overlap"
+    },
+    "Tab_H": {
+      "value": 1.5,
+      "tag": "design",
+      "note": "Lock 2: tab height"
+    },
+    "Seat_Rim": {
+      "value": 2.0,
+      "tag": "design",
+      "note": "Lock 2: rim of the flat round seat around the foot"
     },
     "Horn_Offset": {
       "value": 45.0,

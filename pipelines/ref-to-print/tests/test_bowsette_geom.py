@@ -211,3 +211,42 @@ def test_fillet_rounds_only_the_named_corners():
     out = geom.fillet_polygon(sq, {2: 2.0}, n=4)
     assert len(out) == 3 + 5
     assert all(math.hypot(x - 8, y - 8) == pytest.approx(2.0) for x, y in out[2:7])
+
+
+def test_pod_section_follows_the_rail(p):
+    prof = geom.pod_profile(p)
+    hw, c, R = p["Frame_Width"] / 2, p["Clear"], p["Frame_EdgeR"]
+    # the shell's outer top corner is concentric with the rail's (centre hw - R, -R)
+    corner = [q for q in prof if q[0] > hw - R + 0.1 and q[1] > -R + 0.1]
+    radii = [r for r in (math.hypot(u - (hw - R), v + R) for u, v in corner) if r > R + c + 0.5]  # outer surface
+    assert min(radii) >= R + c + p["Wall"] - 1e-6 and max(radii) <= R + c + p["Insert_Hook_Thick"] + 1e-6
+    # the hook tip leaves room for its lead-in before the rail's rounded corner
+    tip = min(u for u, v in prof if v < -p["Frame_Thick"] - c - 1e-6 and u > 0)
+    assert tip <= hw - R - p["Hook_LeadIn"] - 0.2 + 1e-9
+
+
+def test_slide_socket_has_lips_over_the_locked_foot(p):
+    q = dict(p, Lock_Style=1)
+    foot = geom.lock_blocks(q, False)[0]
+    pocket = geom.lock_blocks(q, True)[0]
+    assert len({len(sec) for _, sec in pocket}) == 1  # one loft, the same point count on every ring
+    s_lock = q["Horn_Offset"] + q["Foot_L"] / 2 - q["Slide_Len"] / 2  # middle of the held length
+    s_f, f = min(pocket, key=lambda r: abs(r[0] - s_lock))
+    w = geom.halfwidth_fn(geom.outline(q["Foot_L"], q["Foot_W"]))[0]
+    foot_bottom_half = w(s_f - q["Horn_Offset"]) + q["Dove"]  # the horn's foot at the same station
+    top = q["Clear"] + q["Wall"]
+    (u4, v4), (u5, v5) = f[4], f[5]  # the pocket's right wall around the pod top
+    lip_opening_half = u4 + (u5 - u4) * (top - v4) / (v5 - v4)
+    floor_half = f[3][0]
+    assert lip_opening_half < foot_bottom_half < floor_half  # undercut: the foot cannot lift out
+    for s_b, u_b, _, r, h in geom.slide_bumps(q):  # bumps outside the locked foot, beside the slot
+        ds = s_b - q["Horn_Offset"]
+        assert (ds / (q["Foot_L"] / 2)) ** 2 + (u_b / (q["Foot_W"] / 2 + q["Dove"])) ** 2 > 1
+    lo, hi = geom.pod_span(q)
+    assert lo < pocket[0][0] - 3 and hi > foot[-1][0] + 3  # the pocket stays inside the pod
+
+
+def test_twist_tabs_sit_under_the_lip(p):
+    d = geom.twist_dims(dict(p, Lock_Style=2))
+    assert d["plug_bot"] < d["tab_z0"] < d["foot_bot"] - p["Tab_H"]
+    assert d["rs"] > d["rf"] > d["rp"] + p["Tab_L"]

@@ -156,29 +156,65 @@ def build_pod(p, D):
     """Style 2: the right pod. Loft the filleted pod section along Mount_Len of arc centred on
     Horn_Offset, round its end edges, remove the hooks over Hook_EndRelief at each end, and cut the
     socket (foot pocket + keyed plug hole, both grown by Plug_Clear, run out through the top)."""
-    s0, L = p["Horn_Offset"], p["Mount_Len"]
+    s_lo, s_hi = geom.pod_span(p)
+    L = s_hi - s_lo
     n = max(24, int(L / 1.0))
-    ss = [s0 - L / 2 + L * i / (n - 1) for i in range(n)]
+    ss = [s_lo + L * i / (n - 1) for i in range(n)]
     prof = geom.pod_profile(p)
     pod = bpyutil.loft_rings("mount_r", arc_rings(p, lambda s: prof, ss), end_bevel=p["Mount_EndRound"])
     hw, c = p["Frame_Width"] / 2.0, p["Clear"] + p["Liner"]
     o = hw + c + p["Wall"]
     v_top = -p["Frame_Thick"] - c + 0.2
     v_bot = -p["Frame_Thick"] - c - p["Insert_Hook_Thick"] - 0.5
-    u0 = hw - p["Hook_In"] - 0.5
+    u0 = geom.pod_hook_tip(p) - 0.5  # the rail-shaped hook's tip sits further in than Hook_In
+    R_rail = max(0.0, min(p["Frame_EdgeR"], geom.rail_width(p) / 2 - 1e-3, p["Frame_Thick"] / 2 - 1e-3))
+    v_top = -p["Frame_Thick"] + R_rail - 0.5  # crosses the shell's rounded inside steeply (about 77 deg). A cut
+    # level with the hook top (as for style 1) grazed it and left a 0.004 mm skin; one at the corner's centre
+    # height lands on the row of vertices where the arc meets the straight wall
     sides = [[(u0, v_bot), (o + 0.5, v_bot), (o + 0.5, v_top), (u0, v_top)],
              [(-o - 0.5, v_bot), (-u0, v_bot), (-u0, v_top), (-o - 0.5, v_top)]]
     R = p["Hook_EndRelief"]
-    for a0, a1 in ((s0 + L / 2 - R, s0 + L / 2 + 3), (s0 - L / 2 - 3, s0 - L / 2 + R)):
+    for a0, a1 in ((s_hi - R, s_hi + 3), (s_lo - 3, s_lo + R)):
         rs = [a0 + (a1 - a0) * i / 5 for i in range(6)]
         for k, sec in enumerate(sides):
             cut = bpyutil.loft_rings(f"relief{k}", arc_rings(p, lambda s, sec=sec: sec, rs))
             bpyutil.boolean(pod, cut, "DIFFERENCE")
-    for k, block in enumerate(geom.socket_sections(p, grow=p["Plug_Clear"], top_extra=0.6)):
+    lock = int(p.get("Lock_Style", 0))
+    if lock == 2:
+        cut_twist(p, pod)
+        return pod
+    for k, block in enumerate(geom.lock_blocks(p, female=True, avoid=ss)):
         secs = dict(block)
         cut = bpyutil.loft_rings(f"socket{k}", arc_rings(p, lambda s, secs=secs: secs[s], [s for s, _ in block]))
         bpyutil.boolean(pod, cut, "DIFFERENCE")
+    if lock == 1:  # floor bumps either side of the slot, just behind the locked foot's edge
+        for k, (sb, u, vf, r, h) in enumerate(geom.slide_bumps(p)):
+            fr = geom.arc_frame(p, geom.s_to_t(p, sb))
+            bump = spherical_cap(f"bump{k}", (0.0, u, vf - (r - h)), r, vf - 0.2, fr)
+            bpyutil.boolean(pod, bump, "UNION")
     return pod
+
+
+def cut_twist(p, pod):
+    """Lock 2, straight along the horn's normal: a flat round seat (raised where the pod top curves
+    away), the foot pocket, the plug hole, two entry slots and two lock channels Twist_Deg long."""
+    fr = geom.pad_frame(p, "R")
+    d = geom.twist_dims(p)
+    g = p["Plug_Clear"]
+    seat = bpyutil.cylinder_local("seat", d["rs"], d["top"] - 1.5, d["top"], fr)
+    bpyutil.boolean(pod, seat, "UNION")
+    cutters = [bpyutil.cylinder_local("pocket", d["rf"] + g, d["foot_bot"] - g, d["top"] + 0.6, fr),
+               bpyutil.cylinder_local("plughole", d["rp"] + g, d["plug_bot"] - g, d["foot_bot"] + 0.3, fr)]
+    half = math.degrees(math.asin((p["Tab_W"] / 2.0 + g) / d["rp"]))
+    z0 = d["tab_z0"]
+    for a in (0.0, 180.0):
+        # the slot overlaps the channel by half a tab and is 0.1 mm / 0.5 deg bigger, so no faces coincide
+        cutters.append(bpyutil.sector_local(f"slot{a:.0f}", d["rp"] - 0.5, d["rp"] + p["Tab_L"] + g + 0.1,
+                                            z0 + p["Tab_H"] / 2, d["foot_bot"] + 0.3, a - half - 0.5, a + half + 0.5, fr))
+        cutters.append(bpyutil.sector_local(f"chan{a:.0f}", d["rp"] - 0.5, d["rp"] + p["Tab_L"] + g,
+                                            z0 - g, z0 + p["Tab_H"] + g, a - half, a + p["Twist_Deg"] + half, fr))
+    for cut in cutters:
+        bpyutil.boolean(pod, cut, "DIFFERENCE")
 
 
 def main_pods(a, p, D, warn):

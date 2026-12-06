@@ -1,0 +1,1352 @@
+{
+ "schema": "bowsette.gates/1",
+ "job": "bowsette-horns-hp",
+ "passed": true,
+ "blender": "/Applications/Blender.app/Contents/MacOS/Blender",
+ "blender_trial_exit": 2,
+ "blender_trial_note": "exit 2 expected: no refs/ref-side.png for this job; stages run directly instead",
+ "stages": {
+  "G0.modular": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "mount_r",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "mount_r",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_mount_r'], want exactly ['CHOMP_mount_r'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "mount_r",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "mount_r",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "mount_r",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "mount_r",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 34.096 vs parts/mount_r.stl 34.096"
+    },
+    {
+     "part": "mount_r",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 48.050 vs parts/mount_r.stl 48.050"
+    },
+    {
+     "part": "mount_r",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 26.519 vs parts/mount_r.stl 26.519"
+    },
+    {
+     "part": "mount_r",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 9888.8 vs parts/mount_r.stl 9888.8 mm3"
+    },
+    {
+     "part": "mount_l",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "mount_l",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_mount_l'], want exactly ['CHOMP_mount_l'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "mount_l",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "mount_l",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "mount_l",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "mount_l",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 34.096 vs parts/mount_l.stl 34.096"
+    },
+    {
+     "part": "mount_l",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 48.050 vs parts/mount_l.stl 48.050"
+    },
+    {
+     "part": "mount_l",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 26.519 vs parts/mount_l.stl 26.519"
+    },
+    {
+     "part": "mount_l",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 9888.8 vs parts/mount_l.stl 9888.8 mm3"
+    },
+    {
+     "part": "horn_r",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "horn_r",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_horn_r'], want exactly ['CHOMP_horn_r'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "horn_r",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "horn_r",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 50.977 vs parts/horn_r.stl 50.977"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 17.977 vs parts/horn_r.stl 17.977"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 31.617 vs parts/horn_r.stl 31.617"
+    },
+    {
+     "part": "horn_r",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 5479.4 vs parts/horn_r.stl 5479.4 mm3"
+    },
+    {
+     "part": "horn_l",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "horn_l",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_horn_l'], want exactly ['CHOMP_horn_l'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "horn_l",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "horn_l",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 50.977 vs parts/horn_l.stl 50.977"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 17.977 vs parts/horn_l.stl 17.977"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 31.617 vs parts/horn_l.stl 31.617"
+    },
+    {
+     "part": "horn_l",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 5479.4 vs parts/horn_l.stl 5479.4 mm3"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_ref_frame'], want exactly ['CHOMP_ref_frame'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 163.368 vs parts/ref_frame.stl 163.368"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 44.150 vs parts/ref_frame.stl 44.150"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 69.970 vs parts/ref_frame.stl 69.970"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 18001.3 vs parts/ref_frame.stl 18001.3 mm3"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_ref_canopy'], want exactly ['CHOMP_ref_canopy'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 150.872 vs parts/ref_canopy.stl 150.872"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 29.750 vs parts/ref_canopy.stl 29.750"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 66.507 vs parts/ref_canopy.stl 66.507"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 5653.7 vs parts/ref_canopy.stl 5653.7 mm3"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "blend_libraries",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no linked libraries"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "blend_visible_meshes",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "visible meshes ['CHOMP_ref_canopy_worn'], want exactly ['CHOMP_ref_canopy_worn'] (helpers go in a hidden collection 'cutters')"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "blend_units",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "scale_length 0.0010000000474974513, length_unit MILLIMETERS; want 0.001 and MILLIMETERS (1 BU = 1 mm)"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "blend_text_blocks",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "no text block imports or execs"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_build",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": "built ok"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_bbox_X",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 151.868 vs parts/ref_canopy_worn.stl 151.868"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_bbox_Y",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 29.750 vs parts/ref_canopy_worn.stl 29.750"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_bbox_Z",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "unit": "mm",
+     "note": "isolated 65.176 vs parts/ref_canopy_worn.stl 65.176"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "isolated_volume",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "",
+     "note": "isolated 6091.1 vs parts/ref_canopy_worn.stl 6091.1 mm3"
+    }
+   ]
+  },
+  "G1.mesh": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "mount_r",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "mount_r",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "mount_r",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 9888.810242571908,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_r",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 23716.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "mount_r",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.3253675020121358,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1765 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "mount_l",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "mount_l",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "mount_l",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 9888.810242571906,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_l",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 23716.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "mount_l",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.3224905577455284,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1732 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "horn_r",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 5479.404672525418,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 38226.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.999868743425508,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1757 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "horn_l",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 5479.404672525416,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 38226.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.9998685506529454,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1762 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    }
+   ]
+  },
+  "G1.parts": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "mount_r",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "mount_r",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "mount_r",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 9888.810243168356,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_r",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 23716.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "mount_r",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.325367718345705,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1765 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "mount_l",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "mount_l",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "mount_l",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 9888.81024316836,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_l",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 23716.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "mount_l",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.3224902027322623,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1732 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "horn_r",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 5479.404679212527,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 38226.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_r",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.9998682469006843,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1757 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+     "part": "horn_l",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 5479.40467921253,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 38226.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "horn_l",
+     "rule": "min_wall",
+     "passed": true,
+     "value": 1.9998684983780155,
+     "limit": 1.2,
+     "unit": "mm",
+     "note": "1762 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    }
+   ]
+  },
+  "G1.refs": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "ref_frame",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 18001.3196520089,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "ref_frame",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 10360.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 5653.672716571079,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 7196.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "watertight",
+     "passed": true,
+     "value": 0.0,
+     "limit": null,
+     "unit": "edges",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "winding",
+     "passed": true,
+     "value": null,
+     "limit": null,
+     "unit": "",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "volume_positive",
+     "passed": true,
+     "value": 6091.144909696668,
+     "limit": null,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "max_triangles",
+     "passed": true,
+     "value": 7196.0,
+     "limit": 200000.0,
+     "unit": "",
+     "note": ""
+    }
+   ]
+  },
+  "G2.fit": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "mount_r",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -175.90353202819824,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 26.52 x 34.10 x 48.05 mm with print_up [0.0, 1.0, 0.0]"
+    },
+    {
+     "part": "mount_r",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.36035156283765e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[23.714, -24.025, 61.456], [57.811, 24.025, 87.975]] vs manifest [[23.714, -24.025, 61.456], [57.811, 24.025, 87.975]]"
+    },
+    {
+     "part": "mount_l",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -175.90353202819824,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 26.52 x 34.10 x 48.05 mm with print_up [0.0, 1.0, 0.0]"
+    },
+    {
+     "part": "mount_l",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.36035156283765e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-57.811, -24.025, 61.456], [-23.714, 24.025, 87.975]] vs manifest [[-57.811, -24.025, 61.456], [-23.714, 24.025, 87.975]]"
+    },
+    {
+     "part": "horn_r",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -172.83084593543245,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 37.17 x 17.98 x 42.35 mm with print_up [0.534, 0.0, 0.845]"
+    },
+    {
+     "part": "horn_r",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.982910155604259e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[33.165, -8.989, 70.945], [84.143, 8.989, 102.562]] vs manifest [[33.165, -8.988, 70.945], [84.143, 8.988, 102.562]]"
+    },
+    {
+     "part": "horn_l",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -172.83084593543245,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 37.17 x 17.98 x 42.35 mm with print_up [-0.534, 0.0, 0.845]"
+    },
+    {
+     "part": "horn_l",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.982910155604259e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-84.143, -8.989, 70.945], [-33.165, 8.989, 102.562]] vs manifest [[-84.143, -8.988, 70.945], [-33.165, 8.988, 102.562]]"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -86.63188171386719,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 163.37 x 44.15 x 69.97 mm, best with X up; no print_up given"
+    },
+    {
+     "part": "ref_frame",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.0856933594568545e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-81.684, -22.075, 21.014], [81.684, 22.075, 90.984]] vs manifest [[-81.684, -22.075, 21.014], [81.684, 22.075, 90.984]]"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -99.12809753417969,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 150.87 x 29.75 x 66.51 mm, best with X up; no print_up given"
+    },
+    {
+     "part": "ref_canopy",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.8767089850798584e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-75.436, -14.875, 18.057], [75.436, 14.875, 84.565]] vs manifest [[-75.436, -14.875, 18.057], [75.436, 14.875, 84.565]]"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "fits_build_volume",
+     "passed": true,
+     "value": -98.13191223144531,
+     "limit": 0.0,
+     "unit": "mm",
+     "note": "extents 151.87 x 29.75 x 65.18 mm, best with X up; no print_up given"
+    },
+    {
+     "part": "ref_canopy_worn",
+     "rule": "bbox_matches_manifest",
+     "passed": true,
+     "value": 4.388427734625111e-05,
+     "limit": 0.5,
+     "unit": "mm",
+     "note": "mesh bounds [[-75.934, -14.875, 19.901], [75.934, 14.875, 85.076]] vs manifest [[-75.934, -14.875, 19.901], [75.934, 14.875, 85.076]]"
+    }
+   ]
+  },
+  "G2.mate": {
+   "passed": true,
+   "exit_code": 0,
+   "results": [
+    {
+     "part": "mount_r_on_frame",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_r_on_frame",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 0.13331851334117223,
+     "limit": 0.1,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "mount_r_off_canopy",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_r_off_canopy",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 2.457289321594884,
+     "limit": 2.0,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "mount_r_off_canopy_worn",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_r_off_canopy_worn",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 2.0120605487402323,
+     "limit": 2.0,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "mount_l_on_frame",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_l_on_frame",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 0.13562168984753503,
+     "limit": 0.1,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "mount_l_off_canopy",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_l_off_canopy",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 2.457289321594884,
+     "limit": 2.0,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "mount_l_off_canopy_worn",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "mount_l_off_canopy_worn",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 2.0116085730984503,
+     "limit": 2.0,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "horn_r_socket",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_r_socket",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 0.04419073213621221,
+     "limit": 0.04,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    },
+    {
+     "part": "horn_l_socket",
+     "rule": "no_intersection",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.01,
+     "unit": "mm3",
+     "note": ""
+    },
+    {
+     "part": "horn_l_socket",
+     "rule": "min_gap",
+     "passed": true,
+     "value": 0.04425439751242318,
+     "limit": 0.04,
+     "unit": "mm",
+     "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
+    }
+   ]
+  }
+ },
+ "failures": []
+}

@@ -235,15 +235,27 @@ def build_horn_pod(p):
     D = geom.derived(p)
     c = p["Clear"] + p["Liner"]
     top = c + p["Wall"]
-    blocks = geom.socket_sections(p, grow=0.0)
-    parts = []
-    for k, block in enumerate(blocks):
-        secs = dict(block)
-        parts.append(bpyutil.loft_rings(f"base{k}", bpyutil.arc_rings(p, lambda s, secs=secs: secs[s], [s for s, _ in block])))
-    base = parts[0]
-    bpyutil.boolean(base, parts[1], "UNION")
-    root = {"ax": p["Foot_L"] / 2.0 - 0.5, "ay": p["Foot_W"] / 2.0 - 0.5, "yc": 0.0, "z": top,
-            "n": 2.0, "outset": 0.0, "inset": 0.8}
+    fr = geom.pad_frame(p, "R")
+    if int(p.get("Lock_Style", 0)) == 2:
+        d = geom.twist_dims(p)
+        top = d["top"]
+        base = bpyutil.cylinder_local("foot", d["rf"], d["foot_bot"], d["top"], fr)
+        parts = [bpyutil.cylinder_local("plug", d["rp"], d["plug_bot"], d["foot_bot"] + 0.3, fr)]
+        half = math.degrees(math.asin((p["Tab_W"] / 2.0) / d["rp"]))
+        for a in (p["Twist_Deg"], 180.0 + p["Twist_Deg"]):  # seated = turned to locked
+            parts.append(bpyutil.sector_local(f"tab{a:.0f}", d["rp"] - 0.5, d["rp"] + p["Tab_L"], d["tab_z0"],
+                                              d["tab_z0"] + p["Tab_H"], a - half, a + half, fr))
+        root = {"ax": d["rf"] - 0.5, "ay": d["rf"] - 0.5, "yc": 0.0, "z": top, "n": 2.0, "outset": 0.0, "inset": 0.8}
+    else:
+        parts = []
+        for k, block in enumerate(geom.lock_blocks(p, female=False)):
+            secs = dict(block)
+            parts.append(bpyutil.loft_rings(f"base{k}", bpyutil.arc_rings(p, lambda s, secs=secs: secs[s], [s for s, _ in block])))
+        base = parts.pop(0)
+        root = {"ax": p["Foot_L"] / 2.0 - 0.5, "ay": p["Foot_W"] / 2.0 - 0.5, "yc": 0.0, "z": top,
+                "n": 2.0, "outset": 0.0, "inset": 0.8}
+    for part in parts:
+        bpyutil.boolean(base, part, "UNION")
     body = remeshed(bpyutil.object_from_bmesh("horn_body", horn_body(p, D, root)), p["Horn_Voxel"])
     body.data.transform(Matrix(geom.pad_frame(p, "R")))
     bpyutil.boolean(base, body, "UNION")

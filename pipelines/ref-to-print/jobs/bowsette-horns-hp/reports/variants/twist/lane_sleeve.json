@@ -1,0 +1,186 @@
+{
+ "schema": "bowsette.lane/1",
+ "lane": "sleeve",
+ "blender": "5.2.5 LTS",
+ "params": {
+  "Band_HalfSpan": 84.31,
+  "Band_Rise": 91.0,
+  "Frame_Width": 44.15,
+  "Frame_Thick": 6.6,
+  "Canopy_Width": 30.75,
+  "Frame_EdgeR": 2.0,
+  "Canopy_Drop": 12.83,
+  "Canopy_Thick": 1.0,
+  "Canopy_Samples": 25.0,
+  "Canopy_Travel": 8.0,
+  "Cover_HalfLen": 95.0,
+  "Arm_Keepout": 12.0,
+  "Wall": 1.6,
+  "Clear": 0.15,
+  "Hook_In": 2.0,
+  "Hook_Thick": 1.25,
+  "Canopy_Gap": 2.0,
+  "Liner": 0.0,
+  "Mount_Style": 2.0,
+  "Insert_Wall": 1.6,
+  "Insert_Hook_Thick": 1.8,
+  "Hook_LeadIn": 0.8,
+  "Hook_Release": 0.3,
+  "Hook_EndRelief": 5.0,
+  "Mount_Len": 36.0,
+  "Mount_Round": 1.2,
+  "Mount_EndRound": 4.0,
+  "Foot_L": 22.0,
+  "Foot_W": 18.0,
+  "Foot_Depth": 2.0,
+  "Plug_L": 14.0,
+  "Plug_W": 10.0,
+  "Plug_Depth": 4.5,
+  "Plug_Key": 0.3,
+  "Plug_Clear": 0.05,
+  "Horn_Yaw_Deg": -90.0,
+  "Lock_Style": 2.0,
+  "Slide_Len": 8.0,
+  "Dove": 0.8,
+  "Slide_Bump_H": 0.3,
+  "Twist_Foot_D": 18.0,
+  "Twist_Plug_D": 10.0,
+  "Twist_Deg": 30.0,
+  "Tab_W": 3.0,
+  "Tab_L": 1.5,
+  "Tab_H": 1.5,
+  "Seat_Rim": 2.0,
+  "Horn_Offset": 45.0,
+  "Pad_Len": 30.0,
+  "Pad_Width": 24.0,
+  "Pad_Height": 8.0,
+  "Pad_Sink": 3.0,
+  "Rail_TopW": 8.0,
+  "Rail_BaseW": 12.0,
+  "Rail_Depth": 4.0,
+  "Rail_Stop": 2.5,
+  "Rail_Clear": 0.05,
+  "Click_D": 2.0,
+  "Click_H": 0.6,
+  "Click_Pos": 4.0,
+  "Arc_Samples": 60.0,
+  "Key_Plate": 3.0,
+  "Key_Plate_Margin": 3.0,
+  "Key_EndGap": 0.3,
+  "Dimple_Extra": 0.1,
+  "Horn_Height": 48.0,
+  "Horn_Curl_Deg": 95.0,
+  "Horn_Splay_Deg": 12.0,
+  "Horn_Tip_D": 3.0,
+  "Horn_Taper": 1.4,
+  "Horn_Segments": 48.0,
+  "Horn_Voxel": 0.35
+ },
+ "parts": {
+  "mount_r": {
+   "triangles": 24636,
+   "bbox_mm": {
+    "min": [
+     23.7145,
+     -24.025,
+     61.4559
+    ],
+    "max": [
+     57.8109,
+     24.025,
+     87.9748
+    ]
+   },
+   "volume_mm3": 10247.693,
+   "non_manifold_edges": 0,
+   "open_edges": 0,
+   "print_up": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "mount_l": {
+   "triangles": 24636,
+   "bbox_mm": {
+    "min": [
+     -57.8109,
+     -24.025,
+     61.4559
+    ],
+    "max": [
+     -23.7145,
+     24.025,
+     87.9748
+    ]
+   },
+   "volume_mm3": 10247.693,
+   "non_manifold_edges": 0,
+   "open_edges": 0,
+   "print_up": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "ref_frame": {
+   "triangles": 10360,
+   "bbox_mm": {
+    "min": [
+     -81.6841,
+     -22.075,
+     21.0138
+    ],
+    "max": [
+     81.6841,
+     22.075,
+     90.9842
+    ]
+   },
+   "volume_mm3": 18001.32,
+   "non_manifold_edges": 0,
+   "open_edges": 0
+  },
+  "ref_canopy": {
+   "triangles": 7196,
+   "bbox_mm": {
+    "min": [
+     -75.436,
+     -14.875,
+     18.0574
+    ],
+    "max": [
+     75.436,
+     14.875,
+     84.5646
+    ]
+   },
+   "volume_mm3": 5653.673,
+   "non_manifold_edges": 0,
+   "open_edges": 0
+  },
+  "ref_canopy_worn": {
+   "triangles": 7196,
+   "bbox_mm": {
+    "min": [
+     -75.934,
+     -14.875,
+     19.9008
+    ],
+    "max": [
+     75.934,
+     14.875,
+     85.0764
+    ]
+   },
+   "volume_mm3": 6091.145,
+   "non_manifold_edges": 0,
+   "open_edges": 0
+  }
+ },
+ "notes": [
+  "Mount_Style 2: two mirrored pods, socket for a plug-in horn",
+  "mount print_up +Y: on its side, front edge down",
+  "ref_* are stand-ins, not for print"
+ ]
+}

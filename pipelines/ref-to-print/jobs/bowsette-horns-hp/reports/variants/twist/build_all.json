@@ -1,0 +1,71 @@
+{
+ "schema": "bowsette.build/1",
+ "blender": "5.2.5 LTS",
+ "overrides": [
+  "Lock_Style=2"
+ ],
+ "seconds": 76.2,
+ "passed": true,
+ "steps": [
+  {
+   "step": "lane sleeve",
+   "exit": 0,
+   "tail": [
+    "LANE sleeve: mount_r tris=24636 nm=0 vol=10247.693, mount_l tris=24636 nm=0 vol=10247.693, ref_frame tris=10360 nm=0 vol=18001.32, ref_canopy tris=7196 nm=0 vol=5653.673, ref_canopy_worn tris=7196 nm=0 vol=6091.145"
+   ]
+  },
+  {
+   "step": "lane horn",
+   "exit": 0,
+   "tail": [
+    "LANE horn: horn_r tris=34740 nm=0 vol=4476.14, horn_l tris=34740 nm=0 vol=4476.14"
+   ]
+  },
+  {
+   "step": "fit_report",
+   "exit": 0,
+   "tail": [
+    "FIT PASS (/private/tmp/claude-503/-Users-minimott-dev-ai-vfx-lab/d5f577e8-7461-4d3a-9162-3da7b1af1804/scratchpad/lock2/reports/fit.json)",
+    "  pass  mount_frame_gap_r        0.1307  0 intersecting triangle pairs; nominal Clear 0.15",
+    "  pass  mount_frame_gap_l        0.1307  0 intersecting triangle pairs; nominal Clear 0.15",
+    "  pass  canopy_clearance         2.4573  canopy rest: mount_r 2.457; mount_l 2.457; horn_r 8.748; horn_l 8.748",
+    "  pass  canopy_clearance_worn    2.011  canopy WORN, risen 8.0 (EST GUESS): mount_r 2.011; mount_l 2.011; horn_r 5.336; horn_l 5.336",
+    "  pass  lip_canopy_gap           3.7  hook inner edge at |y| = 19.075, canopy edge 15.375",
+    "  pass  arm_keepout              74.7383  pod's far end 63.00 mm of arc from the top (the pods can be clipped elsewhere; this is the built position)",
+    "  pass  hook_end_relief          5.0  arc at each pod end with no hook, for lifting an end to take it off",
+    "  pass  install_flex             0.1008  ADVISORY estimate: outer wall bends ~10.1% to pass a 2.0 mm hook over the rail. No verified TPU 95A limit; the coupon print decides",
+    "  pass  socket_fit_R             0.0483  twist: smallest gap horn to socket 0.0483, plug floor 0.0500 (want 0.05 +- 0.01; arc-following and slanted walls lose up to ~7 %); 0 intersecting pairs",
+    "  pass  foot_flush_R             0.0  largest height error against the design top 2.050: 32 probes just inside the foot's edge (horn) and just outside the pocket's (pod)",
+    "  pass  lock_holds_R             2.0  lips over both tabs after a 30 deg turn, 1.5 mm overlap: every probe straight down meets the pod before the horn",
+    "  pass  socket_floor_wall_R      3.9114  TPU from the socket floor down to the pod's underside, on the plug axis",
+    "  pass  socket_fit_L             0.0483  twist: smallest gap horn to socket 0.0483, plug floor 0.0500 (want 0.05 +- 0.01; arc-following and slanted walls lose up to ~7 %); 0 intersecting pairs",
+    "  pass  foot_flush_L             0.0  largest height error against the design top 2.050: 32 probes just inside the foot's edge (horn) and just outside the pocket's (pod)",
+    "  pass  lock_holds_L             2.0  lips over both tabs after a 30 deg turn, 1.5 mm overlap: every probe straight down meets the pod before the horn",
+    "  pass  socket_floor_wall_L      3.9114  TPU from the socket floor down to the pod's underside, on the plug axis",
+    "  pass  bed_fit_mount_r          -175.9035  34.1 x 26.5 x 48.0 mm with print_up [0.0, 1.0, 0.0]",
+    "  pass  bed_fit_mount_l          -175.9035  34.1 x 26.5 x 48.0 mm with print_up [0.0, 1.0, 0.0]",
+    "  pass  bed_fit_horn_r           -174.6737  35.3 x 18.0 x 42.1 mm with print_up [0.534408, 0.0, 0.845227]",
+    "  pass  bed_fit_horn_l           -174.6737  35.3 x 18.0 x 42.1 mm with print_up [-0.534408, 0.0, 0.845227]"
+   ]
+  },
+  {
+   "step": "assembly_clash (seated)",
+   "exit": 0,
+   "tail": [
+    "CLASH PASS lock2: "
+   ]
+  },
+  {
+   "step": "render",
+   "exit": 0,
+   "tail": [
+    "RENDER assembled.png",
+    "RENDER exploded.png",
+    "RENDER socket_closeup.png",
+    "RENDER section_horn.png",
+    "RENDER section_along.png",
+    "RENDER print_orientation.png"
+   ]
+  }
+ ]
+}

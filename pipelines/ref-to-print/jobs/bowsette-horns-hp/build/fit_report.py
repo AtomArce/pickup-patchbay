@@ -142,7 +142,10 @@ def main_pods(a, p, job):
     """Style 2 rules (two pods with a plug-in socket)."""
     results = []
     c = p["Clear"] + p["Liner"]
+    lock = int(p.get("Lock_Style", 0))
     top = c + p["Wall"]
+    if lock == 2:
+        top = geom.twist_dims(p)["top"]
     foot_bot = top - p["Foot_Depth"]
     plug_bot = foot_bot - p["Plug_Depth"]
     rc = p["Plug_Clear"]
@@ -213,36 +216,81 @@ def main_pods(a, p, job):
         g_side = min_dist(side_pts, mb)[0]
         g_floor = min_dist(floor_pts, mb)[0]
         ok = inter == 0 and abs(g_side - rc) <= 0.01 and abs(g_floor - rc) <= 0.01
-        results.append(rule(f"plug_fit_{side.upper()}", ok, g_side, rc,
-                            note=f"sides {g_side:.4f}, plug floor {g_floor:.4f} (want {rc} +- 0.01; the walls follow the arc, so "
-                                 f"tangential gaps scale ~{1 - 6 / 88:.2f}-1.0 with depth); {inter} intersecting pairs",
+        lock_name = ("friction plug", "drop and slide", "twist")[lock]
+        results.append(rule(f"socket_fit_{side.upper()}", ok, g_side, rc,
+                            note=f"{lock_name}: smallest gap horn to socket {g_side:.4f}, plug floor {g_floor:.4f} (want {rc} +- 0.01; "
+                                 f"arc-following and slanted walls lose up to ~7 %); {inter} intersecting pairs",
                             sides=round(g_side, 4), floor=round(g_floor, 4)))
-        # flush: probe heights straight down at 16 points 0.15 mm inside the foot's outline (horn)
-        # and 0.4 mm outside the pocket's (pod); both should sit at the design top
+        # flush: probe heights straight down just inside the foot's edge (horn) and just outside the
+        # pocket's (pod); both should sit at the design top. Slide: pod probes on the locked half only
+        # (the rest of the pocket is open for the slide). Twist: straight along the plug axis.
         fr = geom.pad_frame(p, "R")
-        o = geom.outline(p["Foot_L"], p["Foot_W"])
         heights = []
-        for k in range(0, len(o), len(o) // 16):
-            ds, u = o[k]
-            r = math.hypot(ds, u)
-            for target, bvh, inset in (("horn", hb, -0.15), ("pod", mb, rc + 0.4)):
-                dsk, uk = ds * (r + inset) / r, u * (r + inset) / r
-                t = geom.s_to_t(p, p["Horn_Offset"] + dsk)
-                x, y, z = geom.to3d(A, B, t, uk, top + 0.6)
+
+        def probe(bvh, local=None, arc=None, z0=None):
+            if local is not None:
+                x, y, z = geom.apply(fr, (local[0], local[1], top + 0.6 if z0 is None else z0))
+                down = Vector((-fr[0][2], -fr[1][2], -fr[2][2]))
+            else:
+                t = geom.s_to_t(p, p["Horn_Offset"] + arc[0])
+                x, y, z = geom.to3d(A, B, t, arc[1], top + 0.6)
                 nx, nz = geom.arc_normal(A, B, t)
-                start, down = Vector((x, y, z)), Vector((-nx, 0.0, -nz))
-                if side == "l":
-                    start, down = Vector((-x, y, z)), Vector((nx, 0.0, -nz))
-                hit = bvh.ray_cast(start, down)
-                if hit[0] is not None:
-                    heights.append((target, top + 0.6 - hit[3]))
-        off = max(abs(h - top) for _, h in heights) if heights else float("nan")
+                down = Vector((-nx, 0.0, -nz))
+            start = Vector((x, y, z))
+            if side == "l":
+                start, down = Vector((-x, y, z)), Vector((-down.x, down.y, down.z))
+            return bvh.ray_cast(start, down)
+
+        if lock == 2:
+            d = geom.twist_dims(p)
+            for k in range(16):
+                a = 2 * math.pi * k / 16
+                for bvh, r in ((hb, d["rf"] - 0.15), (mb, d["rf"] + rc + 0.4)):
+                    hit = probe(bvh, local=(r * math.cos(a), r * math.sin(a)))
+                    if hit[0] is not None:
+                        heights.append(top + 0.6 - hit[3])
+        else:
+            o = geom.outline(p["Foot_L"], p["Foot_W"])
+            for k in range(0, len(o), len(o) // 16):
+                ds, u = o[k]
+                r = math.hypot(ds, u)
+                for bvh, inset in ((hb, -0.15), (mb, rc + 0.4)):
+                    if bvh is mb and lock == 1 and ds < 0:
+                        continue
+                    hit = probe(bvh, arc=(ds * (r + inset) / r, u * (r + inset) / r))
+                    if hit[0] is not None:
+                        heights.append(top + 0.6 - hit[3])
+        off = max(abs(h - top) for h in heights) if heights else float("nan")
         results.append(rule(f"foot_flush_{side.upper()}", off <= 0.02, off, 0.02,
-                            note=f"largest height error against the design top {top:.3f}: {len(heights)} probes "
-                                 "just inside the foot's edge (horn) and just outside the pocket's (pod)"))
+                            note=f"largest height error against the design top {top:.3f}: {len(heights)} probes just inside "
+                                 "the foot's edge (horn) and just outside the pocket's (pod)"))
+        # the lock holds: straight down over the foot's dovetail edge (slide) or over a tab (twist),
+        # the first thing hit must be the pod (a lip), above the horn
+        if lock in (1, 2):
+            spots = []
+            if lock == 1:
+                w = geom.halfwidth_fn(geom.outline(p["Foot_L"], p["Foot_W"]))[0]
+                for f in (0.25, 0.5, 0.75):
+                    ds = p["Foot_L"] / 2.0 - p["Slide_Len"] * f
+                    for sgn in (1, -1):
+                        spots.append(probe(mb, arc=(ds, sgn * (w(ds) + 0.6 * p["Dove"]))))
+                        spots.append(probe(hb, arc=(ds, sgn * (w(ds) + 0.6 * p["Dove"]))))
+            else:
+                d = geom.twist_dims(p)
+                for a_deg in (p["Twist_Deg"], 180 + p["Twist_Deg"]):
+                    a = math.radians(a_deg)
+                    r = d["rp"] + 0.6 * p["Tab_L"]
+                    z0 = d["foot_bot"] - rc / 2  # in the gap under the foot: the lip must come before the tab
+                    spots.append(probe(mb, local=(r * math.cos(a), r * math.sin(a)), z0=z0))
+                    spots.append(probe(hb, local=(r * math.cos(a), r * math.sin(a)), z0=z0))
+            held = all(pm[0] is not None and ph[0] is not None and pm[3] < ph[3] for pm, ph in zip(spots[::2], spots[1::2]))
+            what = (f"dovetail lips over {p['Slide_Len']:.0f} mm of the foot, {p['Dove']} mm undercut per side" if lock == 1
+                    else f"lips over both tabs after a {p['Twist_Deg']:.0f} deg turn, {p['Tab_L']} mm overlap")
+            results.append(rule(f"lock_holds_{side.upper()}", held, len(spots) // 2, None, unit="probes",
+                                note=f"{what}: every probe straight down meets the pod before the horn"))
         # material under the socket floor, straight down the plug axis
         fr = geom.pad_frame(p, "R")
-        o = geom.apply(fr, (0.0, 0.0, plug_bot - rc - 1e-3))
+        o = geom.apply(fr, (0.0, 0.0, plug_bot - rc - 1e-3))  # the plug axis
         nrm = Vector((fr[0][2], fr[1][2], fr[2][2]))
         if side == "l":
             o, nrm = (-o[0], o[1], o[2]), Vector((-nrm.x, nrm.y, nrm.z))

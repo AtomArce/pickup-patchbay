@@ -325,13 +325,59 @@ def fillet_polygon(pts, radii, n=6):
     return out
 
 
+def _arc(cx, cy, r0, r1, a0, a1, n=10):
+    """Points on an arc (degrees a0 -> a1) whose radius runs from r0 to r1."""
+    out = []
+    for k in range(n + 1):
+        f = k / n
+        a, r = math.radians(a0 + (a1 - a0) * f), r0 + (r1 - r0) * f
+        out.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return out
+
+
+def pod_hook_tip(p):
+    """u of the rail-shaped shell's hook tip: Hook_In in from the rail's outer face, but at least
+    far enough in to leave room for the lead-in before the rail's rounded corner."""
+    hw = p["Frame_Width"] / 2.0
+    R = max(0.0, min(p["Frame_EdgeR"], rail_width(p) / 2 - 1e-3, p["Frame_Thick"] / 2 - 1e-3))
+    return min(hw - p["Hook_In"], hw - R - p["Hook_LeadIn"] - 0.2)
+
+
 def pod_profile(p):
-    """Style 2 pod section: the insert section, its top outer corners filleted by Mount_Round and
-    the outer walls' bottom outer corners by a third of that."""
-    prof = insert_profile(p)
-    n = len(prof)
-    radii = {0: p["Mount_Round"], 1: p["Mount_Round"] / 3, n - 1: p["Mount_Round"], n - 2: p["Mount_Round"] / 3}
-    return fillet_polygon(prof, radii)
+    """Style 2 pod section, shaped like the rail (Atom's pin, 6 Dec): over each rail a shell that
+    follows the rail's rounded section at an even gap (Clear) and thickness (Wall on top, growing to
+    Insert_Hook_Thick down the outer side), wrapping the rail's outer-bottom corner into a hook with
+    a lead-in and a release chamfer; between the rails the body, its top level with the shells'
+    tops, its underside Canopy_Gap above the worn canopy."""
+    hw, ui = p["Frame_Width"] / 2.0, p["Canopy_Width"] / 2.0
+    c = p["Clear"] + p["Liner"]
+    T, R = p["Frame_Thick"], max(0.0, min(p["Frame_EdgeR"], rail_width(p) / 2 - 1e-3, p["Frame_Thick"] / 2 - 1e-3))
+    w, hth = p["Wall"], p["Insert_Hook_Thick"]
+    li, rel = p["Hook_LeadIn"], p["Hook_Release"]
+    u_tip = pod_hook_tip(p)
+    vb = -T - c - hth
+    right = []
+    right += _arc(hw - R, -R, R + c + w, R + c + hth, 90, 0)            # top corner, wall thickening
+    right += _arc(hw - R, -T + R, R + c + hth, R + c + hth, 0, -90)     # outer-bottom corner
+    right += [(u_tip + li, vb), (u_tip, vb + li), (u_tip, -T - c - rel), (u_tip + rel, -T - c)]
+    right += _arc(hw - R, -T + R, R + c, R + c, -90, 0)                 # inside, round the rail's corner
+    right += _arc(hw - R, -R, R + c, R + c, 0, 90)
+    right += _arc(ui + R, -R, R + c, R + c, 90, 180)                    # over the rail's inner-top corner
+    under = offset_above_canopy(worn_params(p), p["Canopy_Gap"] + FACET_MARGIN, ui - c)
+    left = [(-u, v) for (u, v) in reversed(right)]
+    # the flat top, split every ~1 mm: one 40 mm edge per ring made 40 x 1 mm sliver faces that the
+    # socket's cut walls crossed, and the exact boolean pinched an edge there
+    span = 2 * (hw - R)
+    k = max(3, int(span)) | 1  # odd: no top point on the centre line, where the twist seat has an edge
+    top_pts = [(-(hw - R) + span * i / k, c + w) for i in range(1, k)]
+    pts = right + under + left + top_pts
+    out = []
+    for q in pts:  # drop repeated points where arcs meet
+        if not out or math.dist(out[-1], q) > 1e-6:
+            out.append(q)
+    if math.dist(out[0], out[-1]) < 1e-6:
+        out.pop()
+    return out
 
 
 def s_to_t(p, s):
@@ -401,14 +447,181 @@ def socket_sections(p, grow=0.0, n=40, top_extra=0.0):
         if grow:
             o = offset_outline(o, grow)
         w, lo, hi = halfwidth_fn(o)
-        rings = []
-        for k in range(n):
-            q = -math.cos(math.pi * k / (n - 1))  # cluster rings at the rounded ends
-            ds = lo + (hi - lo) * (0.5 + 0.47 * q)  # end 3 % short of the tips: no sliver end caps
-            hw = max(w(ds), 0.5)
-            rings.append((s0 + ds, [(-hw, vb), (hw, vb), (hw, vt), (-hw, vt)]))
-        blocks.append(rings)
+        blocks.append(_block(s0, lo, hi, lambda ds, w=w, vb=vb, vt=vt: [(-max(w(ds), .5), vb), (max(w(ds), .5), vb),
+                                                                        (max(w(ds), .5), vt), (-max(w(ds), .5), vt)],
+                             n=n, trim=TRIM_FEMALE if grow else TRIM_MALE))
     return blocks
+
+
+TRIM_MALE, TRIM_FEMALE = 0.35, 0.30  # lofts stop this far short of an outline's tips (no sliver end caps);
+# the socket's cutters stop nearer their (grown) tips than the horn does, so the horn never pokes past a cutter
+
+
+def _block(s0, lo, hi, section, n=40, trim=TRIM_MALE):
+    """Rings for an arc loft: ds from lo + trim to hi - trim (clustered at the ends), section(ds) -> 4 (u, v)."""
+    out = []
+    for k in range(n):
+        q = -math.cos(math.pi * k / (n - 1))
+        ds = lo + trim + (hi - lo - 2 * trim) * (0.5 + 0.5 * q)
+        out.append((s0 + ds, section(ds)))
+    return out
+
+
+def _swept(w, S, K=24):
+    """Half-width of an outline swept back along -ds by S (it occupies ds + sigma, sigma in [0, S])."""
+    return lambda ds: max(w(ds + S * k / K) for k in range(K + 1))
+
+
+def lock_blocks(p, female, top_extra=0.6, avoid=()):
+    """Arc-loft blocks for the horn's base (female=False) or the pod's socket cutter (female=True),
+    for Lock_Style 0 (friction plug) and 1 (drop and slide). Lock_Style 2 (twist) is built straight
+    along the normal in bpy (see sleeve.py / horn.py)."""
+    style = int(p.get("Lock_Style", 0))
+    if style == 0:
+        return socket_sections(p, grow=p["Plug_Clear"] if female else 0.0, top_extra=top_extra if female else 0.0)
+    c = p["Clear"] + p["Liner"]
+    top = c + p["Wall"]
+    fd = p["Foot_Depth"]
+    foot_bot = top - fd
+    plug_bot = foot_bot - p["Plug_Depth"]
+    s0, S, dv, g = p["Horn_Offset"], p["Slide_Len"], p["Dove"], p["Plug_Clear"]
+    slope = dv / fd  # undercut per mm of depth
+    foot = outline(p["Foot_L"], p["Foot_W"])
+    plug = outline(p["Plug_L"], p["Plug_W"], p["Plug_Key"])
+    if not female:
+        w, lo, hi = halfwidth_fn(foot)
+        wp, plo, phi = halfwidth_fn(plug)
+        foot_blk = _block(s0, lo, hi, lambda ds: [(-max(w(ds), .5) - dv, foot_bot), (max(w(ds), .5) + dv, foot_bot),
+                                                   (max(w(ds), .5), top), (-max(w(ds), .5), top)])
+        plug_blk = _block(s0, plo, phi, lambda ds: [(-max(wp(ds), .5), plug_bot), (max(wp(ds), .5), plug_bot),
+                                                     (max(wp(ds), .5), foot_bot + 0.3), (-max(wp(ds), .5), foot_bot + 0.3)])
+        return [foot_blk, plug_blk]
+    return [slide_socket_block(p, top_extra, avoid)]  # one loft; the three-cutter version below is kept for reference
+    wg, lo, hi = halfwidth_fn(offset_outline(foot, g))
+    sw = _swept(wg, S)
+    vb, vt = foot_bot - g, top + top_extra
+    sweep = _block(s0, lo - S, hi, lambda ds: [(-max(sw(ds), .5) - dv - slope * g, vb), (max(sw(ds), .5) + dv + slope * g, vb),
+                                                (max(sw(ds), .5) - slope * top_extra, vt), (-max(sw(ds), .5) + slope * top_extra, vt)],
+                   n=64, trim=TRIM_FEMALE)
+    ve = vb + 0.02  # the entry floor sits just above the sweep's (always inside it): no coplanar floors
+    entry = _block(s0, lo - S, hi - S, lambda ds: [(-max(wg(ds + S), .5) - dv - slope * g, ve), (max(wg(ds + S), .5) + dv + slope * g, ve),
+                                                    (max(wg(ds + S), .5) + dv + slope * g, vt), (-max(wg(ds + S), .5) - dv - slope * g, vt)],
+                   trim=2 * TRIM_FEMALE)  # its end faces sit inside the sweep, not on the sweep's own
+    wpg, plo, phi = halfwidth_fn(offset_outline(plug, g))
+    swp = _swept(wpg, S)
+    ring_s = [s for s, _ in sweep]
+    # the slot's end faces cross the pocket floor: keep them clear of the sweep's ring planes, which
+    # left slivers 0.06 mm away. Trims from TRIM_FEMALE to TRIM_MALE keep the full clearance at the plug's tips
+    trims = [TRIM_FEMALE + 0.005 * k for k in range(int(round((TRIM_MALE - TRIM_FEMALE) / 0.005)) + 1)]
+    trim = max(trims, key=lambda tr: min(min(abs(r - e) for r in ring_s) for e in (s0 + plo - S + tr, s0 + phi - tr)))
+    slot = _block(s0, plo - S, phi, lambda ds: [(-max(swp(ds), .5), plug_bot - g), (max(swp(ds), .5), plug_bot - g),
+                                                 (max(swp(ds), .5), foot_bot + 0.3), (-max(swp(ds), .5), foot_bot + 0.3)], n=56,
+                  trim=trim)
+    return [sweep, entry, slot]
+
+
+def pod_span(p):
+    """Arc-length range (s_lo, s_hi) of the right pod: Mount_Len centred on the horn, lengthened on
+    the entry side by Slide_Len for the drop-and-slide lock."""
+    s0, L = p["Horn_Offset"], p["Mount_Len"]
+    extra = p["Slide_Len"] if int(p.get("Lock_Style", 0)) == 1 else 0.0
+    return s0 - L / 2.0 - extra, s0 + L / 2.0
+
+
+def twist_dims(p):
+    c = p["Clear"] + p["Liner"]
+    top = c + p["Wall"] + 0.3  # the seat stands 0.3 mm proud of the pod's crest: a flat top laid exactly
+    foot_bot = top - p["Foot_Depth"]  # on the crest touches it along a line, which breaks the EXACT boolean
+    return {"top": top, "foot_bot": foot_bot, "plug_bot": foot_bot - p["Plug_Depth"],
+            "tab_z0": foot_bot - p["Plug_Depth"] + 0.4,  # tabs start 0.4 above the plug's bottom: no shared floors
+            "rf": p["Twist_Foot_D"] / 2.0, "rp": p["Twist_Plug_D"] / 2.0, "rs": p["Twist_Foot_D"] / 2.0 + p["Seat_Rim"]}
+
+
+def slide_socket_block(p, top_extra=0.6, avoid=()):
+    """Lock 1 socket as ONE arc loft (no booleans between cutters, which left slivers where their
+    faces crossed the pocket floor). Each ring's section is the whole pocket outline, 10 points:
+    the plug slot (or a 0.05 mm groove where there is none), the dovetail sweep (lip opening at
+    the top, undercut below) and, over the entry stretch, the straight-walled entry window."""
+    c = p["Clear"] + p["Liner"]
+    top = c + p["Wall"]
+    fd = p["Foot_Depth"]
+    foot_bot = top - fd
+    plug_bot = foot_bot - p["Plug_Depth"]
+    s0, S, dv, g = p["Horn_Offset"], p["Slide_Len"], p["Dove"], p["Plug_Clear"]
+    slope = dv / fd
+    wg, lo, hi = halfwidth_fn(offset_outline(outline(p["Foot_L"], p["Foot_W"]), g))
+    wpg, plo, phi = halfwidth_fn(offset_outline(outline(p["Plug_L"], p["Plug_W"], p["Plug_Key"]), g))
+    sw, swp = _swept(wg, S), _swept(wpg, S)
+    vb, vt = foot_bot - g, top + top_extra
+    a, b = lo - S + TRIM_FEMALE, hi - TRIM_FEMALE
+    pa, pb = plo - S + TRIM_FEMALE, phi - TRIM_FEMALE
+
+    def clustered(x0, x1, n):
+        return [x0 + (x1 - x0) * (0.5 - 0.5 * math.cos(math.pi * k / (n - 1))) for k in range(n)]
+
+    ds_all = sorted(set(round(x, 6) for x in clustered(a, b, 120) + clustered(pa, pb, 80)))
+    # keep every ring at least 0.05 mm from the pod's own ring planes (`avoid`, arc lengths): a ring
+    # on a ring left coplanar edge rows at the pod top and broke the boolean
+    rel = [x - s0 for x in avoid]
+    keep = (a, b, pa, pb)  # the pocket's and the slot's end rings set their lengths: never move them
+    fixed = []
+    for x in ds_all:
+        if not any(abs(x - k) < 1e-6 for k in keep):
+            for r in rel:
+                if abs(x - r) < 0.05:
+                    x = r + (0.05 if x >= r else -0.05)
+        fixed.append(min(max(x, a), b))
+    ds_all = []
+    for x in sorted(fixed):  # no two rings closer than 0.03 mm (near-duplicate rings make sliver faces)
+        if not ds_all or x - ds_all[-1] >= 0.03:
+            ds_all.append(x)
+        elif any(abs(x - k) < 1e-6 for k in keep):
+            ds_all[-1] = x  # an end ring wins over a neighbour that crowds it
+    if b - ds_all[-1] > 1e-9:
+        ds_all[-1] = b if b - ds_all[-1] < 0.03 else ds_all[-1]
+        if ds_all[-1] != b:
+            ds_all.append(b)
+
+    def section(ds):
+        wb = max(sw(ds), 0.5) + dv + slope * g  # dovetail width at the floor
+
+        def ws(v):
+            return wb - slope * (v - vb)
+
+        we = wg(ds + S) + dv + slope * g if wg(ds + S) > 0 else 0.0  # entry window (vertical walls)
+        # where the entry wall meets the slant; never within 0.1 mm of the pod top (a row of points on
+        # the pod's top surface is a degenerate boolean)
+        vstar = min(max(vb + (wb - we) / slope, vb + 0.05), top - 0.1)
+        right = [(wb, vb), (max(we, ws(vstar)), vstar), (max(we, ws(vt)), vt)]
+        if pa - 1e-9 <= ds <= pb + 1e-9:
+            wsl, vsl = max(swp(ds), 0.5), plug_bot - g
+        else:
+            wsl, vsl = 0.5, vb - 0.05
+        wsl = min(wsl, wb - 0.05)
+        return [(-wsl, vsl), (wsl, vsl), (wsl, vb)] + right + [(-u, v) for u, v in reversed(right)] + [(-wsl, vb)]
+
+    return [(s0 + ds, section(ds)) for ds in ds_all]
+
+
+def slide_bumps(p):
+    """Lock 1: two floor bumps, one each side of the plug slot (which runs back behind the foot for
+    the slide, so the centre line has no floor), just outside the locked foot's edge along its
+    outward normal. The foot rides over them as it slides home; they then stop it sliding back.
+    Returns [(s, u, v_floor, radius, height), ...]."""
+    c = p["Clear"] + p["Liner"]
+    foot_bot = c + p["Wall"] - p["Foot_Depth"]
+    a, b = p["Foot_L"] / 2.0, p["Foot_W"] / 2.0
+    h, r = p["Slide_Bump_H"], 1.0
+    foot_r = math.sqrt(max(r * r - (r - h) ** 2, 0.0))
+    out = []
+    for sgn in (1, -1):
+        u = sgn * 0.75 * b
+        ds = -a * math.sqrt(1 - (u / b) ** 2)
+        nx, ny = ds / a ** 2, u / b ** 2
+        n = math.hypot(nx, ny)
+        off = p["Plug_Clear"] + p["Dove"] + foot_r + 0.1  # the dovetail foot is Dove wider at its bottom
+        out.append((p["Horn_Offset"] + ds + nx / n * off, u + ny / n * off, foot_bot - p["Plug_Clear"], r, h))
+    return out
 
 
 def pod_checks(p):

@@ -26,7 +26,7 @@
       "part": "mount_r",
       "rule": "volume_positive",
       "passed": true,
-      "value": 9928.655256256907,
+      "value": 11631.339827116091,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -35,7 +35,7 @@
       "part": "mount_r",
       "rule": "max_triangles",
       "passed": true,
-      "value": 14816.0,
+      "value": 31800.0,
       "limit": 200000.0,
       "unit": "",
       "note": ""
@@ -44,7 +44,7 @@
       "part": "mount_r",
       "rule": "min_wall",
       "passed": true,
-      "value": 1.3956582691051795,
+      "value": 1.46034892939304,
       "limit": 1.2,
       "unit": "mm",
       "note": "1747 of 2000 rays met an opposite face; side-face exits at edges not counted"
@@ -71,7 +71,7 @@
       "part": "mount_l",
       "rule": "volume_positive",
       "passed": true,
-      "value": 9928.655256256907,
+      "value": 11631.339827116093,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -80,7 +80,7 @@
       "part": "mount_l",
       "rule": "max_triangles",
       "passed": true,
-      "value": 14816.0,
+      "value": 31800.0,
       "limit": 200000.0,
       "unit": "",
       "note": ""
@@ -89,10 +89,10 @@
       "part": "mount_l",
       "rule": "min_wall",
       "passed": true,
-      "value": 1.4202742137837152,
+      "value": 1.3052858105879592,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1772 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "1757 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
       "part": "horn_r",
@@ -116,7 +116,7 @@
       "part": "horn_r",
       "rule": "volume_positive",
       "passed": true,
-      "value": 5470.925033311032,
+      "value": 5513.6039020192375,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -125,7 +125,7 @@
       "part": "horn_r",
       "rule": "max_triangles",
       "passed": true,
-      "value": 38240.0,
+      "value": 38226.0,
       "limit": 200000.0,
       "unit": "",
       "note": ""
@@ -134,10 +134,10 @@
       "part": "horn_r",
       "rule": "min_wall",
       "passed": true,
-      "value": 1.9998730453245006,
+      "value": 1.999869748222992,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1778 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "1673 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
       "part": "horn_l",
@@ -161,7 +161,7 @@
       "part": "horn_l",
       "rule": "volume_positive",
       "passed": true,
-      "value": 5470.925033311033,
+      "value": 5513.6039020192375,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -170,7 +170,7 @@
       "part": "horn_l",
       "rule": "max_triangles",
       "passed": true,
-      "value": 38240.0,
+      "value": 38226.0,
       "limit": 200000.0,
       "unit": "",
       "note": ""
@@ -179,10 +179,10 @@
       "part": "horn_l",
       "rule": "min_wall",
       "passed": true,
-      "value": 1.999870633721444,
+      "value": 1.99986801924181,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1764 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "1663 of 2000 rays met an opposite face; side-face exits at edges not counted"
     }
   ]
 }

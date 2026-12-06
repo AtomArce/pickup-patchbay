@@ -1,0 +1,132 @@
+{
+ "schema": "bowsette.lane/1",
+ "lane": "horn",
+ "blender": "5.2.5 LTS",
+ "params": {
+  "Band_HalfSpan": 84.31,
+  "Band_Rise": 91.0,
+  "Frame_Width": 44.15,
+  "Frame_Thick": 6.6,
+  "Canopy_Width": 30.75,
+  "Frame_EdgeR": 2.0,
+  "Canopy_Drop": 12.83,
+  "Canopy_Thick": 1.0,
+  "Canopy_Samples": 25.0,
+  "Canopy_Travel": 8.0,
+  "Cover_HalfLen": 95.0,
+  "Arm_Keepout": 12.0,
+  "Wall": 1.6,
+  "Clear": 0.15,
+  "Hook_In": 2.0,
+  "Hook_Thick": 1.25,
+  "Canopy_Gap": 2.0,
+  "Liner": 0.0,
+  "Mount_Style": 2.0,
+  "Insert_Wall": 1.6,
+  "Insert_Hook_Thick": 1.8,
+  "Hook_LeadIn": 0.8,
+  "Hook_Release": 0.3,
+  "Hook_EndRelief": 5.0,
+  "Mount_Len": 36.0,
+  "Mount_Round": 1.2,
+  "Mount_EndRound": 4.0,
+  "Foot_L": 22.0,
+  "Foot_W": 18.0,
+  "Foot_Depth": 2.0,
+  "Plug_L": 14.0,
+  "Plug_W": 10.0,
+  "Plug_Depth": 4.5,
+  "Plug_Key": 0.3,
+  "Plug_Clear": 0.05,
+  "Horn_Yaw_Deg": -90.0,
+  "Lock_Style": 0.0,
+  "Slide_Len": 8.0,
+  "Dove": 0.8,
+  "Slide_Bump_H": 0.3,
+  "Twist_Foot_D": 18.0,
+  "Twist_Plug_D": 10.0,
+  "Twist_Deg": 30.0,
+  "Tab_W": 3.0,
+  "Tab_L": 1.5,
+  "Tab_H": 1.5,
+  "Seat_Rim": 2.0,
+  "Horn_Offset": 45.0,
+  "Pad_Len": 30.0,
+  "Pad_Width": 24.0,
+  "Pad_Height": 8.0,
+  "Pad_Sink": 3.0,
+  "Rail_TopW": 8.0,
+  "Rail_BaseW": 12.0,
+  "Rail_Depth": 4.0,
+  "Rail_Stop": 2.5,
+  "Rail_Clear": 0.05,
+  "Click_D": 2.0,
+  "Click_H": 0.6,
+  "Click_Pos": 4.0,
+  "Arc_Samples": 60.0,
+  "Key_Plate": 3.0,
+  "Key_Plate_Margin": 3.0,
+  "Key_EndGap": 0.3,
+  "Dimple_Extra": 0.1,
+  "Horn_Height": 48.0,
+  "Horn_Curl_Deg": 95.0,
+  "Horn_Splay_Deg": 12.0,
+  "Horn_Tip_D": 3.0,
+  "Horn_Taper": 1.4,
+  "Horn_Segments": 48.0,
+  "Horn_Voxel": 0.35
+ },
+ "parts": {
+  "horn_r": {
+   "triangles": 38226,
+   "bbox_mm": {
+    "min": [
+     33.1654,
+     -8.9885,
+     70.9454
+    ],
+    "max": [
+     84.1427,
+     8.9885,
+     102.5625
+    ]
+   },
+   "volume_mm3": 5479.405,
+   "non_manifold_edges": 0,
+   "open_edges": 0,
+   "print_up": [
+    0.534408,
+    0.0,
+    0.845227
+   ]
+  },
+  "horn_l": {
+   "triangles": 38226,
+   "bbox_mm": {
+    "min": [
+     -84.1427,
+     -8.9885,
+     70.9454
+    ],
+    "max": [
+     -33.1654,
+     8.9885,
+     102.5625
+    ]
+   },
+   "volume_mm3": 5479.405,
+   "non_manifold_edges": 0,
+   "open_edges": 0,
+   "print_up": [
+    -0.534408,
+    0.0,
+    0.845227
+   ]
+  }
+ },
+ "notes": [
+  "Style 2: foot + keyed plug (nominal), lofted along the arc; foot top flush with the pod top.",
+  "Horn body voxel-remeshed (0.35 mm), oval root inside the foot, bend turned -90 deg.",
+  "Exported seated (assembled) in world coordinates; horn_l = mirror_x(horn_r)."
+ ]
+}
