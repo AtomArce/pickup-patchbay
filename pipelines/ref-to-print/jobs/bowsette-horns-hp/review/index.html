@@ -1,0 +1,309 @@
+<title>Horn Mount Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design review for one maker
+   IDEA a workshop inspection bench: the part under a lamp, a clipboard of numbered notes beside it
+   PICTURE the live 3D model of the mount, horns and stand-in headband, with numbered pins on it
+   COLOUR steel panel, black ink, white model ground, alarm red for pins and the horns
+   TYPE Inter Tight 600 + Inter
+   LAYOUT laptop: model 1fr | 360px clipboard; phone: model 58svh, controls and notes beneath */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#1f2327);--stage:light-dark(#ffffff,#0e1012);--ink:light-dark(#0e1114,#eef1f3);--mute:light-dark(#4a535b,#a4adb5);--line:light-dark(#b9c1c8,#343a40);--red:#e8251a;--red-ink:light-dark(#b8160d,#ff6a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{position:relative;background:var(--stage);overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage.adding canvas{cursor:crosshair}
+.head{position:absolute;left:max(2vw,16px,env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));right:16px;pointer-events:none}
+h1{font:700 clamp(24px,2.6vw,34px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.ver{margin-top:6px;color:var(--mute);font-size:14px}
+.hud{position:absolute;left:max(2vw,16px);bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--stage) 85%,transparent);padding:4px 8px;border-radius:6px}
+.pin{position:absolute;width:26px;height:26px;margin:-26px 0 0 -13px;border-radius:13px 13px 13px 2px;transform:rotate(-45deg);background:var(--red);border:2px solid #fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 3px #0005}
+.pin b{transform:rotate(45deg);color:#fff;font:700 12px Inter,sans-serif}
+.pin.done{background:#5d6870}.pin.draft{background:#fff;border-color:var(--red)}.pin.draft b{color:var(--red)}
+.pin.sel{outline:3px solid var(--ink);outline-offset:2px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 24px 18px;display:flex;flex-direction:column;gap:18px}
+h2{font:600 17px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.layers{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+label.ck{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:32px}
+label.ck input{width:18px;height:18px;accent-color:var(--ink)}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0003}
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr) 4.5em;align-items:center;gap:10px;font-size:14px}
+.slider output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--stage);color:var(--ink);width:100%}
+button{font:600 15px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--stage);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.primary[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--stage)}
+textarea{width:100%;font:16px/1.4 Inter,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--stage);color:var(--ink);resize:vertical;min-height:84px}
+.draftbox{border:2px solid var(--red);border-radius:10px;padding:12px;background:var(--stage)}
+.where{font-size:13px;color:var(--mute);margin:0 0 8px}
+.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.note{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--stage);cursor:pointer}
+.note.sel{border-color:var(--ink)}
+.num{width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;display:grid;place-items:center;font:700 12px Inter,sans-serif}
+.note.done .num{background:#5d6870}
+.note p{margin:0;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute)}
+.reply{margin-top:6px;padding-left:10px;border-left:3px solid var(--line);font-size:14px}
+.empty{color:var(--mute);font-size:14px;margin:0}
+.msg{font-size:13px;color:var(--red-ink);margin:0}
+.small{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:820px){.app{grid-template-columns:1fr;grid-template-rows:58svh auto;height:auto}html,body{height:auto}aside{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="load" id="load">Loading model…</div>
+    <div class="head"><h1>Horn mount review</h1><div class="ver" id="verline">AirPods Max headband, Loot Drop</div></div>
+    <div class="hud" id="hud">Drag to orbit · scroll or pinch to zoom · right-drag to pan</div>
+  </div>
+  <aside>
+    <section>
+      <h2>Design</h2>
+      <select id="version" aria-label="Design version"></select>
+    </section>
+    <section>
+      <h2>Notes on the model</h2>
+      <div class="row"><button class="primary" id="add" aria-pressed="false">Add a pin</button><span class="small" id="addhint">then click the spot on the model</span></div>
+      <div id="draft" hidden class="draftbox" style="margin-top:10px">
+        <p class="where" id="draftwhere"></p>
+        <textarea id="drafttext" placeholder="What should change here?"></textarea>
+        <div class="row" style="margin-top:8px"><button class="primary" id="save">Save pin</button><button id="cancel">Cancel</button></div>
+      </div>
+      <p class="msg" id="dbmsg" hidden></p>
+      <ul class="notes" id="notes" style="margin-top:12px"></ul>
+      <p class="empty" id="empty">No pins yet. Press "Add a pin" and click anything on the model: a spot to round off, a size, a shape you like.</p>
+    </section>
+    <section>
+      <h2>Show</h2>
+      <div class="layers" id="layers"></div>
+    </section>
+    <section>
+      <h2>Look closer</h2>
+      <div class="slider"><span>Explode</span><input type="range" id="explode" min="0" max="60" value="0"><output id="explodeo">0 mm</output></div>
+      <div class="slider"><label class="ck" style="min-height:0"><input type="checkbox" id="cut">Cut</label><input type="range" id="cutx" min="-95" max="95" value="44"><output id="cuto">x 44</output></div>
+      <p class="small">The cut slices across the band; slide it along the arc. 0 is the top, about ±44 is where the horns sit.</p>
+      <div class="row" style="margin-top:8px"><button id="reset">Reset view</button></div>
+    </section>
+  </aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+
+const VERSIONS = [
+  {id:"v1-insert", label:"v1 · insert with dovetail pads (1 Dec)", glb:"v1-insert.gltf.json", meta:"v1-insert.json"}
+];
+const PARTS = {
+  sleeve_print:{name:"Mount", col:0x1b1d20, on:true},
+  horn_r:{name:"Horn, right", col:0xb8160d, on:true, group:"horns"},
+  horn_l:{name:"Horn, left", col:0xb8160d, on:true, group:"horns"},
+  ref_frame:{name:"Rails (stand-in)", col:0xc4c9ce, on:true},
+  ref_canopy:{name:"Mesh at rest", col:0x7d8994, on:true},
+  ref_canopy_worn:{name:"Mesh when worn (guess)", col:0x4c8fe0, on:false, alpha:.45}
+};
+const LAYERS = [["sleeve_print","Mount"],["horns","Horns"],["ref_frame","Rails"],["ref_canopy","Mesh at rest"],["ref_canopy_worn","Mesh worn (guess)"]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stage = $("stage");
+
+{
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(150, 300, 250); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, .6); rim.position.set(-200, 100, -250); scene.add(rim);
+const cutPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 44);
+const HOME = {p:[210, 175, 260], t:[0, 70, 0]};
+
+function themeBg(){ scene.background = new THREE.Color(getComputedStyle(stage).backgroundColor); }
+themeBg(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeBg);
+
+const meshes = {}; let meta = null, model = null;
+function setView(v){ camera.position.set(...v.p); controls.target.set(...v.t); controls.update(); }
+setView(HOME);
+
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+function loadVersion(v){
+  $("load").hidden = false; $("load").textContent = "Loading model…";
+  if (model) { scene.remove(model); for (const k in meshes) delete meshes[k]; }
+  fetch(v.meta).then(r => r.json()).then(m => { meta = m; }).catch(() => { meta = null; });
+  new GLTFLoader().load(v.glb, g => {
+    model = g.scene; scene.add(model);
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      const spec = PARTS[o.name] || {name:o.name, col:0x999999};
+      const front = new THREE.MeshStandardMaterial({color:spec.col, roughness:o.name.startsWith("horn") ? .45 : .7, metalness:o.name === "ref_frame" ? .35 : 0,
+        transparent:!!spec.alpha, opacity:spec.alpha || 1, clippingPlanes:[cutPlane], clipShadows:true, side:THREE.FrontSide});
+      o.material = front;
+      const back = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({color:o.name.startsWith("horn") ? 0xff6a5f : 0xe8251a, side:THREE.BackSide, clippingPlanes:[cutPlane]}));
+      back.visible = false; o.add(back); o.userData.back = back; o.userData.part = o.name;
+      o.userData.base = o.position.clone();
+      meshes[o.name] = o;
+    });
+    $("load").hidden = true; applyLayers(); applyCut(); applyExplode(); drawPins();
+  }, ev => { if (ev.total) $("load").textContent = `Loading model… ${Math.round(ev.loaded / ev.total * 100)}%`; else $("load").textContent = `Loading model… ${(ev.loaded / 1e6).toFixed(1)} MB`; },
+  () => { $("load").textContent = "The model file could not be loaded."; });
+  $("verline").textContent = v.label;
+}
+
+// layers
+$("layers").innerHTML = LAYERS.map(([k, label]) => {
+  const spec = PARTS[k] || PARTS.horn_r, on = (PARTS[k] || PARTS.horn_r).on;
+  return `<label class="ck"><input type="checkbox" data-layer="${k}" ${on ? "checked" : ""}><span class="sw" style="background:#${spec.col.toString(16).padStart(6, "0")}"></span>${label}</label>`;
+}).join("");
+const layerOn = {};
+document.querySelectorAll("[data-layer]").forEach(cb => { layerOn[cb.dataset.layer] = cb.checked; cb.addEventListener("change", () => { layerOn[cb.dataset.layer] = cb.checked; applyLayers(); }); });
+function applyLayers(){ for (const [n, o] of Object.entries(meshes)) o.visible = !!layerOn[PARTS[n]?.group || n]; drawPins(); }
+
+// explode along each horn's own normal
+function applyExplode(){
+  const d = +$("explode").value; $("explodeo").textContent = d + " mm";
+  for (const s of ["r", "l"]) {
+    const o = meshes["horn_" + s], n = meta?.["horn_normal_" + s];
+    if (o && n) o.position.copy(o.userData.base).addScaledVector(new THREE.Vector3(...n), d);
+  }
+}
+$("explode").addEventListener("input", applyExplode);
+
+// cut across the band
+function applyCut(){
+  const on = $("cut").checked, x = +$("cutx").value;
+  $("cuto").textContent = "x " + x;
+  cutPlane.constant = on ? x : 1e5;
+  for (const o of Object.values(meshes)) o.userData.back.visible = on;
+}
+$("cut").addEventListener("change", applyCut); $("cutx").addEventListener("input", () => { if (!$("cut").checked) $("cut").checked = true; applyCut(); });
+$("reset").addEventListener("click", () => setView(HOME));
+
+// picking: build-frame mm (Z up, front = -Y) from glTF (Y up, front = +Z)
+const toBuild = v => [+v.x.toFixed(2), +(-v.z).toFixed(2), +v.y.toFixed(2)];
+const ray = new THREE.Raycaster();
+function pick(ev){
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1), camera);
+  const vis = Object.values(meshes).filter(o => o.visible);
+  const hits = ray.intersectObjects(vis, false).filter(h => !$("cut").checked || cutPlane.distanceToPoint(h.point) >= 0);
+  return hits[0] || null;
+}
+renderer.domElement.addEventListener("pointermove", ev => {
+  if (ev.buttons) return;
+  const h = pick(ev);
+  $("hud").textContent = h ? `${PARTS[h.object.userData.part]?.name || h.object.userData.part} · x ${toBuild(h.point).join(", ")} mm` : "Drag to orbit · scroll or pinch to zoom · right-drag to pan";
+});
+let down = null;
+renderer.domElement.addEventListener("pointerdown", ev => { down = [ev.clientX, ev.clientY]; });
+renderer.domElement.addEventListener("pointerup", ev => {
+  if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 5) return;
+  if (!adding) return;
+  const h = pick(ev); if (!h) return;
+  draft = {part:h.object.userData.part, at:h.point.clone(), point:toBuild(h.point),
+           normal:h.face ? toBuild(h.face.normal.clone().transformDirection(h.object.matrixWorld)) : null,
+           cam:{p:camera.position.toArray().map(v => +v.toFixed(1)), t:controls.target.toArray().map(v => +v.toFixed(1))}};
+  $("draft").hidden = false;
+  $("draftwhere").textContent = `${PARTS[draft.part]?.name || draft.part}, at ${draft.point.join(", ")} mm`;
+  $("drafttext").focus(); setAdding(false); drawPins();
+});
+
+// pins
+let adding = false, draft = null, pins = [], sel = null, db = null, me = null;
+function setAdding(v){ adding = v; $("add").setAttribute("aria-pressed", v); $("add").textContent = v ? "Click the model…" : "Add a pin"; stage.classList.toggle("adding", v); }
+$("add").addEventListener("click", () => setAdding(!adding));
+$("cancel").addEventListener("click", () => { draft = null; $("draft").hidden = true; $("drafttext").value = ""; drawPins(); });
+$("save").addEventListener("click", async () => {
+  const text = $("drafttext").value.trim(); if (!draft || !text) return;
+  const v = VERSIONS[$("version").selectedIndex];
+  const doc = {version:v.id, n:(pins.filter(p => p.version === v.id).reduce((m, p) => Math.max(m, p.n || 0), 0) + 1),
+    part:draft.part, point:draft.point, normal:draft.normal, cam:draft.cam, text, status:"open", reply:"", author:me || "", created:Date.now()};
+  if (db) {
+    $("save").disabled = true;
+    try { await db.collection("pins").add(doc); } catch (e) { showMsg("That pin was not saved (" + (e?.code || "error") + "). Copy your note and try again."); $("save").disabled = false; return; }
+    $("save").disabled = false;
+  } else { pins.push({id:"local" + doc.n, ...doc}); renderNotes(); }
+  draft = null; $("draft").hidden = true; $("drafttext").value = ""; drawPins();
+});
+function showMsg(t){ $("dbmsg").textContent = t; $("dbmsg").hidden = !t; }
+const pinEls = new Map();
+function drawPins(){
+  const v = VERSIONS[$("version").selectedIndex]?.id;
+  const list = pins.filter(p => p.version === v).map(p => ({...p, kind:p.status === "done" ? "done" : ""}));
+  if (draft) list.push({id:"draft", n:"+", point:draft.point, kind:"draft"});
+  const keep = new Set(list.map(p => p.id));
+  for (const [id, el] of pinEls) if (!keep.has(id)) { el.remove(); pinEls.delete(id); }
+  for (const p of list) {
+    let el = pinEls.get(p.id);
+    if (!el) { el = document.createElement("div"); el.addEventListener("click", () => select(p.id)); stage.append(el); pinEls.set(p.id, el); }
+    el.className = "pin " + p.kind + (sel === p.id ? " sel" : "");
+    el.innerHTML = `<b>${esc(p.n)}</b>`;
+    el.userData = new THREE.Vector3(p.point[0], p.point[2], -p.point[1]);
+  }
+}
+function placePins(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const el of pinEls.values()) {
+    const q = el.userData.clone().project(camera);
+    const vis = q.z < 1 && Math.abs(q.x) <= 1.05 && Math.abs(q.y) <= 1.05;
+    el.style.display = vis ? "grid" : "none";
+    el.style.left = ((q.x + 1) / 2 * w) + "px"; el.style.top = ((1 - q.y) / 2 * h) + "px";
+  }
+}
+function select(id){
+  sel = id; const p = pins.find(x => x.id === id);
+  if (p?.cam) setView(p.cam);
+  renderNotes(); drawPins();
+}
+function renderNotes(){
+  const v = VERSIONS[$("version").selectedIndex]?.id;
+  const list = pins.filter(p => p.version === v).sort((a, b) => (a.n || 0) - (b.n || 0));
+  $("empty").hidden = list.length > 0;
+  $("notes").innerHTML = list.map(p => `<li class="note ${p.status === "done" ? "done" : ""} ${sel === p.id ? "sel" : ""}" data-id="${esc(p.id)}">
+    <span class="num">${esc(p.n)}</span><div><p>${esc(p.text)}</p>
+    <div class="meta">${esc(PARTS[p.part]?.name || p.part)} · ${p.status === "done" ? "done" : "open"}</div>
+    ${p.reply ? `<div class="reply">Claude: ${esc(p.reply)}</div>` : ""}</div></li>`).join("");
+  $("notes").querySelectorAll(".note").forEach(li => li.addEventListener("click", () => select(li.dataset.id)));
+  drawPins();
+}
+
+// versions
+$("version").innerHTML = VERSIONS.map(v => `<option>${esc(v.label)}</option>`).join("");
+$("version").addEventListener("change", () => { sel = null; loadVersion(VERSIONS[$("version").selectedIndex]); renderNotes(); });
+loadVersion(VERSIONS[0]);
+
+// shared pins (db): Claude reads them and answers in "reply"
+(async () => {
+  const timer = setTimeout(() => showMsg("Pins are not loading. They will stay on this screen only."), 10000);
+  db = (await window.claude?.use?.("db")) ?? null;
+  const user = (await window.claude?.use?.("user")) ?? null;
+  try { me = user ? await user.id() : null; } catch { me = null; }
+  if (!db) { clearTimeout(timer); showMsg("Pins can't be saved in this view (signed out or offline). They stay on this screen only."); return; }
+  db.collection("pins").onSnapshot(snap => {
+    clearTimeout(timer); showMsg("");
+    pins = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    renderNotes();
+  }, e => { clearTimeout(timer); showMsg("Pins could not be read (" + (e?.code || "error") + ")."); });
+})();
+
+function tick(){ requestAnimationFrame(tick); controls.update(); renderer.render(scene, camera); placePins(); }
+resize(); tick();
+}
+</script>
