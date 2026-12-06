@@ -101,10 +101,9 @@ textarea{width:100%;font:16px/1.4 Inter,sans-serif;padding:8px;border:1px solid 
 <script type="module">
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
-import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 
 const VERSIONS = [
-  {id:"v1-insert", label:"v1 · insert with dovetail pads (1 Dec)", glb:"v1-insert.gltf.json", meta:"v1-insert.json"}
+  {id:"v1-insert", label:"v1 · insert with dovetail pads (1 Dec)", mesh:"v1-insert.mesh.json", meta:"v1-insert.json"}
 ];
 const PARTS = {
   sleeve_print:{name:"Mount", col:0x1b1d20, on:true},
@@ -144,27 +143,41 @@ setView(HOME);
 function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 const ro = new ResizeObserver(resize); ro.observe(stage);
 
-function loadVersion(v){
-  $("load").hidden = false; $("load").textContent = "Loading model…";
+const b64 = (str, T) => { const bin = atob(str), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new T(u8.buffer); };
+async function fetchJson(url, label){
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+  const total = +r.headers.get("Content-Length") || 0, reader = r.body.getReader(), chunks = []; let got = 0;
+  for (;;) { const {done, value} = await reader.read(); if (done) break; chunks.push(value); got += value.length;
+    label.textContent = total ? `Loading model… ${Math.round(got / total * 100)}%` : `Loading model… ${(got / 1e6).toFixed(1)} MB`; }
+  return JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+}
+async function loadVersion(v){
+  const load = $("load"); load.hidden = false; load.textContent = "Loading model…";
   if (model) { scene.remove(model); for (const k in meshes) delete meshes[k]; }
-  fetch(v.meta).then(r => r.json()).then(m => { meta = m; }).catch(() => { meta = null; });
-  new GLTFLoader().load(v.glb, g => {
-    model = g.scene; scene.add(model);
-    model.traverse(o => {
-      if (!o.isMesh) return;
-      const spec = PARTS[o.name] || {name:o.name, col:0x999999};
-      const front = new THREE.MeshStandardMaterial({color:spec.col, roughness:o.name.startsWith("horn") ? .45 : .7, metalness:o.name === "ref_frame" ? .35 : 0,
-        transparent:!!spec.alpha, opacity:spec.alpha || 1, clippingPlanes:[cutPlane], clipShadows:true, side:THREE.FrontSide});
-      o.material = front;
-      const back = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({color:o.name.startsWith("horn") ? 0xff6a5f : 0xe8251a, side:THREE.BackSide, clippingPlanes:[cutPlane]}));
-      back.visible = false; o.add(back); o.userData.back = back; o.userData.part = o.name;
-      o.userData.base = o.position.clone();
-      meshes[o.name] = o;
-    });
-    $("load").hidden = true; applyLayers(); applyCut(); applyExplode(); drawPins();
-  }, ev => { if (ev.total) $("load").textContent = `Loading model… ${Math.round(ev.loaded / ev.total * 100)}%`; else $("load").textContent = `Loading model… ${(ev.loaded / 1e6).toFixed(1)} MB`; },
-  () => { $("load").textContent = "The model file could not be loaded."; });
   $("verline").textContent = v.label;
+  try {
+    meta = await fetch(v.meta).then(r => r.ok ? r.json() : null).catch(() => null);
+    const data = await fetchJson(v.mesh, load);
+    model = new THREE.Group(); scene.add(model);
+    for (const [name, m] of Object.entries(data.parts)) {
+      const spec = PARTS[name] || {name, col:0x999999};
+      let g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(b64(m.v, Float32Array), 3));
+      g.setIndex(new THREE.BufferAttribute(b64(m.i, Uint32Array), 1));
+      if (!name.startsWith("horn")) g = g.toNonIndexed();  // flat shading keeps hard edges crisp
+      g.computeVertexNormals(); g.computeBoundingSphere();
+      const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color:spec.col, roughness:name.startsWith("horn") ? .45 : .7,
+        metalness:name === "ref_frame" ? .35 : 0, transparent:!!spec.alpha, opacity:spec.alpha || 1, clippingPlanes:[cutPlane]}));
+      const back = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:name.startsWith("horn") ? 0xff6a5f : 0xe8251a, side:THREE.BackSide, clippingPlanes:[cutPlane]}));
+      back.visible = false; o.add(back);
+      o.userData = {back, part:name, base:o.position.clone()};
+      model.add(o); meshes[name] = o;
+    }
+    load.hidden = true; applyLayers(); applyCut(); applyExplode(); drawPins();
+  } catch (e) {
+    load.textContent = "The model could not be loaded: " + (e?.message || e);
+  }
 }
 
 // layers

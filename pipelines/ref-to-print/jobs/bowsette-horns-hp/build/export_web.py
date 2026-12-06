@@ -1,5 +1,6 @@
 """Export the built parts for the web review viewer -> views/web/<label>.glb, <label>.gltf.json
-(the same glTF with its buffer embedded, because artifacts serve .json but not .glb) and <label>.json.
+(the same glTF with its buffer embedded), <label>.mesh.json (what the review page loads: base64 vertex and
+index arrays per part; the artifact sandbox refuses the glTF's data: URI) and <label>.json.
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python build/export_web.py -- \
         [--job-dir .] [--label current] [--set ...]
@@ -39,6 +40,27 @@ def glb_to_embedded_json(data):
     return json.dumps(doc, separators=(",", ":"))
 
 
+def meshes_b64(job):
+    """What the review page loads: per part, positions (float32, viewer frame: x, z_up, -y) and
+    triangle indices (uint32), each base64. The page decodes them itself: the artifact sandbox
+    will not fetch the data: URI a self-contained glTF needs."""
+    import array
+    parts = {}
+    for n in PARTS:
+        stl = job / "parts" / f"{n}.stl"
+        if not stl.is_file():
+            continue
+        v, t = geom.read_stl(stl)
+        pos = array.array("f", [c for x, y, z in v for c in (x, z, -y)])
+        idx = array.array("I", [i for tri in t for i in tri])
+        if sys.byteorder != "little":
+            pos.byteswap()
+            idx.byteswap()
+        parts[n] = {"v": base64.b64encode(pos.tobytes()).decode(), "i": base64.b64encode(idx.tobytes()).decode(),
+                    "verts": len(v), "tris": len(t)}
+    return {"schema": "bowsette.mesh/1", "frame": "x across (+x horn_r), y up, z = front (build -Y)", "parts": parts}
+
+
 def main():
     extra = [lambda ap: ap.add_argument("--label", default="current")]
     a = bpyutil.args(extra=extra)
@@ -59,6 +81,8 @@ def main():
                               export_materials="NONE", export_texcoords=False, export_yup=True)
     embed = out / f"{a.label}.gltf.json"
     embed.write_text(glb_to_embedded_json(glb.read_bytes()))
+    mesh_json = out / f"{a.label}.mesh.json"
+    mesh_json.write_text(json.dumps(meshes_b64(job), separators=(",", ":")))
     fr = geom.pad_frame(p, "R")
     meta = {
         "label": a.label,
@@ -71,7 +95,7 @@ def main():
                                      "Pad_Len", "Pad_Width", "Pad_Height", "Clear", "Canopy_Gap")},
     }
     (out / f"{a.label}.json").write_text(json.dumps(meta, indent=1) + "\n")
-    print(f"WEB {glb} {glb.stat().st_size} bytes; {embed} {embed.stat().st_size} bytes")
+    print(f"WEB {mesh_json} {mesh_json.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
