@@ -5,55 +5,72 @@
  "up_axis": "Z",
  "parts": [
   {
-   "name": "sleeve_print",
-   "file": "form/sleeve_print.obj",
+   "name": "mount_r",
+   "file": "form/mount_r.obj",
    "bbox_mm": {
     "min": [
-     -76.6722,
+     23.7145,
      -23.825,
-     37.7818
+     61.4559
     ],
     "max": [
-     76.6722,
+     57.8109,
      23.825,
-     94.7771
+     87.9748
     ]
    },
-   "triangles": 33100
+   "triangles": 14816
+  },
+  {
+   "name": "mount_l",
+   "file": "form/mount_l.obj",
+   "bbox_mm": {
+    "min": [
+     -57.8109,
+     -23.825,
+     61.4559
+    ],
+    "max": [
+     -23.7145,
+     23.825,
+     87.9748
+    ]
+   },
+   "triangles": 14816
   },
   {
    "name": "horn_r",
    "file": "form/horn_r.obj",
    "bbox_mm": {
     "min": [
-     40.2178,
-     -11.8503,
-     80.1736
+     33.4455,
+     -8.9888,
+     70.985
     ],
     "max": [
-     72.6035,
-     25.2253,
-     117.5103
+     84.1427,
+     8.9888,
+     102.5625
     ]
    },
-   "triangles": 40214
+   "triangles": 38240
   },
   {
    "name": "horn_l",
    "file": "form/horn_l.obj",
    "bbox_mm": {
     "min": [
-     -72.6035,
-     -11.8503,
-     80.1736
+     -84.1427,
+     -8.9888,
+     70.985
     ],
     "max": [
-     -40.2178,
-     25.2253,
-     117.5103
+     -33.4455,
+     8.9888,
+     102.5625
     ]
    },
-   "triangles": 40214
+   "triangles": 38240
   }
  ],
  "locators": [
@@ -71,7 +88,7 @@
     0.0
    ],
    "parts": [
-    "sleeve_print",
+    "mount_r",
     "horn_r"
    ]
   },
@@ -89,7 +106,7 @@
     0.0
    ],
    "parts": [
-    "sleeve_print",
+    "mount_l",
     "horn_l"
    ]
   }

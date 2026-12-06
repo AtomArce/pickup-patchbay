@@ -97,8 +97,180 @@ def rotate_up(verts, up):
     return [max(pt[i] for pt in pts) - min(pt[i] for pt in pts) for i in range(3)]
 
 
+_ARC = {}
+
+
+def arc_coords(p, pt):
+    """World point -> (s, u, v): signed arc length of its foot on the frame's outer arc, Y, and the
+    distance along the outward normal from that arc. Fast: the foot is found from the parametric
+    angle by a short ternary search, the arc length from a cumulative table."""
+    A, B = p["Band_HalfSpan"], p["Band_Rise"]
+    key = (A, B)
+    if key not in _ARC:
+        n = 6000
+        ts = [math.pi / 2 * i / n for i in range(n + 1)]
+        cum = [0.0]
+        for t0, t1 in zip(ts, ts[1:]):
+            tm = (t0 + t1) / 2
+            cum.append(cum[-1] + math.hypot(A * math.cos(tm), B * math.sin(tm)) * (t1 - t0))
+        _ARC[key] = (n, cum)
+    n, cum = _ARC[key]
+    x, y, z = pt
+
+    def d2(t):
+        px, pz = geom.arc_point(A, B, t)
+        return (px - x) ** 2 + (pz - z) ** 2
+
+    t0 = math.atan2(x / A, z / B)
+    lo, hi = t0 - 0.15, t0 + 0.15
+    for _ in range(40):
+        m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        if d2(m1) < d2(m2):
+            hi = m2
+        else:
+            lo = m1
+    t = (lo + hi) / 2
+    px, pz = geom.arc_point(A, B, t)
+    nx, nz = geom.arc_normal(A, B, t)
+    f = min(abs(t), math.pi / 2) / (math.pi / 2) * n
+    i = min(int(f), n - 1)
+    s_len = cum[i] + (cum[i + 1] - cum[i]) * (f - i)
+    return (math.copysign(s_len, t), y, (x - px) * nx + (z - pz) * nz)
+
+
+def main_pods(a, p, job):
+    """Style 2 rules (two pods with a plug-in socket)."""
+    results = []
+    c = p["Clear"] + p["Liner"]
+    top = c + p["Wall"]
+    foot_bot = top - p["Foot_Depth"]
+    plug_bot = foot_bot - p["Plug_Depth"]
+    rc = p["Plug_Clear"]
+    rv, rt, rb = load(job, "ref_frame")
+    mounts = {n: load(job, n) for n in ("mount_r", "mount_l")}
+    horns = {n: load(job, n) for n in ("horn_r", "horn_l")}
+
+    for n, (mv, mt, mb) in mounts.items():
+        inter = mb.overlap(rb)
+        g = min(min_dist(samples(rv, rt), mb)[0], min_dist(samples(mv, mt), rb)[0])
+        results.append(rule(f"mount_frame_gap_{n[-1]}", g >= 0.1 and not inter, g, 0.1,
+                            note=f"{len(inter)} intersecting triangle pairs; nominal Clear {c}"))
+    for ref, label, rule_name in (("ref_canopy", "rest", "canopy_clearance"),
+                                  ("ref_canopy_worn", "WORN, risen %.1f (EST GUESS)" % p["Canopy_Travel"], "canopy_clearance_worn")):
+        cv, ct, cb = load(job, ref)
+        cp = samples(cv, ct)
+        near = {}
+        for n, (vv, tt, bb) in {**mounts, **horns}.items():
+            near[n] = (min(min_dist(cp, bb)[0], min_dist(samples(vv, tt, n=2 if n.startswith("mount") else 1), cb)[0]),
+                       len(bb.overlap(cb)))
+        worst = min(near, key=lambda k: near[k][0])
+        results.append(rule(rule_name, all(g >= p["Canopy_Gap"] and not k for g, k in near.values()), near[worst][0],
+                            p["Canopy_Gap"], note=f"canopy {label}: " + "; ".join(f"{k} {g:.3f}" for k, (g, _) in near.items())))
+
+    A, B = p["Band_HalfSpan"], p["Band_Rise"]
+    mv, mt, mb = mounts["mount_r"]
+    lip_u, s_all, s_hook = [], [], []
+    for pt in mv:
+        s, u, v = arc_coords(p, pt)
+        s_all.append(s)
+        if v < -p["Frame_Thick"] - 1e-6 and abs(u) > p["Canopy_Width"] / 2.0:
+            lip_u.append(abs(u))
+            if v < -p["Frame_Thick"] - c - 1e-3:
+                s_hook.append(s)
+    lip_gap = min(lip_u) - p["Canopy_Width"] / 2.0
+    results.append(rule("lip_canopy_gap", lip_gap >= p["Canopy_Gap"], lip_gap, p["Canopy_Gap"],
+                        note=f"hook inner edge at |y| = {min(lip_u):.3f}, canopy edge {p['Canopy_Width'] / 2:.3f}"))
+    s_end = max(abs(x) for x in s_all)
+    keep = geom.arc_length(A, B, 0, math.pi / 2) - s_end
+    results.append(rule("arm_keepout", keep >= p["Arm_Keepout"], keep, p["Arm_Keepout"],
+                        note=f"pod's far end {s_end:.2f} mm of arc from the top (the pods can be clipped elsewhere; this is the built position)"))
+    relief = min(min(s_hook) - min(s_all), max(s_all) - max(s_hook))
+    results.append(rule("hook_end_relief", relief >= p["Hook_EndRelief"] - 0.5, relief, p["Hook_EndRelief"],
+                        note="arc at each pod end with no hook, for lifting an end to take it off"))
+    strain = geom.hook_flex_strain(dict(p, Hook_Thick=p["Insert_Hook_Thick"]))
+    results.append(rule("install_flex", True, strain, None, unit="",
+                        note=f"ADVISORY estimate: outer wall bends ~{strain:.1%} to pass a {p['Hook_In']} mm hook over the rail. "
+                             "No verified TPU 95A limit; the coupon print decides"))
+
+    for side in ("r", "l"):
+        mv, mt, mb = mounts[f"mount_{side}"]
+        hv, ht, hb = horns[f"horn_{side}"]
+        inter = len(mb.overlap(hb))
+        # horn vertices in the socket (below the pod top), in arc coordinates
+        cand = {}
+        for i, pt in enumerate(hv):
+            if abs(abs(pt[0]) - abs(geom.pad_frame(p, "R")[0][3])) > 20:
+                continue
+            s, u, v = arc_coords(p, pt)
+            if v < top + 0.5:
+                cand[i] = v
+        tris = [t for t in ht if all(i in cand and cand[i] < top - 0.02 for i in t)]
+        pts = samples(hv, tris)
+        floor_pts, side_pts = [], []
+        for q in pts:
+            v = arc_coords(p, q)[2]
+            (floor_pts if v < plug_bot + 0.01 else side_pts).append(q)
+        g_side = min_dist(side_pts, mb)[0]
+        g_floor = min_dist(floor_pts, mb)[0]
+        ok = inter == 0 and abs(g_side - rc) <= 0.01 and abs(g_floor - rc) <= 0.01
+        results.append(rule(f"plug_fit_{side.upper()}", ok, g_side, rc,
+                            note=f"sides {g_side:.4f}, plug floor {g_floor:.4f} (want {rc} +- 0.01; the walls follow the arc, so "
+                                 f"tangential gaps scale ~{1 - 6 / 88:.2f}-1.0 with depth); {inter} intersecting pairs",
+                            sides=round(g_side, 4), floor=round(g_floor, 4)))
+        # flush: probe heights straight down at 16 points 0.15 mm inside the foot's outline (horn)
+        # and 0.4 mm outside the pocket's (pod); both should sit at the design top
+        fr = geom.pad_frame(p, "R")
+        o = geom.outline(p["Foot_L"], p["Foot_W"])
+        heights = []
+        for k in range(0, len(o), len(o) // 16):
+            ds, u = o[k]
+            r = math.hypot(ds, u)
+            for target, bvh, inset in (("horn", hb, -0.15), ("pod", mb, rc + 0.4)):
+                dsk, uk = ds * (r + inset) / r, u * (r + inset) / r
+                t = geom.s_to_t(p, p["Horn_Offset"] + dsk)
+                x, y, z = geom.to3d(A, B, t, uk, top + 0.6)
+                nx, nz = geom.arc_normal(A, B, t)
+                start, down = Vector((x, y, z)), Vector((-nx, 0.0, -nz))
+                if side == "l":
+                    start, down = Vector((-x, y, z)), Vector((nx, 0.0, -nz))
+                hit = bvh.ray_cast(start, down)
+                if hit[0] is not None:
+                    heights.append((target, top + 0.6 - hit[3]))
+        off = max(abs(h - top) for _, h in heights) if heights else float("nan")
+        results.append(rule(f"foot_flush_{side.upper()}", off <= 0.02, off, 0.02,
+                            note=f"largest height error against the design top {top:.3f}: {len(heights)} probes "
+                                 "just inside the foot's edge (horn) and just outside the pocket's (pod)"))
+        # material under the socket floor, straight down the plug axis
+        fr = geom.pad_frame(p, "R")
+        o = geom.apply(fr, (0.0, 0.0, plug_bot - rc - 1e-3))
+        nrm = Vector((fr[0][2], fr[1][2], fr[2][2]))
+        if side == "l":
+            o, nrm = (-o[0], o[1], o[2]), Vector((-nrm.x, nrm.y, nrm.z))
+        hit = mb.ray_cast(Vector(o), -nrm)
+        wall = (hit[3] + 1e-3) if hit[0] is not None else float("nan")
+        results.append(rule(f"socket_floor_wall_{side.upper()}", wall >= 1.2, wall, 1.2,
+                            note="TPU from the socket floor down to the pod's underside, on the plug axis"))
+
+    printer = json.loads((Path(__file__).resolve().parents[3] / "printer" / "ender3-v3se.json").read_text())
+    bx, by, bz = printer["build_volume_mm"]
+    m = printer["bed_margin_mm"]
+    ux, uy, uz = bx - 2 * m, by - 2 * m, bz
+    lanes = {}
+    for ln in ("sleeve", "horn"):
+        lanes.update(json.loads((job / "reports" / f"lane_{ln}.json").read_text())["parts"])
+    for name, (vv, _, _) in {**mounts, **horns}.items():
+        up = lanes[name]["print_up"]
+        ex, ey, ez = rotate_up(vv, up)
+        over = max(min(max(ex - ux, ey - uy), max(ey - ux, ex - uy)), ez - uz)
+        results.append(rule(f"bed_fit_{name}", over <= 0, over, 0.0,
+                            note=f"{ex:.1f} x {ey:.1f} x {ez:.1f} mm with print_up {list(up)}"))
+    return results
+
+
 def main():
     a = bpyutil.args()
+    if int(a.p["Mount_Style"]) == 2:
+        return finish_report(a, main_pods(a, a.p, a.job_dir))
     p, job = a.p, a.job_dir
     D = geom.derived(p)
     results = []
@@ -251,7 +423,13 @@ def main():
         results.append(rule(f"bed_fit_{name}", over <= 0, over, 0.0,
                             note=f"{ex:.1f} x {ey:.1f} x {ez:.1f} mm with print_up {list(up)}; usable {ux} x {uy} x {uz}"))
 
-    warn = geom.checks(p)[0] + geom.extra_checks(p)
+    return finish_report(a, results)
+
+
+def finish_report(a, results):
+    p, job = a.p, a.job_dir
+    printer = json.loads((Path(__file__).resolve().parents[3] / "printer" / "ender3-v3se.json").read_text())
+    warn = geom.checks(p)[0] + geom.extra_checks(p) + (geom.pod_checks(p) if int(p["Mount_Style"]) == 2 else [])
     passed = all(r["passed"] for r in results) and not warn
     brief = json.loads((Path(__file__).resolve().parent.parent / "brief.json").read_text())
     doc = {

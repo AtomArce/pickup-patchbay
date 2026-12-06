@@ -103,17 +103,20 @@ import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 
 const VERSIONS = [
+  {id:"v2-pods", label:"v2 · two clip-on pods, plug-in horns (6 Dec)", mesh:"v2-pods.mesh.json", meta:"v2-pods.json"},
   {id:"v1-insert", label:"v1 · insert with dovetail pads (1 Dec)", mesh:"v1-insert.mesh.json", meta:"v1-insert.json"}
 ];
 const PARTS = {
-  sleeve_print:{name:"Mount", col:0x1b1d20, on:true},
+  sleeve_print:{name:"Mount", col:0x1b1d20, on:true, group:"mounts"},
+  mount_r:{name:"Mount, right", col:0x1b1d20, on:true, group:"mounts"},
+  mount_l:{name:"Mount, left", col:0x1b1d20, on:true, group:"mounts"},
   horn_r:{name:"Horn, right", col:0xb8160d, on:true, group:"horns"},
   horn_l:{name:"Horn, left", col:0xb8160d, on:true, group:"horns"},
   ref_frame:{name:"Rails (stand-in)", col:0xc4c9ce, on:true},
   ref_canopy:{name:"Mesh at rest", col:0x7d8994, on:true},
   ref_canopy_worn:{name:"Mesh when worn (guess)", col:0x4c8fe0, on:false, alpha:.45}
 };
-const LAYERS = [["sleeve_print","Mount"],["horns","Horns"],["ref_frame","Rails"],["ref_canopy","Mesh at rest"],["ref_canopy_worn","Mesh worn (guess)"]];
+const LAYERS = [["mounts","Mounts"],["horns","Horns"],["ref_frame","Rails"],["ref_canopy","Mesh at rest"],["ref_canopy_worn","Mesh worn (guess)"]];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const stage = $("stage");
@@ -182,7 +185,7 @@ async function loadVersion(v){
 
 // layers
 $("layers").innerHTML = LAYERS.map(([k, label]) => {
-  const spec = PARTS[k] || PARTS.horn_r, on = (PARTS[k] || PARTS.horn_r).on;
+  const spec = PARTS[k] || (k === "mounts" ? PARTS.mount_r : PARTS.horn_r), on = spec.on;
   return `<label class="ck"><input type="checkbox" data-layer="${k}" ${on ? "checked" : ""}><span class="sw" style="background:#${spec.col.toString(16).padStart(6, "0")}"></span>${label}</label>`;
 }).join("");
 const layerOn = {};

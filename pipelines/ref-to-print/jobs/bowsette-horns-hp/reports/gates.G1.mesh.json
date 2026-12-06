@@ -5,7 +5,7 @@
   "passed": true,
   "results": [
     {
-      "part": "sleeve_print",
+      "part": "mount_r",
       "rule": "watertight",
       "passed": true,
       "value": 0.0,
@@ -14,7 +14,7 @@
       "note": ""
     },
     {
-      "part": "sleeve_print",
+      "part": "mount_r",
       "rule": "winding",
       "passed": true,
       "value": null,
@@ -23,31 +23,76 @@
       "note": ""
     },
     {
-      "part": "sleeve_print",
+      "part": "mount_r",
       "rule": "volume_positive",
       "passed": true,
-      "value": 44194.34263521684,
+      "value": 9928.655256256907,
       "limit": null,
       "unit": "mm3",
       "note": ""
     },
     {
-      "part": "sleeve_print",
+      "part": "mount_r",
       "rule": "max_triangles",
       "passed": true,
-      "value": 33100.0,
+      "value": 14816.0,
       "limit": 200000.0,
       "unit": "",
       "note": ""
     },
     {
-      "part": "sleeve_print",
+      "part": "mount_r",
       "rule": "min_wall",
       "passed": true,
-      "value": 1.3300973325156666,
+      "value": 1.3956582691051795,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1936 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "1747 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "mount_l",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "mount_l",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "mount_l",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 9928.655256256907,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "mount_l",
+      "rule": "max_triangles",
+      "passed": true,
+      "value": 14816.0,
+      "limit": 200000.0,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "mount_l",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 1.4202742137837152,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1772 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
       "part": "horn_r",
@@ -71,7 +116,7 @@
       "part": "horn_r",
       "rule": "volume_positive",
       "passed": true,
-      "value": 7211.958821786889,
+      "value": 5470.925033311032,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -80,7 +125,7 @@
       "part": "horn_r",
       "rule": "max_triangles",
       "passed": true,
-      "value": 40214.0,
+      "value": 38240.0,
       "limit": 200000.0,
       "unit": "",
       "note": ""
@@ -89,10 +134,10 @@
       "part": "horn_r",
       "rule": "min_wall",
       "passed": true,
-      "value": 2.9414442204060496,
+      "value": 1.9998730453245006,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1508 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "1778 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
       "part": "horn_l",
@@ -116,7 +161,7 @@
       "part": "horn_l",
       "rule": "volume_positive",
       "passed": true,
-      "value": 7211.958821786891,
+      "value": 5470.925033311033,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -125,7 +170,7 @@
       "part": "horn_l",
       "rule": "max_triangles",
       "passed": true,
-      "value": 40214.0,
+      "value": 38240.0,
       "limit": 200000.0,
       "unit": "",
       "note": ""
@@ -134,10 +179,10 @@
       "part": "horn_l",
       "rule": "min_wall",
       "passed": true,
-      "value": 2.811400488171702,
+      "value": 1.999870633721444,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1520 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "1764 of 2000 rays met an opposite face; side-face exits at edges not counted"
     }
   ]
 }

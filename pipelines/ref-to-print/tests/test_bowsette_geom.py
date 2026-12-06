@@ -178,3 +178,36 @@ def test_hook_flex_estimate_scales_with_hook_depth(p):
     e = geom.hook_flex_strain(p)
     assert 0 < e < 0.2
     assert geom.hook_flex_strain(dict(p, Hook_In=1.0)) == pytest.approx(e / 2)
+
+
+def test_pod_defaults_have_no_warnings(p):
+    assert int(p["Mount_Style"]) == 2
+    assert geom.pod_checks(p) == []
+
+
+def test_socket_is_the_plug_grown_by_the_clearance(p):
+    male = geom.socket_sections(p, grow=0.0)
+    female = geom.socket_sections(p, grow=p["Plug_Clear"])
+    for mb, fb in zip(male, female):
+        assert fb[0][0] < mb[0][0] and fb[-1][0] > mb[-1][0]  # longer along the arc
+        assert fb[0][1][0][1] == pytest.approx(mb[0][1][0][1] - p["Plug_Clear"])  # floor lower
+    o = geom.outline(p["Plug_L"], p["Plug_W"], p["Plug_Key"])
+    grown = geom.offset_outline(o, p["Plug_Clear"])
+    gaps = [min(math.dist(a, b) for b in o) for a in grown]
+    assert min(gaps) == pytest.approx(p["Plug_Clear"], abs=2e-3)
+    # the egg is wider at one end, so the horn only fits one way round
+    w = geom.halfwidth_fn(o)[0]
+    assert w(3.0) > w(-3.0) * 1.2
+
+
+def test_foot_top_is_the_pod_top(p):
+    top = p["Clear"] + p["Wall"]
+    foot = geom.socket_sections(p, grow=0.0)[0]
+    assert all(sec[2][1] == pytest.approx(top) for _, sec in foot)
+
+
+def test_fillet_rounds_only_the_named_corners():
+    sq = [(0, 0), (10, 0), (10, 10), (0, 10)]
+    out = geom.fillet_polygon(sq, {2: 2.0}, n=4)
+    assert len(out) == 3 + 5
+    assert all(math.hypot(x - 8, y - 8) == pytest.approx(2.0) for x, y in out[2:7])

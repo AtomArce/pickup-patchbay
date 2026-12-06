@@ -26,7 +26,7 @@ import bpy  # noqa: E402
 import bpyutil  # noqa: E402
 import geom  # noqa: E402
 
-PARTS = ("sleeve_print", "horn_r", "horn_l", "ref_frame", "ref_canopy", "ref_canopy_worn")
+PARTS = ("sleeve_print", "mount_r", "mount_l", "horn_r", "horn_l", "ref_frame", "ref_canopy", "ref_canopy_worn")
 
 
 def glb_to_embedded_json(data):

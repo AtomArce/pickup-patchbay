@@ -149,6 +149,64 @@ def build_insert_body(p, D):
     return body
 
 
+arc_rings = bpyutil.arc_rings
+
+
+def build_pod(p, D):
+    """Style 2: the right pod. Loft the filleted pod section along Mount_Len of arc centred on
+    Horn_Offset, round its end edges, remove the hooks over Hook_EndRelief at each end, and cut the
+    socket (foot pocket + keyed plug hole, both grown by Plug_Clear, run out through the top)."""
+    s0, L = p["Horn_Offset"], p["Mount_Len"]
+    n = max(24, int(L / 1.0))
+    ss = [s0 - L / 2 + L * i / (n - 1) for i in range(n)]
+    prof = geom.pod_profile(p)
+    pod = bpyutil.loft_rings("mount_r", arc_rings(p, lambda s: prof, ss), end_bevel=p["Mount_EndRound"])
+    hw, c = p["Frame_Width"] / 2.0, p["Clear"] + p["Liner"]
+    o = hw + c + p["Wall"]
+    v_top = -p["Frame_Thick"] - c + 0.2
+    v_bot = -p["Frame_Thick"] - c - p["Insert_Hook_Thick"] - 0.5
+    u0 = hw - p["Hook_In"] - 0.5
+    sides = [[(u0, v_bot), (o + 0.5, v_bot), (o + 0.5, v_top), (u0, v_top)],
+             [(-o - 0.5, v_bot), (-u0, v_bot), (-u0, v_top), (-o - 0.5, v_top)]]
+    R = p["Hook_EndRelief"]
+    for a0, a1 in ((s0 + L / 2 - R, s0 + L / 2 + 3), (s0 - L / 2 - 3, s0 - L / 2 + R)):
+        rs = [a0 + (a1 - a0) * i / 5 for i in range(6)]
+        for k, sec in enumerate(sides):
+            cut = bpyutil.loft_rings(f"relief{k}", arc_rings(p, lambda s, sec=sec: sec, rs))
+            bpyutil.boolean(pod, cut, "DIFFERENCE")
+    for k, block in enumerate(geom.socket_sections(p, grow=p["Plug_Clear"], top_extra=0.6)):
+        secs = dict(block)
+        cut = bpyutil.loft_rings(f"socket{k}", arc_rings(p, lambda s, secs=secs: secs[s], [s for s, _ in block]))
+        bpyutil.boolean(pod, cut, "DIFFERENCE")
+    return pod
+
+
+def main_pods(a, p, D, warn):
+    warn = warn + geom.pod_checks(p)
+    for w in warn:
+        print("POD WARNING:", w)
+    pod = build_pod(p, D)
+    vr, tr = bpyutil.triangles(pod)
+    vl, tl = bpyutil.mirror_x(vr, tr)
+    ref = loft_many("ref_frame", geom.rail_profiles(p), geom.ref_ts(p), D["a"], D["b"])
+    rv, rt = bpyutil.triangles(ref)
+    canopy = loft("ref_canopy", geom.canopy_profile(p), geom.ref_ts(p), D["a"], D["b"])
+    cv, ct = bpyutil.triangles(canopy)
+    worn = loft("ref_canopy_worn", geom.canopy_profile(geom.worn_params(p)), geom.ref_ts(p), D["a"], D["b"])
+    wv, wt = bpyutil.triangles(worn)
+    parts = {
+        "mount_r": bpyutil.write_part(a.job_dir, "mount_r", vr, tr, print_up=(0.0, 1.0, 0.0)),
+        "mount_l": bpyutil.write_part(a.job_dir, "mount_l", vl, tl, print_up=(0.0, 1.0, 0.0)),
+        "ref_frame": bpyutil.write_part(a.job_dir, "ref_frame", rv, rt),
+        "ref_canopy": bpyutil.write_part(a.job_dir, "ref_canopy", cv, ct),
+        "ref_canopy_worn": bpyutil.write_part(a.job_dir, "ref_canopy_worn", wv, wt),
+    }
+    notes = ["Mount_Style 2: two mirrored pods, socket for a plug-in horn",
+             "mount print_up +Y: on its side, front edge down",
+             "ref_* are stand-ins, not for print"] + [f"warning: {w}" for w in warn]
+    bpyutil.write_lane_report(a.job_dir, "sleeve", parts, p, notes)
+
+
 def grown_keepout(p, D):
     hw, c, t = p["Frame_Width"] / 2.0, D["clear"], p["Frame_Thick"]
     prof = [(-hw - c, c + KEEPOUT_GROW), (hw + c, c + KEEPOUT_GROW), (hw + c, -t - c - 1.0), (-hw - c, -t - c - 1.0)]
@@ -166,6 +224,8 @@ def main():
         print("SLEEVE WARNING:", w)
 
     style = int(p["Mount_Style"])
+    if style == 2:
+        return main_pods(a, p, D, warn)
     if style == 1:
         sleeve = build_insert_body(p, D)
         pad_r = build_pad(p, D, geom.pad_frame(p, "R"))  # sits on the deck; no rails under it

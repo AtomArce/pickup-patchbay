@@ -96,9 +96,9 @@
       "note": "Separate liner thickness, not needed for all-TPU. Added to Clear"
     },
     "Mount_Style": {
-      "value": 1,
+      "value": 2,
       "tag": "design",
-      "note": "0 = spec v0.2 sleeve (C-channel around the frame). 1 = insert (Atom, 2026-12-01): a hollow body between the rails whose underside follows the canopy's curve, kept Canopy_Gap above its worn position, plus thin caps over the rail tops and hooks under the rails' outer bottom edges (away from where the canopy joins the rails)"
+      "note": "0 = spec v0.2 sleeve around the frame. 1 = one long insert with dovetail pads (1 Dec). 2 = two separate mirrored pods (Atom, 6 Dec): each clips onto the rails where placed (caps + outer hooks), body between the rails following the canopy, horn plugs straight in along the normal into a socket whose foot pocket keeps the horn's base flush with the pod top. The build, brief and checks follow style 2; styles 0 and 1 rebuild from commit 74a939a"
     },
     "Insert_Wall": {
       "value": 1.6,
@@ -121,9 +121,69 @@
       "note": "45-degree chamfer on each hook's upper inner corner (eases removal; the hook still sits under the rail)"
     },
     "Hook_EndRelief": {
+      "value": 4.0,
+      "tag": "design",
+      "note": "No hooks for this arc length at each end of a mount, so an end can be lifted to peel it off (style 1 used 10 on a 190 mm insert; a style 2 pod is 36 mm)"
+    },
+    "Mount_Len": {
+      "value": 36.0,
+      "tag": "design",
+      "note": "Style 2: each pod's length along the arc, centred on its horn"
+    },
+    "Mount_Round": {
+      "value": 1.2,
+      "tag": "design",
+      "note": "Style 2: fillet radius on the pod's top outer edges (section)"
+    },
+    "Mount_EndRound": {
+      "value": 4.0,
+      "tag": "design",
+      "note": "Style 2: bevel on the pod's end edges, so the ends read as soft, not cut off (2.0 barely showed; 4.0 on 6 Dec)"
+    },
+    "Foot_L": {
+      "value": 22.0,
+      "tag": "design",
+      "note": "Style 2: horn foot length along the arc (oval). The foot's top sits flush with the pod top"
+    },
+    "Foot_W": {
+      "value": 18.0,
+      "tag": "design",
+      "note": "Style 2: horn foot width front to back"
+    },
+    "Foot_Depth": {
+      "value": 2.0,
+      "tag": "design",
+      "note": "Style 2: foot thickness = pocket depth below the pod top"
+    },
+    "Plug_L": {
+      "value": 14.0,
+      "tag": "design",
+      "note": "Style 2: plug length along the arc, under the foot"
+    },
+    "Plug_W": {
       "value": 10.0,
       "tag": "design",
-      "note": "Insert (style 1): no hooks for this arc length at each end, so an end can be lifted by a fingertip to peel the insert off"
+      "note": "Style 2: plug width front to back"
+    },
+    "Plug_Depth": {
+      "value": 4.5,
+      "tag": "design",
+      "note": "Style 2: plug depth below the foot"
+    },
+    "Plug_Key": {
+      "value": 0.3,
+      "tag": "design",
+      "note": "Style 2: egg asymmetry of the plug (0 = plain oval). Non-zero, it only fits one way, so the horn cannot go in backwards"
+    },
+    "Plug_Clear": {
+      "value": 0.05,
+      "tag": "design",
+      "note": "Style 2: clearance per side, horn foot and plug to the TPU socket (friction fit; the TPU coupon decides)"
+    },
+    "Horn_Yaw_Deg": {
+      "value": -90.0,
+      "tag": "design",
+      "note": "Style 2: turns the horn's curl about the plug axis. 0 curls back (+Y); -90 curls outward, away from the head's centre line (Atom's pin 2, 6 Dec: 'rotate 90')"
     },
     "Horn_Offset": {
       "value": 45.0,

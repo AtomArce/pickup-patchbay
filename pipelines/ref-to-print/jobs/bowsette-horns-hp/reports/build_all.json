@@ -2,21 +2,21 @@
  "schema": "bowsette.build/1",
  "blender": "5.2.5 LTS",
  "overrides": [],
- "seconds": 13.3,
+ "seconds": 78.8,
  "passed": true,
  "steps": [
   {
    "step": "lane sleeve",
    "exit": 0,
    "tail": [
-    "LANE sleeve: sleeve_print tris=33100 nm=0 vol=44194.341, ref_frame tris=10360 nm=0 vol=18001.32, ref_canopy tris=7196 nm=0 vol=5653.673, ref_canopy_worn tris=7196 nm=0 vol=6091.145"
+    "LANE sleeve: mount_r tris=14816 nm=0 vol=9928.655, mount_l tris=14816 nm=0 vol=9928.655, ref_frame tris=10360 nm=0 vol=18001.32, ref_canopy tris=7196 nm=0 vol=5653.673, ref_canopy_worn tris=7196 nm=0 vol=6091.145"
    ]
   },
   {
    "step": "lane horn",
    "exit": 0,
    "tail": [
-    "LANE horn: horn_r tris=40214 nm=0 vol=7211.959, horn_l tris=40214 nm=0 vol=7211.959"
+    "LANE horn: horn_r tris=38240 nm=0 vol=5470.925, horn_l tris=38240 nm=0 vol=5470.925"
    ]
   },
   {
@@ -24,22 +24,24 @@
    "exit": 0,
    "tail": [
     "FIT PASS (/Users/minimott/dev/pickup-patchbay/pipelines/ref-to-print/jobs/bowsette-horns-hp/reports/fit.json)",
-    "  pass  sleeve_frame_gap         0.15  0 intersecting triangle pairs; nominal Clear 0.15; nearest at [-12.2, -19.53, 90.03]",
-    "  pass  canopy_clearance         2.4582  sleeve_print 2.458 mm, 0 intersecting pairs; horn_r 12.582 mm, 0 intersecting pairs; horn_l 12.582 mm, 0 intersecting pairs. Canopy stand-in rest: U drops Canopy_Drop (apple), 1.0 thick (EST)",
-    "  pass  canopy_clearance_worn    2.0118  sleeve_print 2.012 mm, 0 intersecting pairs; horn_r 12.088 mm, 0 intersecting pairs; horn_l 12.088 mm, 0 intersecting pairs. Canopy stand-in WORN: U risen Canopy_Travel = 8.0 (EST GUESS), 1.0 thick (EST)",
-    "  pass  lip_canopy_gap           4.7  lip inner edge at |y| = 20.075, canopy edge 15.375",
-    "  pass  hook_end_relief          10.0  arc length at each end with no hook, so a fingertip can lift an end to peel the insert off (measured from the furthest hook vertex)",
-    "  pass  install_flex             0.1008  ADVISORY estimate: outer wall bends ~10.1% to pass a 2.0 mm hook over the rail (cantilever, Wall 1.6); hook lead-in 0.8 mm, release chamfer 0.3 mm. No verified TPU 95A limit; the coupon print decides",
-    "  pass  arm_keepout              42.7383  furthest sleeve point at t = 1.0988 rad; quarter arc 137.74",
-    "  pass  rail_clearance_R         0.05  sides 0.0500, floor 0.0500 (want 0.05 +- 0.005); back end on the stop 0.0000 and plate on the pad top: contact by design (seated pose)",
-    "  pass  pad_under_slot_R         3.95  slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 6.950 mm",
-    "  pass  bump_dimple_R            0.0  bump apex y -8.0000 z 6.3000; dimple apex y -8.0000 z 6.5500; smallest dimple-to-sleeve gap 0.0742 (>= 0.05); the macro's numbers gave 0.30 mm offset (fixed: dimple at Click_Pos - Key_EndGap)",
-    "  pass  rail_clearance_L         0.05  sides 0.0500, floor 0.0500 (want 0.05 +- 0.005); back end on the stop 0.0000 and plate on the pad top: contact by design (seated pose)",
-    "  pass  pad_under_slot_L         3.95  slot floor at local z 5.7000 (want 5.7000); sleeve top at 1.7500; solid TPU under the floor 6.950 mm",
-    "  pass  bump_dimple_L            0.0  bump apex y -8.0000 z 6.3000; dimple apex y -8.0000 z 6.5500; smallest dimple-to-sleeve gap 0.0742 (>= 0.05); the macro's numbers gave 0.30 mm offset (fixed: dimple at Click_Pos - Key_EndGap)",
-    "  pass  bed_fit_sleeve_print     -56.6557  153.3 x 57.0 x 47.7 mm with print_up [0.0, 1.0, 0.0]; usable 210 x 210 x 250",
-    "  pass  bed_fit_horn_r           -172.9244  18.3 x 37.1 x 42.6 mm with print_up [0.534408, 0.0, 0.845227]; usable 210 x 210 x 250",
-    "  pass  bed_fit_horn_l           -172.9244  18.3 x 37.1 x 42.6 mm with print_up [-0.534408, 0.0, 0.845227]; usable 210 x 210 x 250"
+    "  pass  mount_frame_gap_r        0.1484  0 intersecting triangle pairs; nominal Clear 0.15",
+    "  pass  mount_frame_gap_l        0.1484  0 intersecting triangle pairs; nominal Clear 0.15",
+    "  pass  canopy_clearance         2.4573  canopy rest: mount_r 2.457; mount_l 2.457; horn_r 8.533; horn_l 8.533",
+    "  pass  canopy_clearance_worn    2.011  canopy WORN, risen 8.0 (EST GUESS): mount_r 2.011; mount_l 2.011; horn_r 4.993; horn_l 4.993",
+    "  pass  lip_canopy_gap           4.7  hook inner edge at |y| = 20.075, canopy edge 15.375",
+    "  pass  arm_keepout              74.7383  pod's far end 63.00 mm of arc from the top (the pods can be clipped elsewhere; this is the built position)",
+    "  pass  hook_end_relief          4.0  arc at each pod end with no hook, for lifting an end to take it off",
+    "  pass  install_flex             0.1008  ADVISORY estimate: outer wall bends ~10.1% to pass a 2.0 mm hook over the rail. No verified TPU 95A limit; the coupon print decides",
+    "  pass  plug_fit_R               0.0443  sides 0.0443, plug floor 0.0443 (want 0.05 +- 0.01; the walls follow the arc, so tangential gaps scale ~0.93-1.0 with depth); 0 intersecting pairs",
+    "  pass  foot_flush_R             0.0016  largest height error against the design top 1.750: 30 probes just inside the foot's edge (horn) and just outside the pocket's (pod)",
+    "  pass  socket_floor_wall_R      3.6114  TPU from the socket floor down to the pod's underside, on the plug axis",
+    "  pass  plug_fit_L               0.0443  sides 0.0443, plug floor 0.0443 (want 0.05 +- 0.01; the walls follow the arc, so tangential gaps scale ~0.93-1.0 with depth); 0 intersecting pairs",
+    "  pass  foot_flush_L             0.0016  largest height error against the design top 1.750: 30 probes just inside the foot's edge (horn) and just outside the pocket's (pod)",
+    "  pass  socket_floor_wall_L      3.6114  TPU from the socket floor down to the pod's underside, on the plug axis",
+    "  pass  bed_fit_mount_r          -175.9035  34.1 x 26.5 x 47.7 mm with print_up [0.0, 1.0, 0.0]",
+    "  pass  bed_fit_mount_l          -175.9035  34.1 x 26.5 x 47.7 mm with print_up [0.0, 1.0, 0.0]",
+    "  pass  bed_fit_horn_r           -173.1449  36.9 x 18.0 x 42.3 mm with print_up [0.534408, 0.0, 0.845227]",
+    "  pass  bed_fit_horn_l           -173.1449  36.9 x 18.0 x 42.3 mm with print_up [-0.534408, 0.0, 0.845227]"
    ]
   },
   {
@@ -55,10 +57,9 @@
    "tail": [
     "RENDER assembled.png",
     "RENDER exploded.png",
-    "RENDER rail_closeup.png",
-    "RENDER rail_front_seated.png",
+    "RENDER socket_closeup.png",
     "RENDER section_horn.png",
-    "RENDER section_top.png",
+    "RENDER section_along.png",
     "RENDER print_orientation.png"
    ]
   }

@@ -7,23 +7,47 @@
  "min_wall_mm": 1.2,
  "parts": [
   {
-   "name": "sleeve_print",
-   "stl": "parts/sleeve_print.stl",
+   "name": "mount_r",
+   "stl": "parts/mount_r.stl",
    "source": "mesh",
    "colour": "black",
    "bbox_mm": {
     "min": [
-     -76.6722,
+     23.7145,
      -23.825,
-     37.7818
+     61.4559
     ],
     "max": [
-     76.6722,
+     57.8109,
      23.825,
-     94.7771
+     87.9748
     ]
    },
-   "volume_mm3": 44194.341,
+   "volume_mm3": 9928.655,
+   "print_up": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "name": "mount_l",
+   "stl": "parts/mount_l.stl",
+   "source": "mesh",
+   "colour": "black",
+   "bbox_mm": {
+    "min": [
+     -57.8109,
+     -23.825,
+     61.4559
+    ],
+    "max": [
+     -23.7145,
+     23.825,
+     87.9748
+    ]
+   },
+   "volume_mm3": 9928.655,
    "print_up": [
     0.0,
     1.0,
@@ -37,17 +61,17 @@
    "colour": "red",
    "bbox_mm": {
     "min": [
-     40.2178,
-     -11.8503,
-     80.1736
+     33.4455,
+     -8.9888,
+     70.985
     ],
     "max": [
-     72.6035,
-     25.2253,
-     117.5103
+     84.1427,
+     8.9888,
+     102.5625
     ]
    },
-   "volume_mm3": 7211.959,
+   "volume_mm3": 5470.925,
    "print_up": [
     0.534408,
     0.0,
@@ -61,17 +85,17 @@
    "colour": "red",
    "bbox_mm": {
     "min": [
-     -72.6035,
-     -11.8503,
-     80.1736
+     -84.1427,
+     -8.9888,
+     70.985
     ],
     "max": [
-     -40.2178,
-     25.2253,
-     117.5103
+     -33.4455,
+     8.9888,
+     102.5625
     ]
    },
-   "volume_mm3": 7211.959,
+   "volume_mm3": 5470.925,
    "print_up": [
     -0.534408,
     0.0,
@@ -138,39 +162,60 @@
  ],
  "mates": [
   {
-   "name": "sleeve_on_frame",
+   "name": "mount_r_on_frame",
    "type": "fixed",
    "a": "ref_frame",
-   "b": "sleeve_print",
+   "b": "mount_r",
    "clearance_mm": 0.1
   },
   {
-   "name": "sleeve_off_canopy",
+   "name": "mount_r_off_canopy",
    "type": "fixed",
    "a": "ref_canopy",
-   "b": "sleeve_print",
+   "b": "mount_r",
    "clearance_mm": 2.0
   },
   {
-   "name": "sleeve_off_canopy_worn",
+   "name": "mount_r_off_canopy_worn",
    "type": "fixed",
    "a": "ref_canopy_worn",
-   "b": "sleeve_print",
+   "b": "mount_r",
    "clearance_mm": 2.0
   },
   {
-   "name": "horn_r_rail",
+   "name": "mount_l_on_frame",
    "type": "fixed",
-   "a": "sleeve_print",
-   "b": "horn_r",
-   "clearance_mm": 0
+   "a": "ref_frame",
+   "b": "mount_l",
+   "clearance_mm": 0.1
   },
   {
-   "name": "horn_l_rail",
+   "name": "mount_l_off_canopy",
    "type": "fixed",
-   "a": "sleeve_print",
+   "a": "ref_canopy",
+   "b": "mount_l",
+   "clearance_mm": 2.0
+  },
+  {
+   "name": "mount_l_off_canopy_worn",
+   "type": "fixed",
+   "a": "ref_canopy_worn",
+   "b": "mount_l",
+   "clearance_mm": 2.0
+  },
+  {
+   "name": "horn_r_socket",
+   "type": "fixed",
+   "a": "mount_r",
+   "b": "horn_r",
+   "clearance_mm": 0.04
+  },
+  {
+   "name": "horn_l_socket",
+   "type": "fixed",
+   "a": "mount_l",
    "b": "horn_l",
-   "clearance_mm": 0
+   "clearance_mm": 0.04
   }
  ]
 }

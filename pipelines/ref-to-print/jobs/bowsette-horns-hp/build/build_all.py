@@ -32,7 +32,7 @@ ROOT = JOB.parent.parent  # pipelines/ref-to-print
 sys.path.insert(0, str(HERE))
 import geom  # noqa: E402
 
-COLOURS = {"sleeve_print": "black", "horn_r": "red", "horn_l": "red", "ref_frame": "grey", "ref_canopy": "lightgrey", "ref_canopy_worn": "lightblue"}
+COLOURS = {"sleeve_print": "black", "mount_r": "black", "mount_l": "black", "horn_r": "red", "horn_l": "red", "ref_frame": "grey", "ref_canopy": "lightgrey", "ref_canopy_worn": "lightblue"}
 
 
 def child(script, words, cwd):
@@ -51,12 +51,45 @@ def finish(name, proc, log):
     return proc.returncode
 
 
+def mates_for(names, p):
+    """Mates and clearances for whichever mount style was built."""
+    mounts = [n for n in ("sleeve_print", "mount_r", "mount_l") if n in names]
+    mates = []
+    for m in mounts:
+        tag = m.replace("sleeve_print", "sleeve")
+        mates += [{"name": f"{tag}_on_frame", "type": "fixed", "a": "ref_frame", "b": m, "clearance_mm": 0.1},
+                  {"name": f"{tag}_off_canopy", "type": "fixed", "a": "ref_canopy", "b": m, "clearance_mm": p["Canopy_Gap"]},
+                  {"name": f"{tag}_off_canopy_worn", "type": "fixed", "a": "ref_canopy_worn", "b": m, "clearance_mm": p["Canopy_Gap"]}]
+    for side in ("r", "l"):
+        if "sleeve_print" in mounts:
+            mates.append({"name": f"horn_{side}_rail", "type": "fixed", "a": "sleeve_print", "b": f"horn_{side}", "clearance_mm": 0})
+        else:  # floats Plug_Clear in its socket when seated (friction fit)
+            mates.append({"name": f"horn_{side}_socket", "type": "fixed", "a": f"mount_{side}", "b": f"horn_{side}",
+                          "clearance_mm": round(p["Plug_Clear"] - 0.01, 4)})
+    return mates
+
+
+def clash_pairs(names):
+    mounts = [n for n in ("sleeve_print", "mount_r", "mount_l") if n in names]
+    pairs = []
+    for m in mounts:
+        pairs += [f"ref_frame~{m}", f"ref_canopy~{m}", f"ref_canopy_worn~{m}"]
+        for side in ("r", "l"):
+            if m in ("sleeve_print", f"mount_{side}"):
+                pairs.append(f"{m}~horn_{side}")
+    pairs += ["horn_l~horn_r", "horn_r~ref_frame", "horn_l~ref_frame", "horn_r~ref_canopy", "horn_l~ref_canopy"]
+    if len(mounts) == 2:
+        pairs.append("mount_l~mount_r")
+    return pairs
+
+
 def manifests(job_dir, p):
     lanes = {}
     for lane in ("sleeve", "horn"):
         lanes.update(json.loads((job_dir / "reports" / f"lane_{lane}.json").read_text())["parts"])
     brief = json.loads((JOB / "brief.json").read_text())
-    order = ["sleeve_print", "horn_r", "horn_l", "ref_frame", "ref_canopy", "ref_canopy_worn"]
+    order = [n for n in ("sleeve_print", "mount_r", "mount_l", "horn_r", "horn_l", "ref_frame", "ref_canopy", "ref_canopy_worn")
+             if n in lanes]
     parts = []
     for n in order:
         s = lanes[n]
@@ -69,15 +102,7 @@ def manifests(job_dir, p):
         "schema": "parts.manifest/1", "job": "bowsette-horns-hp", "units": "mm", "up_axis": "Z",
         "clearance_mm": brief["constraints"]["clearance_mm"], "min_wall_mm": brief["constraints"]["min_wall_mm"],
         "parts": parts,
-        "mates": [
-            {"name": "sleeve_on_frame", "type": "fixed", "a": "ref_frame", "b": "sleeve_print", "clearance_mm": 0.1},
-            {"name": "sleeve_off_canopy", "type": "fixed", "a": "ref_canopy", "b": "sleeve_print",
-             "clearance_mm": p["Canopy_Gap"]},
-            {"name": "sleeve_off_canopy_worn", "type": "fixed", "a": "ref_canopy_worn", "b": "sleeve_print",
-             "clearance_mm": p["Canopy_Gap"]},
-            {"name": "horn_r_rail", "type": "fixed", "a": "sleeve_print", "b": "horn_r", "clearance_mm": 0},
-            {"name": "horn_l_rail", "type": "fixed", "a": "sleeve_print", "b": "horn_l", "clearance_mm": 0},
-        ],
+        "mates": mates_for(order, p),
     }
     (job_dir / "parts.manifest.json").write_text(json.dumps(pm, indent=1) + "\n")
     locators = []
@@ -86,7 +111,8 @@ def manifests(job_dir, p):
         D = geom.derived(p)
         o = geom.apply(m, (0.0, D["slot_y0"] + geom.CUT_EXT, D["pad_top"]))
         locators.append({"name": f"rail_{side}", "kind": "anchor", "origin": [round(c, 4) for c in o],
-                         "direction": [0.0, 1.0, 0.0], "parts": ["sleeve_print", f"horn_{side.lower()}"]})
+                         "direction": [0.0, 1.0, 0.0],
+                         "parts": [("sleeve_print" if "sleeve_print" in order else f"mount_{side.lower()}"), f"horn_{side.lower()}"]})
     printed = [pt["name"] for pt in brief["parts"] if pt.get("material") != "none"]
     fm = {"schema": "form.manifest/1", "job": "bowsette-horns-hp", "units": "mm", "up_axis": "Z",
           "parts": [{"name": n, "file": f"form/{n}.obj", "bbox_mm": lanes[n]["bbox_mm"], "triangles": lanes[n]["triangles"]}
@@ -121,6 +147,10 @@ def main():
     log = []
     print(f"build_all: Blender {bpy.app.version_string}, job dir {job_dir}, overrides {a.set or 'none'}")
 
+    # generated geometry only (gitignored): stale parts from another mount style must not linger
+    for pattern in ("parts/*.stl", "form/*.obj", "build/*.blend"):
+        for f in job_dir.glob(pattern):
+            f.unlink()
     lanes = {"sleeve": child(HERE / "sleeve.py", words, job_dir), "horn": child(HERE / "horn.py", words, job_dir)}
     codes = {n: finish(f"lane {n}", pr, log) for n, pr in lanes.items()}
     if any(codes.values()):
@@ -129,10 +159,9 @@ def main():
     manifests(job_dir, p)
     print("== manifests: parts.manifest.json, form.manifest.json")
     codes["fit"] = finish("fit_report", child(HERE / "fit_report.py", words, job_dir), log)
-    clash = ["--job-dir", str(job_dir), "--pair", "sleeve_print~horn_r", "--pair", "sleeve_print~horn_l",
-             "--pair", "ref_frame~sleeve_print", "--pair", "horn_l~horn_r", "--pair", "horn_r~ref_frame",
-             "--pair", "horn_l~ref_frame", "--pair", "ref_canopy~sleeve_print", "--pair", "horn_r~ref_canopy",
-             "--pair", "horn_l~ref_canopy", "--pair", "ref_canopy_worn~sleeve_print", "--out", str(job_dir / "reports" / "clash.json")]
+    built = json.loads((job_dir / "parts.manifest.json").read_text())["parts"]
+    clash = ["--job-dir", str(job_dir)] + [w for pr in clash_pairs([q["name"] for q in built]) for w in ("--pair", pr)] + \
+            ["--out", str(job_dir / "reports" / "clash.json")]
     codes["clash"] = finish("assembly_clash (seated)", child(ROOT / "checks" / "assembly_clash.py", clash, job_dir), log)
     if not a.no_renders:
         codes["render"] = finish("render", child(HERE / "render.py", words, job_dir), log)

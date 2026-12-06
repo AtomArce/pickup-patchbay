@@ -21,12 +21,24 @@
   "Hook_Thick": 1.25,
   "Canopy_Gap": 2.0,
   "Liner": 0.0,
-  "Mount_Style": 1.0,
+  "Mount_Style": 2.0,
   "Insert_Wall": 1.6,
   "Insert_Hook_Thick": 1.8,
   "Hook_LeadIn": 0.8,
   "Hook_Release": 0.3,
-  "Hook_EndRelief": 10.0,
+  "Hook_EndRelief": 4.0,
+  "Mount_Len": 36.0,
+  "Mount_Round": 1.2,
+  "Mount_EndRound": 4.0,
+  "Foot_L": 22.0,
+  "Foot_W": 18.0,
+  "Foot_Depth": 2.0,
+  "Plug_L": 14.0,
+  "Plug_W": 10.0,
+  "Plug_Depth": 4.5,
+  "Plug_Key": 0.3,
+  "Plug_Clear": 0.05,
+  "Horn_Yaw_Deg": -90.0,
   "Horn_Offset": 45.0,
   "Pad_Len": 30.0,
   "Pad_Width": 24.0,
@@ -55,20 +67,20 @@
  },
  "parts": {
   "horn_r": {
-   "triangles": 40214,
+   "triangles": 38240,
    "bbox_mm": {
     "min": [
-     40.2178,
-     -11.8503,
-     80.1736
+     33.4455,
+     -8.9888,
+     70.985
     ],
     "max": [
-     72.6035,
-     25.2253,
-     117.5103
+     84.1427,
+     8.9888,
+     102.5625
     ]
    },
-   "volume_mm3": 7211.959,
+   "volume_mm3": 5470.925,
    "non_manifold_edges": 0,
    "open_edges": 0,
    "print_up": [
@@ -78,20 +90,20 @@
    ]
   },
   "horn_l": {
-   "triangles": 40214,
+   "triangles": 38240,
    "bbox_mm": {
     "min": [
-     -72.6035,
-     -11.8503,
-     80.1736
+     -84.1427,
+     -8.9888,
+     70.985
     ],
     "max": [
-     -40.2178,
-     25.2253,
-     117.5103
+     -33.4455,
+     8.9888,
+     102.5625
     ]
    },
-   "volume_mm3": 7211.959,
+   "volume_mm3": 5470.925,
    "non_manifold_edges": 0,
    "open_edges": 0,
    "print_up": [
@@ -102,9 +114,8 @@
   }
  },
  "notes": [
-  "Key (dovetail, plate, dimple) is exact and nominal; only the horn body is voxel-remeshed (0.35 mm).",
-  "Horn body lowest local z = 11.750 (plate_z0 = 9.750).",
-  "Root ring = plate outline + 0.25 mm at the plate top, inset 0.80 mm at 1.0 mm down, so the horn wall crosses the plate sides.",
+  "Style 2: foot + keyed plug (nominal), lofted along the arc; foot top flush with the pod top.",
+  "Horn body voxel-remeshed (0.35 mm), oval root inside the foot, bend turned -90 deg.",
   "Exported seated (assembled) in world coordinates; horn_l = mirror_x(horn_r)."
  ]
 }

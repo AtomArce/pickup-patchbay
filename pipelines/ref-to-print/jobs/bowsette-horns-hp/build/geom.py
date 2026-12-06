@@ -293,6 +293,143 @@ def insert_cavity_profile(p, deck_extra=0.2):
     return [(us, top)] + bottom + [(-us, top)]
 
 
+# --------------------------------------------------------------------------
+# Style 2: two pods with a plug-in socket (6 Dec)
+# --------------------------------------------------------------------------
+def fillet_polygon(pts, radii, n=6):
+    """Round the corners named in `radii` ({index: radius}) of a closed polygon with circular arcs."""
+    out = []
+    N = len(pts)
+    for i, P in enumerate(pts):
+        r = radii.get(i, 0.0)
+        if r <= 0:
+            out.append(P)
+            continue
+        A, B = pts[i - 1], pts[(i + 1) % N]
+        ax, ay = A[0] - P[0], A[1] - P[1]
+        bx, by = B[0] - P[0], B[1] - P[1]
+        la, lb = math.hypot(ax, ay), math.hypot(bx, by)
+        ax, ay, bx, by = ax / la, ay / la, bx / lb, by / lb
+        half = math.acos(max(-1.0, min(1.0, ax * bx + ay * by))) / 2.0
+        d = min(r / math.tan(half), 0.45 * la, 0.45 * lb)
+        r = d * math.tan(half)
+        T1 = (P[0] + ax * d, P[1] + ay * d)
+        T2 = (P[0] + bx * d, P[1] + by * d)
+        mx, my = ax + bx, ay + by
+        m = math.hypot(mx, my)
+        C = (P[0] + mx / m * r / math.sin(half), P[1] + my / m * r / math.sin(half))
+        a1 = math.atan2(T1[1] - C[1], T1[0] - C[0])
+        a2 = math.atan2(T2[1] - C[1], T2[0] - C[0])
+        da = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
+        out += [(C[0] + r * math.cos(a1 + da * k / n), C[1] + r * math.sin(a1 + da * k / n)) for k in range(n + 1)]
+    return out
+
+
+def pod_profile(p):
+    """Style 2 pod section: the insert section, its top outer corners filleted by Mount_Round and
+    the outer walls' bottom outer corners by a third of that."""
+    prof = insert_profile(p)
+    n = len(prof)
+    radii = {0: p["Mount_Round"], 1: p["Mount_Round"] / 3, n - 1: p["Mount_Round"], n - 2: p["Mount_Round"] / 3}
+    return fillet_polygon(prof, radii)
+
+
+def s_to_t(p, s):
+    """Signed arc length from the top -> arc parameter t."""
+    a, b = p["Band_HalfSpan"], p["Band_Rise"]
+    return t_at_length(a, b, abs(s)) * (1 if s >= 0 else -1)
+
+
+def outline(L, W, key=0.0, n=96):
+    """Closed plan outline (ds along the arc, u across), an ellipse L x W, egg-shaped by `key`
+    (wider towards +ds). CCW."""
+    pts = []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        q = math.cos(a)
+        pts.append((L / 2.0 * q, W / 2.0 * math.sin(a) * (1 + key * q)))
+    return pts
+
+
+def offset_outline(pts, d):
+    """Move each point of a closed convex CCW outline outward by d along its vertex normal."""
+    out, N = [], len(pts)
+    for i in range(N):
+        (x0, y0), (x1, y1), (x2, y2) = pts[i - 1], pts[i], pts[(i + 1) % N]
+        tx, ty = x2 - x0, y2 - y0
+        L = math.hypot(tx, ty) or 1.0
+        out.append((x1 + d * ty / L, y1 - d * tx / L))
+    return out
+
+
+def halfwidth_fn(pts):
+    """u half-width of an outline (symmetric in u) as a function of ds, plus its ds range."""
+    upper = sorted((x, abs(y)) for x, y in pts)
+    lo, hi = upper[0][0], upper[-1][0]
+
+    def w(ds):
+        if ds <= lo or ds >= hi:
+            return 0.0
+        for (x0, y0), (x1, y1) in zip(upper, upper[1:]):
+            if x0 <= ds <= x1:
+                return y0 + (y1 - y0) * (ds - x0) / ((x1 - x0) or 1.0)
+        return 0.0
+
+    # use the larger |y| at each x (outline points come in +y/-y pairs)
+    best = {}
+    for x, y in upper:
+        best[round(x, 9)] = max(best.get(round(x, 9), 0.0), y)
+    upper[:] = sorted(best.items())
+    return w, lo, hi
+
+
+def socket_sections(p, grow=0.0, n=40, top_extra=0.0):
+    """Arc-following blocks of the foot and the plug as rings for a loft: [(s, [(u, v), ...]), ...]
+    per block. grow = clearance added square to the plan outline and below each floor (the female
+    socket); top_extra lifts the top (cutter runs out through the pod top). The plan outlines are
+    laid along the arc (ds = arc length), so the walls are radial and open slightly upward, a draft
+    that helps the straight push-in."""
+    c = p["Clear"] + p["Liner"]
+    top = c + p["Wall"]
+    foot_bot = top - p["Foot_Depth"]
+    plug_bot = foot_bot - p["Plug_Depth"]
+    s0 = p["Horn_Offset"]
+    blocks = []
+    for (L, W, key), (vb, vt) in (((p["Foot_L"], p["Foot_W"], 0.0), (foot_bot - grow, top + top_extra)),
+                                  ((p["Plug_L"], p["Plug_W"], p["Plug_Key"]), (plug_bot - grow, foot_bot + 0.3))):
+        o = outline(L, W, key)
+        if grow:
+            o = offset_outline(o, grow)
+        w, lo, hi = halfwidth_fn(o)
+        rings = []
+        for k in range(n):
+            q = -math.cos(math.pi * k / (n - 1))  # cluster rings at the rounded ends
+            ds = lo + (hi - lo) * (0.5 + 0.47 * q)  # end 3 % short of the tips: no sliver end caps
+            hw = max(w(ds), 0.5)
+            rings.append((s0 + ds, [(-hw, vb), (hw, vb), (hw, vt), (-hw, vt)]))
+        blocks.append(rings)
+    return blocks
+
+
+def pod_checks(p):
+    """Style 2 warnings: the foot inside the body, the socket floor above the body's underside."""
+    warn = []
+    c = p["Clear"] + p["Liner"]
+    ui = p["Canopy_Width"] / 2.0 - c
+    if p["Foot_W"] / 2.0 + p["Plug_Clear"] + 1.2 > ui:
+        warn.append("Foot is too wide for the body between the rails (needs a 1.2 mm wall).")
+    if p["Foot_L"] + 2 * p["Mount_EndRound"] + 2 > p["Mount_Len"]:
+        warn.append("Pod too short for the foot and its rounded ends.")
+    top = c + p["Wall"]
+    floor = top - p["Foot_Depth"] - p["Plug_Depth"] - p["Plug_Clear"]
+    under = offset_above_canopy(worn_params(p), p["Canopy_Gap"] + FACET_MARGIN, ui)
+    edge = p["Plug_W"] / 2.0 * (1 + p["Plug_Key"]) + p["Plug_Clear"]
+    lowest_under = max(v for u, v in under if abs(u) <= edge)
+    if floor - lowest_under < 1.2:
+        warn.append("Socket floor leaves %.2f mm above the body's underside (want 1.2)." % (floor - lowest_under))
+    return warn
+
+
 def hook_flex_strain(p):
     """Rough bending strain in the outer wall when a hook is pushed out by Hook_In to pass the rail:
     a cantilever of length L (cap underside to hook top) and thickness Wall, eps = 3 t d / (2 L^2).

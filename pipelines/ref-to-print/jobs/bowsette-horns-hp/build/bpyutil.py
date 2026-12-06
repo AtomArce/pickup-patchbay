@@ -150,3 +150,39 @@ def write_lane_report(job_dir, lane, parts, p, notes=None):
     print(f"LANE {lane}: " + ", ".join(f"{n} tris={s['triangles']} nm={s['non_manifold_edges']} vol={s['volume_mm3']}"
                                          for n, s in parts.items()))
     return out
+
+
+def loft_rings(name, rings, end_bevel=0.0, bevel_segments=4):
+    """Watertight loft through rings of world points (every ring the same length): quads between
+    rings, one n-gon cap at each end. end_bevel > 0 rounds the edges of both end caps
+    (bmesh.ops.bevel, clamped so it never overlaps)."""
+    bm = bmesh.new()
+    vs = [[bm.verts.new(tuple(p)) for p in ring] for ring in rings]
+    n = len(rings[0])
+    for r0, r1 in zip(vs, vs[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+    cap0 = bm.faces.new(vs[0])
+    cap1 = bm.faces.new(list(reversed(vs[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if end_bevel > 0:
+        edges = list({e for f in (cap0, cap1) for e in f.edges})
+        bmesh.ops.bevel(bm, geom=edges, offset=end_bevel, offset_type="OFFSET", segments=bevel_segments,
+                        profile=0.5, affect="EDGES", clamp_overlap=True)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = object_from_bmesh(name, bm)
+    bm.free()
+    return ob
+
+
+def arc_rings(p, profile_at, ss):
+    """World rings on the frame's outer arc: for each arc length s (signed, from the top),
+    profile_at(s) -> [(u, v), ...] in the arc's local (Y, normal) section."""
+    a, b = p["Band_HalfSpan"], p["Band_Rise"]
+    out = []
+    for s in ss:
+        t = geom.s_to_t(p, s)
+        out.append([geom.to3d(a, b, t, u, v) for (u, v) in profile_at(s)])
+    return out

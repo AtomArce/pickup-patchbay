@@ -22,10 +22,10 @@ from mathutils import Matrix, Vector  # noqa: E402
 import bpyutil  # noqa: E402
 import geom  # noqa: E402
 
-COL = {"sleeve_print": (0.06, 0.06, 0.07, 1), "horn_r": (0.70, 0.10, 0.08, 1), "horn_l": (0.70, 0.10, 0.08, 1),
+COL = {"sleeve_print": (0.06, 0.06, 0.07, 1), "mount_r": (0.06, 0.06, 0.07, 1), "mount_l": (0.06, 0.06, 0.07, 1), "horn_r": (0.70, 0.10, 0.08, 1), "horn_l": (0.70, 0.10, 0.08, 1),
        "ref_frame": (0.75, 0.75, 0.78, 1), "ref_canopy": (0.50, 0.55, 0.62, 1),
        "ref_canopy_worn": (0.35, 0.60, 0.95, 0.5)}
-GROUPS = {"print": ("sleeve_print", "horn_r", "horn_l"), "stand-ins": ("ref_frame", "ref_canopy"),
+GROUPS = {"print": ("sleeve_print", "mount_r", "mount_l", "horn_r", "horn_l"), "stand-ins": ("ref_frame", "ref_canopy"),
           "worn canopy (guess)": ("ref_canopy_worn",)}
 
 
@@ -59,6 +59,8 @@ def main():
     for group, names in GROUPS.items():
         col = collection(group, hidden=group.startswith("worn"))
         for n in names:
+            if not (job / "parts" / f"{n}.stl").is_file():
+                continue
             v, t = geom.read_stl(job / "parts" / f"{n}.stl")
             part(n, v, t, col, COL[n], smooth=n.startswith("horn"))
     ex = collection("exploded", hidden=True)
@@ -69,7 +71,10 @@ def main():
         n = normal.copy()
         if side == "l":
             n.x = -n.x
-        m = Matrix.Translation(Vector((0, -(D["key_len"] + 12.0), 0)) + n * 6.0)
+        if int(p["Mount_Style"]) == 2:  # plug-in horns lift straight out along the normal
+            m = Matrix.Translation(n * 28.0)
+        else:
+            m = Matrix.Translation(Vector((0, -(D["key_len"] + 12.0), 0)) + n * 6.0)
         part(f"horn_{side}_exploded", [tuple(m @ Vector(q)) for q in v], t, ex, COL[f"horn_{side}"], smooth=True)
     note = bpy.data.texts.new("README")
     note.write(__doc__ + f"\nMount_Style {int(p['Mount_Style'])}; Canopy_Travel {p['Canopy_Travel']} (EST guess).\n")

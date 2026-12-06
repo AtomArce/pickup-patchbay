@@ -70,27 +70,45 @@ def superellipse(a, b, n, k, N):
     return (a * math.copysign(abs(c) ** e, c), b * math.copysign(abs(s) ** e, s))
 
 
-def horn_body(p, D):
-    """Closed bmesh tube, local frame. Returns the bmesh."""
+def yawed(R, gamma):
+    """Rz(gamma) . R . Rz(-gamma): the same bend, turned about the plug axis (identity stays identity)."""
+    c, s = math.cos(gamma), math.sin(gamma)
+    rz = [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+    rzi = [[c, s, 0], [-s, c, 0], [0, 0, 1]]
+    m = [[sum(rz[i][k] * R[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return [[sum(m[i][k] * rzi[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def horn_body(p, D, root=None):
+    """Closed bmesh tube, local frame. Returns the bmesh. `root` (style 2) overrides the root ring:
+    {"ax", "ay", "yc", "z", "n", "outset", "inset"}; the bend is then turned by Horn_Yaw_Deg."""
     L = p["Horn_Height"]
     curl = math.radians(p["Horn_Curl_Deg"])
     splay = math.radians(p["Horn_Splay_Deg"])
     tip_r = p["Horn_Tip_D"] / 2.0
     nseg = max(8, int(p["Horn_Segments"]))
-    ax0 = D["plate_half_x"] + ROOT_OUTSET
-    ay0 = D["key_len"] / 2.0 + ROOT_OUTSET
-    yc = (D["key_front"] + D["key_back"]) / 2.0
-    z1 = D["plate_z1"]
+    if root is None:
+        ax0 = D["plate_half_x"] + ROOT_OUTSET
+        ay0 = D["key_len"] / 2.0 + ROOT_OUTSET
+        yc = (D["key_front"] + D["key_back"]) / 2.0
+        z1 = D["plate_z1"]
+        n_root, outset, inset, gamma = 4.0, ROOT_OUTSET, ROOT_INSET, 0.0
+    else:
+        ax0, ay0, yc, z1 = root["ax"], root["ay"], root["yc"], root["z"]
+        n_root, outset, inset = root["n"], root["outset"], root["inset"]
+        gamma = math.radians(p.get("Horn_Yaw_Deg", 0.0))
 
     def angles(u):
         return curl * u ** CURL_POW, splay * (1 - (1 - u) ** 2)
+
+    def frame(u):
+        return yawed(rot(*angles(u)), gamma)
 
     # integrate the spine (midpoint rule on a fine grid)
     fine = 2000
     pos = [(0.0, yc, z1)]
     for i in range(fine):
-        th, ph = angles((i + 0.5) / fine)
-        t = col(rot(th, ph), 2)
+        t = col(frame((i + 0.5) / fine), 2)
         ds = L / fine
         q = pos[-1]
         pos.append((q[0] + t[0] * ds, q[1] + t[1] * ds, q[2] + t[2] * ds))
@@ -114,19 +132,19 @@ def horn_body(p, D):
         rings.append(ring)
 
     ident = rot(0.0, 0.0)
-    add_ring((0.0, yc, z1 - ROOT_SINK), ident, ax0 - ROOT_OUTSET - ROOT_INSET, ay0 - ROOT_OUTSET - ROOT_INSET, 4.0)
+    add_ring((0.0, yc, z1 - ROOT_SINK), ident, ax0 - outset - inset, ay0 - outset - inset, n_root)
     for i in range(nseg + 1):
         u = i / nseg
         f = (1 - u) ** p["Horn_Taper"]
         a = tip_r + (ax0 - tip_r) * f
         b = tip_r + (ay0 - tip_r) * f
-        n = 2.0 + 2.0 * max(0.0, 1 - u / 0.45) ** 2
+        n = 2.0 + (n_root - 2.0) * max(0.0, 1 - u / 0.45) ** 2
         ridge = RIDGE_AMP * math.sin(math.pi * u) ** 2 * math.sin(2 * math.pi * RIDGES * u)
-        add_ring(spine(u), rot(*angles(u)), a, b, n, ridge)
+        add_ring(spine(u), frame(u), a, b, n, ridge)
 
     # hemispherical tip cap
     tip = spine(1.0)
-    Rt = rot(*angles(1.0))
+    Rt = frame(1.0)
     t = col(Rt, 2)
     for j in range(1, 8):
         beta = math.pi / 2 * j / 8
@@ -198,23 +216,62 @@ def build_horn_local(p):
     return key, D, body_zmin
 
 
+def remeshed(ob, voxel):
+    m = ob.modifiers.new("remesh", "REMESH")
+    m.mode, m.voxel_size, m.adaptivity = "VOXEL", voxel, 0.0
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    ob.modifiers.remove(m)
+    old = ob.data
+    ob.data = me
+    bpy.data.meshes.remove(old)
+    return ob
+
+
+def build_horn_pod(p):
+    """Style 2, world space, right side: the foot and keyed plug (nominal; the socket carries the
+    clearance), lofted along the arc like the socket so the foot's top is flush with the pod top,
+    plus the horn body growing out of the foot (oval root, bend turned by Horn_Yaw_Deg)."""
+    D = geom.derived(p)
+    c = p["Clear"] + p["Liner"]
+    top = c + p["Wall"]
+    blocks = geom.socket_sections(p, grow=0.0)
+    parts = []
+    for k, block in enumerate(blocks):
+        secs = dict(block)
+        parts.append(bpyutil.loft_rings(f"base{k}", bpyutil.arc_rings(p, lambda s, secs=secs: secs[s], [s for s, _ in block])))
+    base = parts[0]
+    bpyutil.boolean(base, parts[1], "UNION")
+    root = {"ax": p["Foot_L"] / 2.0 - 0.5, "ay": p["Foot_W"] / 2.0 - 0.5, "yc": 0.0, "z": top,
+            "n": 2.0, "outset": 0.0, "inset": 0.8}
+    body = remeshed(bpyutil.object_from_bmesh("horn_body", horn_body(p, D, root)), p["Horn_Voxel"])
+    body.data.transform(Matrix(geom.pad_frame(p, "R")))
+    bpyutil.boolean(base, body, "UNION")
+    return base
+
+
 def main():
     a = bpyutil.args()
     p = a.p
     bpyutil.empty_scene()
-    ob, D, body_zmin = build_horn_local(p)
     fr = geom.pad_frame(p, "R")
-    ob.matrix_world = Matrix(fr)
+    if int(p.get("Mount_Style", 0)) == 2:
+        ob = build_horn_pod(p)
+        notes = ["Style 2: foot + keyed plug (nominal), lofted along the arc; foot top flush with the pod top.",
+                 "Horn body voxel-remeshed (%.2f mm), oval root inside the foot, bend turned %.0f deg." % (p["Horn_Voxel"], p["Horn_Yaw_Deg"])]
+    else:
+        ob, D, body_zmin = build_horn_local(p)
+        ob.matrix_world = Matrix(fr)
+        notes = [
+            "Key (dovetail, plate, dimple) is exact and nominal; only the horn body is voxel-remeshed (%.2f mm)." % p["Horn_Voxel"],
+            "Horn body lowest local z = %.3f (plate_z0 = %.3f)." % (body_zmin, D["plate_z0"]),
+            "Root ring = plate outline + %.2f mm at the plate top, inset %.2f mm at %.1f mm down." % (ROOT_OUTSET, ROOT_INSET, ROOT_SINK),
+        ]
     vR, tR = bpyutil.triangles(ob)
     vL, tL = bpyutil.mirror_x(vR, tR)
     up_R = [fr[0][2], fr[1][2], fr[2][2]]
     up_L = [-fr[0][2], fr[1][2], fr[2][2]]
-    notes = [
-        "Key (dovetail, plate, dimple) is exact and nominal; only the horn body is voxel-remeshed (%.2f mm)." % p["Horn_Voxel"],
-        "Horn body lowest local z = %.3f (plate_z0 = %.3f)." % (body_zmin, D["plate_z0"]),
-        "Root ring = plate outline + %.2f mm at the plate top, inset %.2f mm at %.1f mm down, so the horn wall crosses the plate sides." % (ROOT_OUTSET, ROOT_INSET, ROOT_SINK),
-        "Exported seated (assembled) in world coordinates; horn_l = mirror_x(horn_r).",
-    ]
+    notes.append("Exported seated (assembled) in world coordinates; horn_l = mirror_x(horn_r).")
     sR = bpyutil.write_part(a.job_dir, "horn_r", vR, tR, up_R)
     sL = bpyutil.write_part(a.job_dir, "horn_l", vL, tL, up_L)
     bpyutil.write_lane_report(a.job_dir, "horn", {"horn_r": sR, "horn_l": sL}, p, notes)
