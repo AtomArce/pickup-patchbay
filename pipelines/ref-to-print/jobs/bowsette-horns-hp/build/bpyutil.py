@@ -224,3 +224,33 @@ def cylinder_local(name, r, z0, z1, frame, segs=96):
     ob = object_from_bmesh(name, bm)
     bm.free()
     return ob
+
+
+def sphere_local(name, centre, r, frame, rings=18, segs=32):
+    """UV sphere with its poles on the local y axis (u, across the band), mapped by frame. With
+    18 rings no ring plane lands within 0.04 mm of a click notch's slot wall or plug side."""
+    import math
+    cx, cy, cz = centre
+    bm = bmesh.new()
+
+    def v(x, y, z):
+        return bm.verts.new(geom.apply(frame, (cx + x, cy + y, cz + z)))
+
+    south, north = v(0.0, -r, 0.0), v(0.0, r, 0.0)
+    rows = []
+    for k in range(1, rings):
+        th = math.pi * k / rings
+        y, rr = -r * math.cos(th), r * math.sin(th)
+        rows.append([v(rr * math.cos(2 * math.pi * s / segs), y, rr * math.sin(2 * math.pi * s / segs)) for s in range(segs)])
+    for s in range(segs):
+        j = (s + 1) % segs
+        bm.faces.new((south, rows[0][j], rows[0][s]))
+        bm.faces.new((north, rows[-1][s], rows[-1][j]))
+    for r0, r1 in zip(rows, rows[1:]):
+        for s in range(segs):
+            j = (s + 1) % segs
+            bm.faces.new((r0[s], r0[j], r1[j], r1[s]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = object_from_bmesh(name, bm)
+    bm.free()
+    return ob

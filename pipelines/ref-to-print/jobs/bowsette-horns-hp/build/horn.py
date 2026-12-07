@@ -259,6 +259,10 @@ def build_horn_pod(p):
     body = remeshed(bpyutil.object_from_bmesh("horn_body", horn_body(p, D, root)), p["Horn_Voxel"])
     body.data.transform(Matrix(geom.pad_frame(p, "R")))
     bpyutil.boolean(base, body, "UNION")
+    if int(p.get("Lock_Style", 0)) == 3:  # dimples in the plug's sides for the pod's click bumps
+        for k, (sn, u, v, r, _) in enumerate(geom.click_notches(p)):
+            dimple = bpyutil.sphere_local(f"dimple{k}", (0.0, u, v), r + p["Notch_Extra"], geom.arc_frame(p, geom.s_to_t(p, sn)))
+            bpyutil.boolean(base, dimple, "DIFFERENCE")
     return base
 
 

@@ -156,6 +156,14 @@ def main():
     if any(codes.values()):
         print("build_all: a lane failed; stopping")
         return 1
+    # every part must be closed: the lanes count open and non-manifold edges after merging coincident
+    # points as an STL reader does (a build once passed here with 3 that the G1 gate caught later)
+    for ln in lanes:
+        for name, st in json.loads((job_dir / "reports" / f"lane_{ln}.json").read_text())["parts"].items():
+            if st.get("non_manifold_edges") or st.get("open_edges"):
+                print(f"   FAIL {name}: {st.get('non_manifold_edges')} non-manifold, {st.get('open_edges')} open edges")
+                codes[f"closed_{name}"] = 1
+                log.append({"step": f"closed {name}", "exit": 1})
     manifests(job_dir, p)
     print("== manifests: parts.manifest.json, form.manifest.json")
     codes["fit"] = finish("fit_report", child(HERE / "fit_report.py", words, job_dir), log)

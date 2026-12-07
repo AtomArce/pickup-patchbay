@@ -62,7 +62,7 @@
      "value": 0.0,
      "limit": 0.05,
      "unit": "mm",
-     "note": "isolated 40.958 vs parts/mount_r.stl 40.958"
+     "note": "isolated 34.096 vs parts/mount_r.stl 34.096"
     },
     {
      "part": "mount_r",
@@ -80,7 +80,7 @@
      "value": 0.0,
      "limit": 0.05,
      "unit": "mm",
-     "note": "isolated 28.891 vs parts/mount_r.stl 28.891"
+     "note": "isolated 26.519 vs parts/mount_r.stl 26.519"
     },
     {
      "part": "mount_r",
@@ -89,7 +89,7 @@
      "value": 0.0,
      "limit": 0.01,
      "unit": "",
-     "note": "isolated 11631.3 vs parts/mount_r.stl 11631.3 mm3"
+     "note": "isolated 9889.3 vs parts/mount_r.stl 9889.3 mm3"
     },
     {
      "part": "mount_l",
@@ -143,7 +143,7 @@
      "value": 0.0,
      "limit": 0.05,
      "unit": "mm",
-     "note": "isolated 40.958 vs parts/mount_l.stl 40.958"
+     "note": "isolated 34.096 vs parts/mount_l.stl 34.096"
     },
     {
      "part": "mount_l",
@@ -161,7 +161,7 @@
      "value": 0.0,
      "limit": 0.05,
      "unit": "mm",
-     "note": "isolated 28.891 vs parts/mount_l.stl 28.891"
+     "note": "isolated 26.519 vs parts/mount_l.stl 26.519"
     },
     {
      "part": "mount_l",
@@ -170,7 +170,7 @@
      "value": 0.0,
      "limit": 0.01,
      "unit": "",
-     "note": "isolated 11631.3 vs parts/mount_l.stl 11631.3 mm3"
+     "note": "isolated 9889.3 vs parts/mount_l.stl 9889.3 mm3"
     },
     {
      "part": "horn_r",
@@ -233,7 +233,7 @@
      "value": 0.0,
      "limit": 0.05,
      "unit": "mm",
-     "note": "isolated 19.577 vs parts/horn_r.stl 19.577"
+     "note": "isolated 17.977 vs parts/horn_r.stl 17.977"
     },
     {
      "part": "horn_r",
@@ -251,7 +251,7 @@
      "value": 0.0,
      "limit": 0.01,
      "unit": "",
-     "note": "isolated 5513.6 vs parts/horn_r.stl 5513.6 mm3"
+     "note": "isolated 5478.7 vs parts/horn_r.stl 5478.7 mm3"
     },
     {
      "part": "horn_l",
@@ -314,7 +314,7 @@
      "value": 0.0,
      "limit": 0.05,
      "unit": "mm",
-     "note": "isolated 19.577 vs parts/horn_l.stl 19.577"
+     "note": "isolated 17.977 vs parts/horn_l.stl 17.977"
     },
     {
      "part": "horn_l",
@@ -332,7 +332,7 @@
      "value": 0.0,
      "limit": 0.01,
      "unit": "",
-     "note": "isolated 5513.6 vs parts/horn_l.stl 5513.6 mm3"
+     "note": "isolated 5478.7 vs parts/horn_l.stl 5478.7 mm3"
     },
     {
      "part": "ref_frame",
@@ -605,7 +605,7 @@
      "part": "mount_r",
      "rule": "volume_positive",
      "passed": true,
-     "value": 11631.339827116091,
+     "value": 9889.264564087307,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -614,7 +614,7 @@
      "part": "mount_r",
      "rule": "max_triangles",
      "passed": true,
-     "value": 31800.0,
+     "value": 24390.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -623,10 +623,10 @@
      "part": "mount_r",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.46034892939304,
+     "value": 1.308121599906892,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1747 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1756 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
      "part": "mount_l",
@@ -650,7 +650,7 @@
      "part": "mount_l",
      "rule": "volume_positive",
      "passed": true,
-     "value": 11631.339827116093,
+     "value": 9889.264564087307,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -659,7 +659,7 @@
      "part": "mount_l",
      "rule": "max_triangles",
      "passed": true,
-     "value": 31800.0,
+     "value": 24390.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -668,10 +668,10 @@
      "part": "mount_l",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.3052858105879592,
+     "value": 1.3599282456294093,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1757 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1740 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
      "part": "horn_r",
@@ -695,7 +695,7 @@
      "part": "horn_r",
      "rule": "volume_positive",
      "passed": true,
-     "value": 5513.6039020192375,
+     "value": 5478.732252780392,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -704,7 +704,7 @@
      "part": "horn_r",
      "rule": "max_triangles",
      "passed": true,
-     "value": 38226.0,
+     "value": 38798.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -713,10 +713,10 @@
      "part": "horn_r",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.999869748222992,
+     "value": 1.99986898278859,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1673 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1774 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
      "part": "horn_l",
@@ -740,7 +740,7 @@
      "part": "horn_l",
      "rule": "volume_positive",
      "passed": true,
-     "value": 5513.6039020192375,
+     "value": 5478.732252780395,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -749,7 +749,7 @@
      "part": "horn_l",
      "rule": "max_triangles",
      "passed": true,
-     "value": 38226.0,
+     "value": 38798.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -758,10 +758,10 @@
      "part": "horn_l",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.99986801924181,
+     "value": 1.9998691379648208,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1663 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1749 of 2000 rays met an opposite face; side-face exits at edges not counted"
     }
    ]
   },
@@ -791,7 +791,7 @@
      "part": "mount_r",
      "rule": "volume_positive",
      "passed": true,
-     "value": 11631.339772843372,
+     "value": 9889.264565161606,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -800,7 +800,7 @@
      "part": "mount_r",
      "rule": "max_triangles",
      "passed": true,
-     "value": 31800.0,
+     "value": 24390.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -809,10 +809,10 @@
      "part": "mount_r",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.460349458189205,
+     "value": 1.3081220491210663,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1747 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1756 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
      "part": "mount_l",
@@ -836,7 +836,7 @@
      "part": "mount_l",
      "rule": "volume_positive",
      "passed": true,
-     "value": 11631.33977284337,
+     "value": 9889.264565161604,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -845,7 +845,7 @@
      "part": "mount_l",
      "rule": "max_triangles",
      "passed": true,
-     "value": 31800.0,
+     "value": 24390.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -854,10 +854,10 @@
      "part": "mount_l",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.3052853614282418,
+     "value": 1.3599276966042146,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1757 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1740 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
      "part": "horn_r",
@@ -881,7 +881,7 @@
      "part": "horn_r",
      "rule": "volume_positive",
      "passed": true,
-     "value": 5513.603913247436,
+     "value": 5478.732259413941,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -890,7 +890,7 @@
      "part": "horn_r",
      "rule": "max_triangles",
      "passed": true,
-     "value": 38226.0,
+     "value": 38798.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -899,10 +899,10 @@
      "part": "horn_r",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.9998697685081137,
+     "value": 1.9998693080208765,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1673 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1774 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
      "part": "horn_l",
@@ -926,7 +926,7 @@
      "part": "horn_l",
      "rule": "volume_positive",
      "passed": true,
-     "value": 5513.603913247439,
+     "value": 5478.732259413943,
      "limit": null,
      "unit": "mm3",
      "note": ""
@@ -935,7 +935,7 @@
      "part": "horn_l",
      "rule": "max_triangles",
      "passed": true,
-     "value": 38226.0,
+     "value": 38798.0,
      "limit": 200000.0,
      "unit": "",
      "note": ""
@@ -944,10 +944,10 @@
      "part": "horn_l",
      "rule": "min_wall",
      "passed": true,
-     "value": 1.999867552426686,
+     "value": 1.9998684983780155,
      "limit": 1.2,
      "unit": "mm",
-     "note": "1663 of 2000 rays met an opposite face; side-face exits at edges not counted"
+     "note": "1749 of 2000 rays met an opposite face; side-face exits at edges not counted"
     }
    ]
   },
@@ -1073,37 +1073,37 @@
      "part": "mount_r",
      "rule": "fits_build_volume",
      "passed": true,
-     "value": -169.04209327697754,
+     "value": -175.90353202819824,
      "limit": 0.0,
      "unit": "mm",
-     "note": "extents 28.89 x 40.96 x 48.05 mm with print_up [0.0, 1.0, 0.0]"
+     "note": "extents 26.52 x 34.10 x 48.05 mm with print_up [0.0, 1.0, 0.0]"
     },
     {
      "part": "mount_r",
      "rule": "bbox_matches_manifest",
      "passed": true,
-     "value": 4.74182128940015e-05,
+     "value": 4.36035156283765e-05,
      "limit": 0.5,
      "unit": "mm",
-     "note": "mesh bounds [[16.853, -24.025, 61.456], [57.811, 24.025, 90.347]] vs manifest [[16.853, -24.025, 61.456], [57.811, 24.025, 90.347]]"
+     "note": "mesh bounds [[23.714, -24.025, 61.456], [57.811, 24.025, 87.975]] vs manifest [[23.714, -24.025, 61.456], [57.811, 24.025, 87.975]]"
     },
     {
      "part": "mount_l",
      "rule": "fits_build_volume",
      "passed": true,
-     "value": -169.04209327697754,
+     "value": -175.90353202819824,
      "limit": 0.0,
      "unit": "mm",
-     "note": "extents 28.89 x 40.96 x 48.05 mm with print_up [0.0, 1.0, 0.0]"
+     "note": "extents 26.52 x 34.10 x 48.05 mm with print_up [0.0, 1.0, 0.0]"
     },
     {
      "part": "mount_l",
      "rule": "bbox_matches_manifest",
      "passed": true,
-     "value": 4.74182128940015e-05,
+     "value": 4.36035156283765e-05,
      "limit": 0.5,
      "unit": "mm",
-     "note": "mesh bounds [[-57.811, -24.025, 61.456], [-16.853, 24.025, 90.347]] vs manifest [[-57.811, -24.025, 61.456], [-16.853, 24.025, 90.347]]"
+     "note": "mesh bounds [[-57.811, -24.025, 61.456], [-23.714, 24.025, 87.975]] vs manifest [[-57.811, -24.025, 61.456], [-23.714, 24.025, 87.975]]"
     },
     {
      "part": "horn_r",
@@ -1112,7 +1112,7 @@
      "value": -172.83084593543245,
      "limit": 0.0,
      "unit": "mm",
-     "note": "extents 37.17 x 19.58 x 42.35 mm with print_up [0.534, 0.0, 0.845]"
+     "note": "extents 37.17 x 17.98 x 42.35 mm with print_up [0.534, 0.0, 0.845]"
     },
     {
      "part": "horn_r",
@@ -1121,7 +1121,7 @@
      "value": 4.982910155604259e-05,
      "limit": 0.5,
      "unit": "mm",
-     "note": "mesh bounds [[33.165, -9.789, 70.945], [84.143, 9.789, 102.562]] vs manifest [[33.165, -9.788, 70.945], [84.143, 9.788, 102.562]]"
+     "note": "mesh bounds [[33.165, -8.989, 70.945], [84.143, 8.989, 102.562]] vs manifest [[33.165, -8.988, 70.945], [84.143, 8.988, 102.562]]"
     },
     {
      "part": "horn_l",
@@ -1130,7 +1130,7 @@
      "value": -172.83084593543245,
      "limit": 0.0,
      "unit": "mm",
-     "note": "extents 37.17 x 19.58 x 42.35 mm with print_up [-0.534, 0.0, 0.845]"
+     "note": "extents 37.17 x 17.98 x 42.35 mm with print_up [-0.534, 0.0, 0.845]"
     },
     {
      "part": "horn_l",
@@ -1139,7 +1139,7 @@
      "value": 4.982910155604259e-05,
      "limit": 0.5,
      "unit": "mm",
-     "note": "mesh bounds [[-84.143, -9.789, 70.945], [-33.165, 9.789, 102.562]] vs manifest [[-84.143, -9.788, 70.945], [-33.165, 9.788, 102.562]]"
+     "note": "mesh bounds [[-84.143, -8.989, 70.945], [-33.165, 8.989, 102.562]] vs manifest [[-84.143, -8.988, 70.945], [-33.165, 8.988, 102.562]]"
     },
     {
      "part": "ref_frame",
@@ -1214,7 +1214,7 @@
      "part": "mount_r_on_frame",
      "rule": "min_gap",
      "passed": true,
-     "value": 0.1350046174173979,
+     "value": 0.13331851334117223,
      "limit": 0.1,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -1232,7 +1232,7 @@
      "part": "mount_r_off_canopy",
      "rule": "min_gap",
      "passed": true,
-     "value": 2.4572320528162965,
+     "value": 2.457289321594884,
      "limit": 2.0,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -1250,7 +1250,7 @@
      "part": "mount_r_off_canopy_worn",
      "rule": "min_gap",
      "passed": true,
-     "value": 2.012033794364696,
+     "value": 2.011697254398697,
      "limit": 2.0,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -1268,7 +1268,7 @@
      "part": "mount_l_on_frame",
      "rule": "min_gap",
      "passed": true,
-     "value": 0.13618209277744645,
+     "value": 0.13571092190155007,
      "limit": 0.1,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -1286,7 +1286,7 @@
      "part": "mount_l_off_canopy",
      "rule": "min_gap",
      "passed": true,
-     "value": 2.4572320528162845,
+     "value": 2.457289321594884,
      "limit": 2.0,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -1304,7 +1304,7 @@
      "part": "mount_l_off_canopy_worn",
      "rule": "min_gap",
      "passed": true,
-     "value": 2.0113266170012087,
+     "value": 2.0118457611013545,
      "limit": 2.0,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -1322,7 +1322,7 @@
      "part": "horn_r_socket",
      "rule": "min_gap",
      "passed": true,
-     "value": 0.044221245308226895,
+     "value": 0.04709465380847482,
      "limit": 0.04,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -1340,7 +1340,7 @@
      "part": "horn_l_socket",
      "rule": "min_gap",
      "passed": true,
-     "value": 0.044811436328712,
+     "value": 0.04425439751242318,
      "limit": 0.04,
      "unit": "mm",
      "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"

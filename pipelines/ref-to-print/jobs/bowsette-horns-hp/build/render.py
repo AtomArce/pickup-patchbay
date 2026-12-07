@@ -8,6 +8,7 @@ rail_closeup.png       the right pad from the front and above, horn removed: fem
 rail_front_seated.png  the right pad straight from the front with the horn seated (key in the slot)
 section_horn.png       cross-section through the right horn's centre: the mount over/between the two rails, the
                        canopy's U at rest (grey) and worn (blue, guessed), the pad, the dovetail and the key
+section_notch.png      lock 3: across the band through the click bumps and the horn's dimples, close up
 section_top.png        cross-section through the top centre (no pad): the mount's own section
 print_orientation.png  every printed part turned so its print_up is +Z, on a 220 x 220 bed outline
 """
@@ -161,6 +162,12 @@ def main():
     sc, cam = setup()
     section(sc, cam, views, "section_horn", mesh, mounts[:2] + ["horn_r", "ref_frame", "ref_canopy", "ref_canopy_worn"],
             fr, "x", tangent_r, 64, (0.0, 0.0, 2.0))
+    if pods and int(p.get("Lock_Style", 0)) == 3:  # across the band through the click notches, close up
+        sn = geom.click_notches(p)[0][0]
+        fn = geom.arc_frame(p, geom.s_to_t(p, sn))
+        sc, cam = setup()
+        section(sc, cam, views, "section_notch", mesh, ["mount_r", "horn_r"], fn, "x",
+                Vector((fn[0][0], fn[1][0], fn[2][0])), 20, (0.0, 0.0, -2.0))
     if pods:
         sc, cam = setup()
         section(sc, cam, views, "section_along", mesh, ["mount_r", "horn_r", "ref_canopy", "ref_canopy_worn"],

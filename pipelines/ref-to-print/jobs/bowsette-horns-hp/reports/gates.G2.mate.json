@@ -17,7 +17,7 @@
       "part": "mount_r_on_frame",
       "rule": "min_gap",
       "passed": true,
-      "value": 0.1350046174173979,
+      "value": 0.13331851334117223,
       "limit": 0.1,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -35,7 +35,7 @@
       "part": "mount_r_off_canopy",
       "rule": "min_gap",
       "passed": true,
-      "value": 2.4572320528162965,
+      "value": 2.457289321594884,
       "limit": 2.0,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -53,7 +53,7 @@
       "part": "mount_r_off_canopy_worn",
       "rule": "min_gap",
       "passed": true,
-      "value": 2.012033794364696,
+      "value": 2.011697254398697,
       "limit": 2.0,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -71,7 +71,7 @@
       "part": "mount_l_on_frame",
       "rule": "min_gap",
       "passed": true,
-      "value": 0.13618209277744645,
+      "value": 0.13571092190155007,
       "limit": 0.1,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -89,7 +89,7 @@
       "part": "mount_l_off_canopy",
       "rule": "min_gap",
       "passed": true,
-      "value": 2.4572320528162845,
+      "value": 2.457289321594884,
       "limit": 2.0,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -107,7 +107,7 @@
       "part": "mount_l_off_canopy_worn",
       "rule": "min_gap",
       "passed": true,
-      "value": 2.0113266170012087,
+      "value": 2.0118457611013545,
       "limit": 2.0,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -125,7 +125,7 @@
       "part": "horn_r_socket",
       "rule": "min_gap",
       "passed": true,
-      "value": 0.044221245308226895,
+      "value": 0.04709465380847482,
       "limit": 0.04,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"
@@ -143,7 +143,7 @@
       "part": "horn_l_socket",
       "rule": "min_gap",
       "passed": true,
-      "value": 0.044811436328712,
+      "value": 0.04425439751242318,
       "limit": 0.04,
       "unit": "mm",
       "note": "nearest of 20000 surface samples per mesh, both ways (KD-tree prefilter, exact point-to-triangle distance); about 0.05 mm accurate"

@@ -186,6 +186,11 @@ def build_pod(p, D):
     for k, block in enumerate(geom.lock_blocks(p, female=True, avoid=ss)):
         secs = dict(block)
         cut = bpyutil.loft_rings(f"socket{k}", arc_rings(p, lambda s, secs=secs: secs[s], [s for s, _ in block]))
+        if lock == 3 and k == 1:  # click bumps: taken out of the plug cutter, so the pod still gets one cut per
+            # block. Unioning spheres onto the cut pod re-meshed a near-degenerate pocket-floor edge into a 4-face edge
+            for j, (sn, u, v, r, _) in enumerate(geom.click_notches(p)):
+                sph = bpyutil.sphere_local(f"notch{j}", (0.0, u, v), r, geom.arc_frame(p, geom.s_to_t(p, sn)))
+                bpyutil.boolean(cut, sph, "DIFFERENCE")
         bpyutil.boolean(pod, cut, "DIFFERENCE")
     if lock == 1:  # floor bumps either side of the slot, just behind the locked foot's edge
         for k, (sb, u, vf, r, h) in enumerate(geom.slide_bumps(p)):

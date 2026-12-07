@@ -250,3 +250,19 @@ def test_twist_tabs_sit_under_the_lip(p):
     d = geom.twist_dims(dict(p, Lock_Style=2))
     assert d["plug_bot"] < d["tab_z0"] < d["foot_bot"] - p["Tab_H"]
     assert d["rs"] > d["rf"] > d["rp"] + p["Tab_L"]
+
+
+def test_click_notches_bite_the_plug_and_clear_seated(p):
+    q = dict(p, Lock_Style=3)
+    c = q["Clear"] + q["Liner"]
+    foot_bot = c + q["Wall"] - q["Foot_Depth"]
+    notches = geom.click_notches(q)
+    assert len(notches) == 2 and notches[0][1] == -notches[1][1]  # one each side, mirrored across the band
+    for s, u, v, r, u_w in notches:
+        crest = abs(u) - r  # how far in from the centre line the bump reaches
+        plug_side = abs(u_w) - q["Plug_Clear"]
+        assert crest < plug_side - 0.15  # the plug must spread the bump going in
+        assert crest - (abs(u) - r - q["Notch_Extra"]) >= 0.05  # the dimple floor sits clear of the crest
+        assert foot_bot - q["Plug_Depth"] < v - r and v + r < foot_bot  # the bump stays on the plug's wall
+        assert abs(s - q["Horn_Offset"]) < q["Plug_L"] / 2
+    assert not [w for w in geom.pod_checks(q) if "Notch" in w]

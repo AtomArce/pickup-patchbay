@@ -39,10 +39,13 @@
   "Plug_Key": 0.3,
   "Plug_Clear": 0.05,
   "Horn_Yaw_Deg": -90.0,
-  "Lock_Style": 1.0,
+  "Lock_Style": 3.0,
   "Slide_Len": 8.0,
   "Dove": 0.8,
   "Slide_Bump_H": 0.3,
+  "Notch_D": 2.0,
+  "Notch_H": 0.3,
+  "Notch_Extra": 0.1,
   "Twist_Foot_D": 18.0,
   "Twist_Plug_D": 10.0,
   "Twist_Deg": 30.0,
@@ -78,20 +81,20 @@
  },
  "parts": {
   "horn_r": {
-   "triangles": 38226,
+   "triangles": 38798,
    "bbox_mm": {
     "min": [
      33.1654,
-     -9.7885,
+     -8.9885,
      70.9454
     ],
     "max": [
      84.1427,
-     9.7885,
+     8.9885,
      102.5625
     ]
    },
-   "volume_mm3": 5513.604,
+   "volume_mm3": 5478.732,
    "non_manifold_edges": 0,
    "open_edges": 0,
    "print_up": [
@@ -101,20 +104,20 @@
    ]
   },
   "horn_l": {
-   "triangles": 38226,
+   "triangles": 38798,
    "bbox_mm": {
     "min": [
      -84.1427,
-     -9.7885,
+     -8.9885,
      70.9454
     ],
     "max": [
      -33.1654,
-     9.7885,
+     8.9885,
      102.5625
     ]
    },
-   "volume_mm3": 5513.604,
+   "volume_mm3": 5478.732,
    "non_manifold_edges": 0,
    "open_edges": 0,
    "print_up": [

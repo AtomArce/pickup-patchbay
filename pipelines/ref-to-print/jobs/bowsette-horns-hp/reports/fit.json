@@ -22,7 +22,7 @@
   {
    "rule": "mount_frame_gap_r",
    "passed": true,
-   "value": 0.1308,
+   "value": 0.1307,
    "limit": 0.1,
    "unit": "mm",
    "note": "0 intersecting triangle pairs; nominal Clear 0.15"
@@ -30,7 +30,7 @@
   {
    "rule": "mount_frame_gap_l",
    "passed": true,
-   "value": 0.1308,
+   "value": 0.1307,
    "limit": 0.1,
    "unit": "mm",
    "note": "0 intersecting triangle pairs; nominal Clear 0.15"
@@ -38,15 +38,15 @@
   {
    "rule": "canopy_clearance",
    "passed": true,
-   "value": 2.4572,
+   "value": 2.4573,
    "limit": 2.0,
    "unit": "mm",
-   "note": "canopy rest: mount_r 2.457; mount_l 2.457; horn_r 8.002; horn_l 8.002"
+   "note": "canopy rest: mount_r 2.457; mount_l 2.457; horn_r 8.533; horn_l 8.533"
   },
   {
    "rule": "canopy_clearance_worn",
    "passed": true,
-   "value": 2.0108,
+   "value": 2.011,
    "limit": 2.0,
    "unit": "mm",
    "note": "canopy WORN, risen 8.0 (EST GUESS): mount_r 2.011; mount_l 2.011; horn_r 4.993; horn_l 4.993"
@@ -86,12 +86,12 @@
   {
    "rule": "socket_fit_R",
    "passed": true,
-   "value": 0.044,
+   "value": 0.0417,
    "limit": 0.05,
    "unit": "mm",
-   "note": "drop and slide: smallest gap horn to socket 0.0440, plug floor 0.0442 (want 0.05 +- 0.01; arc-following and slanted walls lose up to ~7 %); 0 intersecting pairs",
-   "sides": 0.044,
-   "floor": 0.0442
+   "note": "click plug: smallest gap horn to socket 0.0417, plug floor 0.0426 (want 0.05 +- 0.01; arc-following and slanted walls lose up to ~7 %); 0 intersecting pairs",
+   "sides": 0.0417,
+   "floor": 0.0426
   },
   {
    "rule": "foot_flush_R",
@@ -99,15 +99,16 @@
    "value": 0.0016,
    "limit": 0.02,
    "unit": "mm",
-   "note": "largest height error against the design top 1.750: 22 probes just inside the foot's edge (horn) and just outside the pocket's (pod)"
+   "note": "largest height error against the design top 1.750: 30 probes just inside the foot's edge (horn) and just outside the pocket's (pod)"
   },
   {
-   "rule": "lock_holds_R",
+   "rule": "click_engaged_R",
    "passed": true,
-   "value": 6.0,
-   "limit": null,
-   "unit": "probes",
-   "note": "dovetail lips over 8 mm of the foot, 0.8 mm undercut per side: every probe straight down meets the pod before the horn"
+   "value": 0.25,
+   "limit": 0.15,
+   "unit": "mm",
+   "note": "2 notches: bump crest 0.250 mm into the plug's path (want >= 0.15, design 0.25), seated gap to the dimple 0.100 (want >= 0.05)",
+   "free": 0.1
   },
   {
    "rule": "socket_floor_wall_R",
@@ -120,12 +121,12 @@
   {
    "rule": "socket_fit_L",
    "passed": true,
-   "value": 0.044,
+   "value": 0.0417,
    "limit": 0.05,
    "unit": "mm",
-   "note": "drop and slide: smallest gap horn to socket 0.0440, plug floor 0.0442 (want 0.05 +- 0.01; arc-following and slanted walls lose up to ~7 %); 0 intersecting pairs",
-   "sides": 0.044,
-   "floor": 0.0442
+   "note": "click plug: smallest gap horn to socket 0.0417, plug floor 0.0426 (want 0.05 +- 0.01; arc-following and slanted walls lose up to ~7 %); 0 intersecting pairs",
+   "sides": 0.0417,
+   "floor": 0.0426
   },
   {
    "rule": "foot_flush_L",
@@ -133,15 +134,16 @@
    "value": 0.0016,
    "limit": 0.02,
    "unit": "mm",
-   "note": "largest height error against the design top 1.750: 22 probes just inside the foot's edge (horn) and just outside the pocket's (pod)"
+   "note": "largest height error against the design top 1.750: 30 probes just inside the foot's edge (horn) and just outside the pocket's (pod)"
   },
   {
-   "rule": "lock_holds_L",
+   "rule": "click_engaged_L",
    "passed": true,
-   "value": 6.0,
-   "limit": null,
-   "unit": "probes",
-   "note": "dovetail lips over 8 mm of the foot, 0.8 mm undercut per side: every probe straight down meets the pod before the horn"
+   "value": 0.25,
+   "limit": 0.15,
+   "unit": "mm",
+   "note": "2 notches: bump crest 0.250 mm into the plug's path (want >= 0.15, design 0.25), seated gap to the dimple 0.100 (want >= 0.05)",
+   "free": 0.1
   },
   {
    "rule": "socket_floor_wall_L",
@@ -154,18 +156,18 @@
   {
    "rule": "bed_fit_mount_r",
    "passed": true,
-   "value": -169.0421,
+   "value": -175.9035,
    "limit": 0.0,
    "unit": "mm",
-   "note": "41.0 x 28.9 x 48.1 mm with print_up [0.0, 1.0, 0.0]"
+   "note": "34.1 x 26.5 x 48.0 mm with print_up [0.0, 1.0, 0.0]"
   },
   {
    "rule": "bed_fit_mount_l",
    "passed": true,
-   "value": -169.0421,
+   "value": -175.9035,
    "limit": 0.0,
    "unit": "mm",
-   "note": "41.0 x 28.9 x 48.1 mm with print_up [0.0, 1.0, 0.0]"
+   "note": "34.1 x 26.5 x 48.0 mm with print_up [0.0, 1.0, 0.0]"
   },
   {
    "rule": "bed_fit_horn_r",
@@ -173,7 +175,7 @@
    "value": -172.8308,
    "limit": 0.0,
    "unit": "mm",
-   "note": "37.2 x 19.6 x 42.3 mm with print_up [0.534408, 0.0, 0.845227]"
+   "note": "37.2 x 18.0 x 42.3 mm with print_up [0.534408, 0.0, 0.845227]"
   },
   {
    "rule": "bed_fit_horn_l",
@@ -181,7 +183,7 @@
    "value": -172.8308,
    "limit": 0.0,
    "unit": "mm",
-   "note": "37.2 x 19.6 x 42.3 mm with print_up [-0.534408, 0.0, 0.845227]"
+   "note": "37.2 x 18.0 x 42.3 mm with print_up [-0.534408, 0.0, 0.845227]"
   }
  ]
 }

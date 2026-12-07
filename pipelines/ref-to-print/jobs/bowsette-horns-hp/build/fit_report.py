@@ -216,7 +216,7 @@ def main_pods(a, p, job):
         g_side = min_dist(side_pts, mb)[0]
         g_floor = min_dist(floor_pts, mb)[0]
         ok = inter == 0 and abs(g_side - rc) <= 0.01 and abs(g_floor - rc) <= 0.01
-        lock_name = ("friction plug", "drop and slide", "twist")[lock]
+        lock_name = ("friction plug", "drop and slide", "twist", "click plug")[lock]
         results.append(rule(f"socket_fit_{side.upper()}", ok, g_side, rc,
                             note=f"{lock_name}: smallest gap horn to socket {g_side:.4f}, plug floor {g_floor:.4f} (want {rc} +- 0.01; "
                                  f"arc-following and slanted walls lose up to ~7 %); {inter} intersecting pairs",
@@ -288,6 +288,30 @@ def main_pods(a, p, job):
                     else f"lips over both tabs after a {p['Twist_Deg']:.0f} deg turn, {p['Tab_L']} mm overlap")
             results.append(rule(f"lock_holds_{side.upper()}", held, len(spots) // 2, None, unit="probes",
                                 note=f"{what}: every probe straight down meets the pod before the horn"))
+        # the click: across the band at each notch, from the plug's centre line outward. The pod's
+        # first hit (the bump's crest) must stand inside the plug's side (so the plug has to spread it
+        # going in) and the horn's (the dimple's floor) further in still (the seated bump is free)
+        if lock == 3:
+            depths, frees = [], []
+            for sn, u_c, v_c, r, u_w in geom.click_notches(p):
+                sgn = 1.0 if u_w > 0 else -1.0
+                t = geom.s_to_t(p, sn)
+                x, y, z = geom.to3d(A, B, t, 0.0, v_c)
+                start = Vector((x if side == "r" else -x, y, z))
+                out = Vector((0.0, sgn, 0.0))
+                hm, hh = mb.ray_cast(start, out), hb.ray_cast(start, out)
+                if hm[0] is None or hh[0] is None:
+                    depths.append(float("nan"))
+                    continue
+                depths.append((abs(u_w) - rc) - hm[3])  # how far the crest stands into the plug's path
+                frees.append(hm[3] - hh[3])  # dimple floor to bump crest, seated
+            depth = min(depths)
+            free = min(frees) if frees else float("nan")
+            ok = depth >= 0.15 and free >= 0.05
+            results.append(rule(f"click_engaged_{side.upper()}", ok, depth, 0.15,
+                                note=f"{len(depths)} notches: bump crest {depth:.3f} mm into the plug's path (want >= 0.15, "
+                                     f"design {p['Notch_H'] - rc:.2f}), seated gap to the dimple {free:.3f} (want >= 0.05)",
+                                free=round(free, 4)))
         # material under the socket floor, straight down the plug axis
         fr = geom.pad_frame(p, "R")
         o = geom.apply(fr, (0.0, 0.0, plug_bot - rc - 1e-3))  # the plug axis

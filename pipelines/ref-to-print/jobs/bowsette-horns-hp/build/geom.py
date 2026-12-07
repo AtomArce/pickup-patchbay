@@ -477,7 +477,7 @@ def lock_blocks(p, female, top_extra=0.6, avoid=()):
     for Lock_Style 0 (friction plug) and 1 (drop and slide). Lock_Style 2 (twist) is built straight
     along the normal in bpy (see sleeve.py / horn.py)."""
     style = int(p.get("Lock_Style", 0))
-    if style == 0:
+    if style in (0, 3):  # 3 = the friction plug with click notches (the bumps and dimples are added in bpy)
         return socket_sections(p, grow=p["Plug_Clear"] if female else 0.0, top_extra=top_extra if female else 0.0)
     c = p["Clear"] + p["Liner"]
     top = c + p["Wall"]
@@ -624,6 +624,21 @@ def slide_bumps(p):
     return out
 
 
+def click_notches(p):
+    """Lock 3: the friction plug plus a click. Two bumps stand Notch_H proud of the plug slot's long
+    walls (TPU, in the pod) at the plug's widest station, halfway down the plug; the horn's plug has a
+    matching dimple (Notch_Extra bigger) on each side. Pushed in, the plug's sides spread the bumps
+    by Notch_H - Plug_Clear, and they snap into the dimples when the foot is flush.
+    Returns [(s, u_centre, v_centre, r_bump, u_wall), ...] for the right pod (u_wall = slot wall)."""
+    c = p["Clear"] + p["Liner"]
+    foot_bot = c + p["Wall"] - p["Foot_Depth"]
+    w, lo, hi = halfwidth_fn(offset_outline(outline(p["Plug_L"], p["Plug_W"], p["Plug_Key"]), p["Plug_Clear"]))
+    ds_m = max((lo + (hi - lo) * k / 400 for k in range(401)), key=w)
+    W, r, h = w(ds_m), p["Notch_D"] / 2.0, p["Notch_H"]
+    v = foot_bot - p["Plug_Depth"] / 2.0
+    return [(p["Horn_Offset"] + ds_m, sgn * (W + r - h), v, r, sgn * W) for sgn in (1, -1)]
+
+
 def pod_checks(p):
     """Style 2 warnings: the foot inside the body, the socket floor above the body's underside."""
     warn = []
@@ -638,6 +653,12 @@ def pod_checks(p):
     under = offset_above_canopy(worn_params(p), p["Canopy_Gap"] + FACET_MARGIN, ui)
     edge = p["Plug_W"] / 2.0 * (1 + p["Plug_Key"]) + p["Plug_Clear"]
     lowest_under = max(v for u, v in under if abs(u) <= edge)
+    if int(p.get("Lock_Style", 0)) == 3:
+        r, h = p["Notch_D"] / 2.0, p["Notch_H"]
+        if h - p["Plug_Clear"] < 0.1:
+            warn.append("Notch bumps stand only %.2f mm into the plug's path (no click)." % (h - p["Plug_Clear"]))
+        if r > p["Plug_Depth"] / 2.0 - 0.3:
+            warn.append("Notch bumps are too big for the plug's depth.")
     if floor - lowest_under < 1.2:
         warn.append("Socket floor leaves %.2f mm above the body's underside (want 1.2)." % (floor - lowest_under))
     return warn
