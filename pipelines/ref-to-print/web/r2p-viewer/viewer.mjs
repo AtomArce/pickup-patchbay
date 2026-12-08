@@ -50,6 +50,7 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+let st = null; // per-job state (declared before the render loop reads it)
 (function loop() {
   requestAnimationFrame(loop);
   controls.update();
@@ -60,7 +61,6 @@ resize();
 // ---- state ----
 let jobs = [];
 let loadToken = 0;
-let st = null; // per-job state
 const jobGroup = new THREE.Group();
 scene.add(jobGroup);
 let bedGroup = null;
