@@ -1,0 +1,135 @@
+{
+  "schema": "turntable.params/1",
+  "job": "super-crown",
+  "stl_unit_mm": true,
+  "parts": [
+    {
+      "name": "CROWN",
+      "stl": "source/supercrown.stl",
+      "role": "body",
+      "material": {
+        "base": [
+          0.95,
+          0.6,
+          0.02
+        ],
+        "roughness": 0.35,
+        "specular": 0.5,
+        "metallic": 0.3
+      },
+      "regions": {
+        "crease_deg": 30,
+        "materials": {
+          "eye": {
+            "base": [
+              0.02,
+              0.014,
+              0.01
+            ],
+            "roughness": 0.2,
+            "specular": 0.6
+          },
+          "cushion": {
+            "two_tone": {
+              "a": {
+                "base": [
+                  0.85,
+                  0.13,
+                  0.33
+                ],
+                "roughness": 0.5,
+                "specular": 0.4
+              },
+              "b": {
+                "base": [
+                  0.8,
+                  0.8,
+                  0.8
+                ],
+                "roughness": 0.5,
+                "specular": 0.4
+              },
+              "mask": "abs(nx) - 0.65 + min(0, (abs(x) - abs(y) - 18) * 0.03)",
+              "width": 0.04
+            }
+          },
+          "highlight": {
+            "base": [
+              0.9,
+              0.9,
+              0.9
+            ],
+            "roughness": 0.3,
+            "specular": 0.5
+          }
+        },
+        "rules": [
+          {
+            "material": "highlight",
+            "where": "farea < 30 and y < -38 and z > 25 and ((abs(x) - 12.15) ** 2 + max(0, z - 30.45, 17.7 - z) ** 2) < 4.75 ** 2"
+          },
+          {
+            "material": "eye",
+            "where": "(area < 300 and y < -40 and 10 < z < 40) or (y < -38 and span < 4 and ((abs(x) - 12.15) ** 2 + max(0, z - 30.45, 17.7 - z) ** 2) < 4.75 ** 2)"
+          },
+          {
+            "material": "cushion",
+            "where": "rank == 1"
+          }
+        ],
+        "_note": "rank 1 = the cushion island. Two-tone: pink, with white only on the outward-facing bulge of the side lobes (|nx| > 0.65), faded off 18 mm before the lobe seams so the white edge is rounded. Front is -Y.",
+        "fine_crease_deg": 15,
+        "_eyes": "Eyes are raised capsules (x = +-12.15 mm, z 13-35 mm at rest, r 4.7) whose bottoms blend into the wall, so they are painted by outline, not by crease. The embossed oval at each eye's top (a fine-crease island under 30 mm^2) is the white highlight."
+      }
+    }
+  ],
+  "orientation": "as_is",
+  "align_tolerance": 0.15,
+  "motion": {
+    "frames": 240,
+    "fps": 30,
+    "spin_turns": 1,
+    "spin_direction": 1,
+    "bounces": 2,
+    "bounce_amp_frac": 0.04,
+    "lift_frac": 0.08
+  },
+  "camera": {
+    "lens_mm": 50,
+    "elevation_deg": 15,
+    "azimuth_deg": 35,
+    "margin": 1.05
+  },
+  "lights": {
+    "key_w": 1.0,
+    "fill_w": 0.2,
+    "rim_w": 0.75,
+    "world_light": 0.03,
+    "key_az": -60,
+    "key_el": 50,
+    "key_size": 0.6
+  },
+  "ground": {
+    "brightness": 1.0,
+    "show": true
+  },
+  "render": {
+    "engine": "CYCLES",
+    "resolution": [
+      1080,
+      1080
+    ],
+    "samples": 64,
+    "check_frames": [
+      1,
+      61,
+      121,
+      181,
+      241
+    ],
+    "out_blend": "views/super-crown.blend",
+    "out_video": "views/super-crown.mp4",
+    "out_check_prefix": "views/check-"
+  },
+  "up_axis": "+Y"
+}

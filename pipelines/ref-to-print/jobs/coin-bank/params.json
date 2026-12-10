@@ -1,0 +1,68 @@
+{
+  "schema": "turntable.params/1",
+  "job": "coin-bank",
+  "stl_unit_mm": true,
+  "parts": [
+    {
+      "name": "COIN",
+      "stl": "source/CoinBank03.stl",
+      "role": "body",
+      "material": {
+        "base": [
+          0.85,
+          0.45,
+          0.06
+        ],
+        "roughness": 0.3,
+        "specular": 0.5,
+        "metallic": 0.5
+      }
+    }
+  ],
+  "orientation": "as_is",
+  "align_tolerance": 0.15,
+  "motion": {
+    "frames": 240,
+    "fps": 30,
+    "spin_turns": 1,
+    "spin_direction": 1,
+    "bounces": 2,
+    "bounce_amp_frac": 0.04,
+    "lift_frac": 0.08
+  },
+  "camera": {
+    "lens_mm": 50,
+    "elevation_deg": 20,
+    "azimuth_deg": 35,
+    "margin": 1.25
+  },
+  "lights": {
+    "key_w": 1.0,
+    "fill_w": 0.4,
+    "rim_w": 0.75,
+    "world_light": 0.05
+  },
+  "ground": {
+    "brightness": 1.0,
+    "show": true
+  },
+  "render": {
+    "engine": "CYCLES",
+    "resolution": [
+      1080,
+      1080
+    ],
+    "samples": 64,
+    "check_frames": [
+      1,
+      61,
+      121,
+      181,
+      241
+    ],
+    "out_blend": "views/coin-bank.blend",
+    "out_video": "views/coin-bank.mp4",
+    "out_check_prefix": "views/check-"
+  },
+  "up_axis": "+Z"
+}

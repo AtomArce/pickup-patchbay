@@ -33,3 +33,4 @@ jobs/*/build/*.blend1
 jobs/*/inbox/
 jobs/*/study/
 jobs/*/.plan.lock
+jobs/*/source/*.stl
