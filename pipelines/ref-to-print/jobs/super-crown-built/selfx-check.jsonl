@@ -1,7 +1,7 @@
 {"file": "jobs/super-crown-built/source/band.stl", "triangles": 39296, "bvh_pairs": 0, "touching_only": 0, "self_intersecting_pairs": 0}
 {"file": "jobs/super-crown-built/source/cushion.stl", "triangles": 23686, "bvh_pairs": 16, "touching_only": 16, "self_intersecting_pairs": 0}
 {"file": "jobs/super-crown-built/source/sides.stl", "triangles": 10784, "bvh_pairs": 0, "touching_only": 0, "self_intersecting_pairs": 0}
-{"file": "jobs/super-crown-built/source/balls.stl", "triangles": 19640, "bvh_pairs": 9, "touching_only": 9, "self_intersecting_pairs": 0}
-{"file": "jobs/super-crown-built/source/eyes.stl", "triangles": 1860, "bvh_pairs": 0, "touching_only": 0, "self_intersecting_pairs": 0}
+{"file": "jobs/super-crown-built/source/balls.stl", "triangles": 15120, "bvh_pairs": 0, "touching_only": 0, "self_intersecting_pairs": 0}
+{"file": "jobs/super-crown-built/source/eyes.stl", "triangles": 1848, "bvh_pairs": 0, "touching_only": 0, "self_intersecting_pairs": 0}
 {"file": "jobs/super-crown-built/source/highlights.stl", "triangles": 896, "bvh_pairs": 0, "touching_only": 0, "self_intersecting_pairs": 0}
 {"file": "jobs/super-crown/source/supercrown.stl", "triangles": 103450, "bvh_pairs": 0, "touching_only": 0, "self_intersecting_pairs": 0}

@@ -134,7 +134,7 @@
       "part": "balls",
       "rule": "volume_positive",
       "passed": true,
-      "value": 17461.469964560136,
+      "value": 17862.811048710828,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -143,10 +143,10 @@
       "part": "balls",
       "rule": "min_wall",
       "passed": true,
-      "value": 3.888410674988798,
+      "value": 18.940083278144154,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1767 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "2000 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
       "part": "eyes",
@@ -170,7 +170,7 @@
       "part": "eyes",
       "rule": "volume_positive",
       "passed": true,
-      "value": 1130.7826690390668,
+      "value": 1093.753527890757,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -179,7 +179,7 @@
       "part": "eyes",
       "rule": "min_wall",
       "passed": true,
-      "value": 1.7603158597052972,
+      "value": 1.4874398352163332,
       "limit": 1.2,
       "unit": "mm",
       "note": "1503 of 2000 rays met an opposite face; side-face exits at edges not counted"
@@ -206,7 +206,7 @@
       "part": "highlights",
       "rule": "volume_positive",
       "passed": true,
-      "value": 58.95139165632376,
+      "value": 105.596337406006,
       "limit": null,
       "unit": "mm3",
       "note": ""
@@ -215,10 +215,10 @@
       "part": "highlights",
       "rule": "min_wall",
       "passed": true,
-      "value": 1.2645128893976696,
+      "value": 1.2702976180537124,
       "limit": 1.2,
       "unit": "mm",
-      "note": "1395 of 2000 rays met an opposite face; side-face exits at edges not counted"
+      "note": "1492 of 2000 rays met an opposite face; side-face exits at edges not counted"
     },
     {
       "part": "supercrown",

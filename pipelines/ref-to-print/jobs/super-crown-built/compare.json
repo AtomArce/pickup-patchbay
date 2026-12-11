@@ -6,14 +6,14 @@
       127.52
     ],
     "built_mm": [
-      127.33,
-      90.67,
-      127.33
+      127.4,
+      90.7,
+      127.4
     ],
     "diff_pct": [
-      -0.14,
-      -0.04,
-      -0.15
+      -0.09,
+      -0.01,
+      -0.09
     ],
     "original_min": [
       -63.76,
@@ -21,25 +21,25 @@
       -63.76
     ],
     "built_min": [
-      -63.67,
+      -63.7,
       -0.44,
-      -63.67
+      -63.7
     ]
   },
   "iou": {
     "front": {
       "iou": 0.9932,
-      "original_only_mm2": 33.7,
-      "built_only_mm2": 18.5
+      "original_only_mm2": 32.1,
+      "built_only_mm2": 20.2
     },
     "side": {
-      "iou": 0.9918,
-      "original_only_mm2": 35.3,
-      "built_only_mm2": 28.0
+      "iou": 0.9921,
+      "original_only_mm2": 32.5,
+      "built_only_mm2": 28.7
     },
     "top": {
-      "iou": 0.9823,
-      "original_only_mm2": 9.1,
+      "iou": 0.9828,
+      "original_only_mm2": 4.0,
       "built_only_mm2": 158.4
     }
   },
@@ -75,20 +75,20 @@
       "degenerate_faces": 0
     },
     "balls": {
-      "triangles": 19640,
+      "triangles": 15120,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 17461.5,
+      "volume_mm3": 17862.8,
       "bodies": 5,
       "open_edges": 0,
       "nonmanifold_edges": 0,
       "degenerate_faces": 0
     },
     "eyes": {
-      "triangles": 1860,
+      "triangles": 1848,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 1130.8,
+      "volume_mm3": 1093.8,
       "bodies": 2,
       "open_edges": 0,
       "nonmanifold_edges": 0,
@@ -98,7 +98,7 @@
       "triangles": 896,
       "watertight": true,
       "winding_consistent": true,
-      "volume_mm3": 59.0,
+      "volume_mm3": 105.6,
       "bodies": 2,
       "open_edges": 0,
       "nonmanifold_edges": 0,

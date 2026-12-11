@@ -69,9 +69,9 @@
   "max_overlap_mm3": 0.0312,
   "loose_pieces": 0,
   "volume": {
-    "parts_total_mm3": 329339.0,
+    "parts_total_mm3": 329749.9,
     "original_mm3": 301907.1,
-    "diff_pct": 9.09,
+    "diff_pct": 9.22,
     "note": "parts are disjoint (see overlaps), so their sum is the assembly's volume"
   }
 }

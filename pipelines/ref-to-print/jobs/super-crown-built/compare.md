@@ -1,6 +1,6 @@
 # Super Crown: built geometry vs the downloaded STL
 
-11 Dec 2026. Built: `build.py` + `params.json` → `source/{band,cushion,sides,balls,eyes,highlights}.stl`.
+11 Dec 2026 (rev 2, after Atom's review: balls whole, no grooves; eye highlights longer). Built: `build.py` + `params.json` → `source/{band,cushion,sides,balls,eyes,highlights}.stl`.
 Bar: `jobs/super-crown/source/supercrown.stl` (downloaded; used only for measuring and for this comparison).
 Both are in the same frame (+Y up, front +Z, mm), so nothing is re-oriented or rescaled before comparing.
 
@@ -10,10 +10,10 @@ two measurement notes.
 | # | Bar | Original | Built | Result |
 |---|---|---|---|---|
 | 1 | Watertight, manifold, no self-intersections, every part | 1 solid: watertight, 0 open / 0 non-manifold edges, 0 self-intersections | 6 parts: all watertight, 0 open / 0 non-manifold / 0 degenerate, 0 self-intersections | **PASS** |
-| 2 | Bounding box within ±2 % | 127.51 × 90.70 × 127.52 mm | 127.33 × 90.67 × 127.33 mm (−0.14 / −0.04 / −0.15 %) | **PASS** |
-| 3 | Silhouette IoU ≥ 0.95 (front, side, top ortho) | — | front **0.993**, side **0.992**, top **0.982** | **PASS** |
-| 4 | Min wall ≥ 1.2 mm | 3.27 mm | thinnest part 1.27 mm (highlights); band 1.75 mm | **PASS** |
-| 5 | At least as good on manifold faults, loose pieces, triangles (equal fidelity) | 0 faults, 0 loose, 103,450 tris | 0 faults, 0 loose, **96,162 tris (−7 %)** | **PASS** |
+| 2 | Bounding box within ±2 % | 127.51 × 90.70 × 127.52 mm | 127.40 × 90.70 × 127.40 mm (−0.09 / −0.01 / −0.09 %) | **PASS** |
+| 3 | Silhouette IoU ≥ 0.95 (front, side, top ortho) | — | front **0.993**, side **0.992**, top **0.983** | **PASS** |
+| 4 | Min wall ≥ 1.2 mm | 3.27 mm | thinnest part 1.27 mm (highlights); eyes 1.49, band 1.75 mm | **PASS** |
+| 5 | At least as good on manifold faults, loose pieces, triangles (equal fidelity) | 0 faults, 0 loose, 103,450 tris | 0 faults, 0 loose, **91,630 tris (−11 %)** | **PASS** |
 | 6 | Side-by-side ortho sheet | `review/ortho-compare.jpg` | | done |
 
 ## How each number was measured
@@ -47,17 +47,16 @@ the 3D Print Toolbox method).
 | band | 39,296 | yes | yes | 0 / 0 / 0 | 1 | 0 (0) |
 | cushion | 23,686 | yes | yes | 0 / 0 / 0 | 1 | 0 (16) |
 | sides | 10,784 | yes | yes | 0 / 0 / 0 | 2 | 0 (0) |
-| balls | 19,640 | yes | yes | 0 / 0 / 0 | 5 | 0 (9) |
-| eyes | 1,860 | yes | yes | 0 / 0 / 0 | 2 | 0 (0) |
+| balls | 15,120 | yes | yes | 0 / 0 / 0 | 5 | 0 (0) |
+| eyes | 1,848 | yes | yes | 0 / 0 / 0 | 2 | 0 (0) |
 | highlights | 896 | yes | yes | 0 / 0 / 0 | 2 | 0 (0) |
 | *original* | 103,450 | yes | yes | 0 / 0 / 0 | 1 | 0 (0) |
 
-The raw BVH pairs are coplanar neighbours that only share a corner, on flat areas: the ball groove floors and the
-cushion cavity's apex. Re-tested in 2D (shrunk 0.1 %), none overlap. Both counts are in `selfx-check.jsonl`.
+The raw BVH pairs are coplanar neighbours that only share a corner, on a flat area: the cushion cavity's apex. Re-tested in 2D (shrunk 0.1 %), none overlap. Both counts are in `selfx-check.jsonl`.
 
 ### 2. Bounding box
-Union of the six part STLs vs the original (`compare.json` → `bbox`). Same minimum Y (−0.44). X and Z are 0.18 mm
-short: sphere tessellation, plus the ball grooves crossing the side balls' outermost points.
+Union of the six part STLs vs the original (`compare.json` → `bbox`). Same minimum Y (−0.44). X and Z are 0.11 mm
+short: sphere tessellation (56 × 28) at the side balls' outermost points.
 
 ### 3. Silhouette IoU
 `compare.py` rasterises every triangle orthographically at 0.1 mm per pixel: front looks along −Z, side along −X,
@@ -65,9 +64,9 @@ top along −Y. Each image is the union of all parts. The masks are `review/iou-
 
 | View | IoU | Original only | Built only |
 |---|---|---|---|
-| front | 0.9932 | 33.7 mm² | 18.5 mm² |
-| side | 0.9918 | 35.3 mm² | 28.0 mm² |
-| top | 0.9823 | 9.1 mm² | 158.4 mm² |
+| front | 0.9932 | 32.1 mm² | 20.2 mm² |
+| side | 0.9921 | 32.5 mm² | 28.7 mm² |
+| top | 0.9828 | 4.0 mm² | 158.4 mm² |
 
 What's left in top is a thin blue line along the band between the points (`review/iou-top.png`): the build's rim
 edge is slightly fuller there (the rim curve is a two-term fit). Front and side differ only in hairlines.
@@ -77,7 +76,7 @@ edge is slightly fuller there (the rim curve is a two-term fit). Front and side 
 
 | band | cushion | sides | balls | eyes | highlights | *original* |
 |---|---|---|---|---|---|---|
-| 1.75 | 6.01 | 2.45 | 3.89 | 1.76 | 1.27 | 3.27 |
+| 1.75 | 6.01 | 2.45 | 18.94 | 1.49 | 1.27 | 3.27 |
 
 A denser probe (20,000 rays, same method) puts the band's thinnest at **1.30 mm**: still a pass, but that is the
 real margin. The original is one fused solid, so its thinnest wall can't be a seam between colours; ours is measured
@@ -95,25 +94,24 @@ Three thin spots turned up during the build, and each was fixed in the design (n
 - Loose pieces: **0**. A part may hold several shells by design (2 white sides, 5 balls, 2 eyes, 2 highlights), so
   `assembly_check.py` checks that every shell touches another part: the largest gap is 0.000 mm for all 14 shells.
   The parts don't interpenetrate: the largest pairwise overlap is 0.031 mm³ (band/sides, float32 STL rounding).
-- Triangles: 96,162 vs 103,450 (−7 %). On fidelity: the IoU above is ≥ 0.98 in all three views, and the ortho sheet
-  shows no faceting beyond the original's under the turntable's flat shading. The balls are ~3.9k tris each,
-  against ~4k on the original's (counted on its surface). Chord error on the 192-step lathes is ≤ 0.01 mm.
+- Triangles: 91,630 vs 103,450 (−11 %). On fidelity: the IoU above is ≥ 0.98 in all three views, and the ortho sheet
+  shows no faceting beyond the original's under the turntable's flat shading. The balls are ~3k tris each,
+  against ~4k on the original's (counted on its surface); no faceting shows at turntable size. Chord error on the 192-step lathes is ≤ 0.01 mm.
 
 ### 6. Ortho sheet
 `review/ortho-compare.jpg`: the original painted with the round-3 rules (rendered fresh through `viz/turntable.py`'s
 ortho stage) above the build with one material per part (same tool, same colours), with the three IoU overlays
 below. The turntable is `views/super-crown-built.mp4` (gitignored), built from `turntable/params.json`. It is 8 s, 240
 frames at 1080², Cycles at 64 samples on Metal, ~15 min. `checks/turntable_check.py` passes: 240 frames, loop seam
-0.00015, background 253 (`turntable-check.json`).
+0.00016, background 253 (`turntable-check.json`).
 
 ## Where the build differs from the original on purpose
 | What | Why |
 |---|---|
-| **Eyes and highlights are their own solids.** The eyes sit 1.2 mm into pockets in the band; each highlight sits 1.3 mm into its eye. | The eye-bottom bug can't happen: the black is a part, not a painted region. |
+| **Eyes and highlights are their own solids.** The eyes sit 1.2 mm into pockets in the band; each highlight (a 4 × 10 mm oval, upper half of the eye) sits 1.3 mm into its eye. | The eye-bottom bug can't happen: the black is a part, not a painted region. |
 | **White sides are their own solid:** the outer bulge of the two side lobes (r > 36 mm, seam to seam), down to the band. | Atom, round 2: "needs to go down the side". No normal-threshold mask to tune. |
-| Ball grooves (1.2 × 1.2 mm ring round each ball) | In the ref photo; not in the downloaded STL. One param (`balls.groove.enabled`) turns them off. |
 | Band tip curls in 2 mm under each point ball | Removes the seam feather (item 4). Hidden under the balls in every view. |
-| Hollow underside stops lower (apex z 66 vs ~75) | Leaves 5 mm of cushion under the top ball's socket, now a separate part. The parts hold **+9.1 %** more volume (329,339 vs 301,907 mm³). It's internal: no silhouette or bbox effect. |
+| Hollow underside stops lower (apex z 66 vs ~75) | Leaves 5 mm of cushion under the top ball's socket, now a separate part. The parts hold **+9.2 %** more volume (329,750 vs 301,907 mm³). It's internal: no silhouette or bbox effect. |
 | No fused one-piece STL | Fusing parts whose shared faces are triangulated differently left float32 slivers in manifold3d, so the volume is the sum of the disjoint parts. |
 
 ## Tier passes (screenshots in `review/`)
@@ -125,19 +123,22 @@ frames at 1080², Cycles at 64 samples on Metal, ~15 min. `checks/turntable_chec
    `rim_quad`); top IoU 0.969 → 0.982. Compared with the photo at its angle.
 3. **Tier 3, features** (`pass3-grooves-vs-photo-angle.png`): ball grooves from the photo. Then the print fixes from
    item 4, and the triangle budget (balls 56 × 28, lip 36).
+4. **Atom's review, rev 2** (`rev2-whole-balls-long-highlights.png`): "all the gold sphere have a slot of missing
+   geometry that should be filled" → grooves off (`balls.groove.enabled: false`); "the whites of the eyes are too
+   small need to be longer" → highlight oval 4 × 5.6 mm → 4 × 10 mm (`highlights.semi_z` 2.8 → 5.0, centre z 29.8 → 28.0).
 
 Visual match vs the ref photo (`visual-match-checklist`, geometry only): silhouette **Match**, proportions **Match**,
 depth (lip, rim fillet, lobes, seams) **Match**, hero features (5 balls, V rim, eyes black to the edges with
-highlights, white down the sides) **Match**, ball grooves **Close** (one groove; the photo may show print lines too).
+highlights, white down the sides) **Match**, ball grooves left out at Atom's request (rev 2).
 
 ## Determinism
-Three headless runs of `Blender -b --python build.py -- --params params.json --out source/` gave byte-identical STLs:
+Two headless runs (rev 2; three for rev 1) of `Blender -b --python build.py -- --params params.json --out source/` gave byte-identical STLs:
 ```
-0a41997fc878417ef6af6c382c3089526cdb21bf  balls.stl
+574bdee67819d6c60fedf4f417704387c0520c7c  balls.stl
 b50e9f05d3dbeb10f2fe52388366fb085129b94c  band.stl
 c77a5f34cf477fda83f82bceb578bf14f8cbe264  cushion.stl
-57e34c10f2bb263d55009d2947242e4a8e0bccf2  eyes.stl
-cfc226c0a4891a56f5083b09ca981e9cc997aa0d  highlights.stl
+15f76dfa5072fed6b8ddd6c9847de1955d37f188  eyes.stl
+545877f8aa1953bbe24d3b7960d39e23549e3be4  highlights.stl
 564ffe32318bb0685324672718c13bd262abc2c4  sides.stl
 ```
 Blender's Manifold boolean solver is multithreaded. Its geometry is the same every run but its triangle order isn't,

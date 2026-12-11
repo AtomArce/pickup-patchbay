@@ -35,7 +35,7 @@
       "part": "loop",
       "rule": "loop.seam",
       "passed": true,
-      "value": 0.00015032007315957934,
+      "value": 0.00015832190214906262,
       "limit": 1.5,
       "unit": "mean abs diff",
       "note": ""

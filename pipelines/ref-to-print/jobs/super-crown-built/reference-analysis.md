@@ -62,8 +62,8 @@ Satin plastic/paint. Gold slightly metallic. No weathering. One material per sol
 - [x] Two black capsule eyes on the front, **black edge to edge and top to bottom** (Atom, round 2): eyes are their own
       solids, seated in pockets in the band, so the black can't miss
 - [x] A white highlight on each eye, its own solid seated in the eye
-- [x] Not in the STL, seen in the photo: a groove round each ball. First left out; added in tier 3 (1.2 × 1.2 mm
-      ring groove, `balls.groove`). Silhouette cost: none measurable.
+- [ ] Not in the STL, seen in the photo: a groove round each ball. Added in tier 3, then switched off in rev 2:
+      Atom wants the balls whole (`balls.groove.enabled: false`).
 
 ## 8. Gap vs the hand-made job (what this build fixes)
 | Area | Reference | `super-crown` (STL + paint rules) | Priority |
