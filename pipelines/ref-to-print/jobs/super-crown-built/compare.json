@@ -1,0 +1,118 @@
+{
+  "bbox": {
+    "original_mm": [
+      127.51,
+      90.7,
+      127.52
+    ],
+    "built_mm": [
+      127.33,
+      90.67,
+      127.33
+    ],
+    "diff_pct": [
+      -0.14,
+      -0.04,
+      -0.15
+    ],
+    "original_min": [
+      -63.76,
+      -0.44,
+      -63.76
+    ],
+    "built_min": [
+      -63.67,
+      -0.44,
+      -63.67
+    ]
+  },
+  "iou": {
+    "front": {
+      "iou": 0.9932,
+      "original_only_mm2": 33.7,
+      "built_only_mm2": 18.5
+    },
+    "side": {
+      "iou": 0.9918,
+      "original_only_mm2": 35.3,
+      "built_only_mm2": 28.0
+    },
+    "top": {
+      "iou": 0.9823,
+      "original_only_mm2": 9.1,
+      "built_only_mm2": 158.4
+    }
+  },
+  "parts": {
+    "band": {
+      "triangles": 39296,
+      "watertight": true,
+      "winding_consistent": true,
+      "volume_mm3": 70974.3,
+      "bodies": 1,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0
+    },
+    "cushion": {
+      "triangles": 23686,
+      "watertight": true,
+      "winding_consistent": true,
+      "volume_mm3": 178696.7,
+      "bodies": 1,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0
+    },
+    "sides": {
+      "triangles": 10784,
+      "watertight": true,
+      "winding_consistent": true,
+      "volume_mm3": 61016.8,
+      "bodies": 2,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0
+    },
+    "balls": {
+      "triangles": 19640,
+      "watertight": true,
+      "winding_consistent": true,
+      "volume_mm3": 17461.5,
+      "bodies": 5,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0
+    },
+    "eyes": {
+      "triangles": 1860,
+      "watertight": true,
+      "winding_consistent": true,
+      "volume_mm3": 1130.8,
+      "bodies": 2,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0
+    },
+    "highlights": {
+      "triangles": 896,
+      "watertight": true,
+      "winding_consistent": true,
+      "volume_mm3": 59.0,
+      "bodies": 2,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0
+    }
+  },
+  "original": {
+    "triangles": 103450,
+    "watertight": true,
+    "winding_consistent": true,
+    "volume_mm3": 301907.1,
+    "bodies": 1,
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0
+  }
+}

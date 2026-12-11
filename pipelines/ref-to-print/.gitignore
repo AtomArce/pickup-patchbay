@@ -18,6 +18,7 @@ jobs/*/form/
 jobs/*/parts/
 jobs/*/sliced/
 jobs/*/views/
+jobs/*/turntable/views/
 *.ma
 *.mb
 *.f3d

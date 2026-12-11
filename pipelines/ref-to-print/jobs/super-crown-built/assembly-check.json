@@ -1,0 +1,77 @@
+{
+  "manifold_status": {
+    "band": "Error.NoError",
+    "cushion": "Error.NoError",
+    "sides": "Error.NoError",
+    "balls": "Error.NoError",
+    "eyes": "Error.NoError",
+    "highlights": "Error.NoError"
+  },
+  "overlaps_mm3": {
+    "band/cushion": 0.029,
+    "band/sides": 0.0312,
+    "band/balls": 0.0,
+    "cushion/sides": 0.0,
+    "cushion/balls": 0.0,
+    "sides/balls": 0.0
+  },
+  "seating": {
+    "band": {
+      "shells": 1,
+      "max_gap_mm": 0.0,
+      "gaps_mm": [
+        0.0
+      ]
+    },
+    "cushion": {
+      "shells": 1,
+      "max_gap_mm": 0.0,
+      "gaps_mm": [
+        0.0
+      ]
+    },
+    "sides": {
+      "shells": 2,
+      "max_gap_mm": 0.0,
+      "gaps_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    "balls": {
+      "shells": 5,
+      "max_gap_mm": 0.0,
+      "gaps_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "eyes": {
+      "shells": 2,
+      "max_gap_mm": 0.0,
+      "gaps_mm": [
+        0.0,
+        0.0
+      ]
+    },
+    "highlights": {
+      "shells": 2,
+      "max_gap_mm": 0.0,
+      "gaps_mm": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "max_overlap_mm3": 0.0312,
+  "loose_pieces": 0,
+  "volume": {
+    "parts_total_mm3": 329339.0,
+    "original_mm3": 301907.1,
+    "diff_pct": 9.09,
+    "note": "parts are disjoint (see overlaps), so their sum is the assembly's volume"
+  }
+}

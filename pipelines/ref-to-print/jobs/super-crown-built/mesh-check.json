@@ -1,0 +1,260 @@
+{
+  "schema": "check.report/1",
+  "check": "mesh",
+  "job": null,
+  "passed": true,
+  "results": [
+    {
+      "part": "band",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "band",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "band",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 70974.30785832349,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "band",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 1.7497592522748007,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1794 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "cushion",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "cushion",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "cushion",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 178696.68779193726,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "cushion",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 6.0080394631162655,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1563 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "sides",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "sides",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "sides",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 61016.75891378985,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "sides",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 2.450063561607243,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1589 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "balls",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "balls",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "balls",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 17461.469964560136,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "balls",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 3.888410674988798,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1767 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "eyes",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "eyes",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "eyes",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 1130.7826690390668,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "eyes",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 1.7603158597052972,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1503 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "highlights",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "highlights",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "highlights",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 58.95139165632376,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "highlights",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 1.2645128893976696,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1395 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    },
+    {
+      "part": "supercrown",
+      "rule": "watertight",
+      "passed": true,
+      "value": 0.0,
+      "limit": null,
+      "unit": "edges",
+      "note": ""
+    },
+    {
+      "part": "supercrown",
+      "rule": "winding",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": ""
+    },
+    {
+      "part": "supercrown",
+      "rule": "volume_positive",
+      "passed": true,
+      "value": 301907.12836755736,
+      "limit": null,
+      "unit": "mm3",
+      "note": ""
+    },
+    {
+      "part": "supercrown",
+      "rule": "min_wall",
+      "passed": true,
+      "value": 3.2722502630995454,
+      "limit": 1.2,
+      "unit": "mm",
+      "note": "1798 of 2000 rays met an opposite face; side-face exits at edges not counted"
+    }
+  ]
+}
