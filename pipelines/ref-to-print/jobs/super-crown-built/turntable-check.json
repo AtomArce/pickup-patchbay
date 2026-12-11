@@ -1,0 +1,53 @@
+{
+  "schema": "check.report/1",
+  "check": "gate",
+  "job": "super-crown-built",
+  "passed": true,
+  "results": [
+    {
+      "part": "video",
+      "rule": "video.exists",
+      "passed": true,
+      "value": null,
+      "limit": null,
+      "unit": "",
+      "note": "jobs/super-crown-built/turntable/../views/super-crown-built.mp4"
+    },
+    {
+      "part": "video",
+      "rule": "video.frames",
+      "passed": true,
+      "value": 240.0,
+      "limit": 240.0,
+      "unit": "frames",
+      "note": ""
+    },
+    {
+      "part": "video",
+      "rule": "video.size",
+      "passed": true,
+      "value": 1166400.0,
+      "limit": 1166400.0,
+      "unit": "px",
+      "note": "1080x1080"
+    },
+    {
+      "part": "loop",
+      "rule": "loop.seam",
+      "passed": true,
+      "value": 0.00015032007315957934,
+      "limit": 1.5,
+      "unit": "mean abs diff",
+      "note": ""
+    },
+    {
+      "part": "background",
+      "rule": "bg.white",
+      "passed": true,
+      "value": 253.0,
+      "limit": 245.0,
+      "unit": "0-255",
+      "note": ""
+    }
+  ]
+}

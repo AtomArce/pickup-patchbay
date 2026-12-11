@@ -102,7 +102,9 @@ Three thin spots turned up during the build, and each was fixed in the design (n
 ### 6. Ortho sheet
 `review/ortho-compare.jpg`: the original painted with the round-3 rules (rendered fresh through `viz/turntable.py`'s
 ortho stage) above the build with one material per part (same tool, same colours), with the three IoU overlays
-below. The turntable is `views/super-crown-built.mp4`, built from `turntable/params.json`.
+below. The turntable is `views/super-crown-built.mp4` (gitignored), built from `turntable/params.json`. It is 8 s, 240
+frames at 1080², Cycles at 64 samples on Metal, ~15 min. `checks/turntable_check.py` passes: 240 frames, loop seam
+0.00015, background 253 (`turntable-check.json`).
 
 ## Where the build differs from the original on purpose
 | What | Why |
