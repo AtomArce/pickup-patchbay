@@ -21,10 +21,10 @@ uv run python -m viewer.serve --tailnet \
 
 `/web/r2p-viewer/?job=<id>` selects that job on load. Switching job in the panel updates the URL (`history.replaceState`), so the address bar is always shareable. An unknown id shows the job list, opens the panel and says so in the status line.
 
-Phone URL (Telegram caption link):
+Phone URL (Telegram caption link; replace `<viewer-host>` with your own):
 
 ```
-https://ciara-ai.taile7260b.ts.net:8445/web/r2p-viewer/?job=PPB-B01--chain-chomp-blender
+https://<viewer-host>:8445/web/r2p-viewer/?job=PPB-B01--chain-chomp-blender
 ```
 
 ## Phone use

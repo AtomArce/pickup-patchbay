@@ -9,7 +9,7 @@ repo: pickup-patchbay
 branch: ref-to-print/PPB-B02-chomp-blender-team
 owns:
   - pipelines/ref-to-print/jobs/chain-chomp-blender/
-check: "cd pipelines/ref-to-print && if [ -n \"$(git -C /home/atom/dev/pickup-patchbay status --porcelain -- pipelines/ref-to-print/jobs/chain-chomp-blender)\" ]; then echo 'FAILED: files were written into the main checkout /home/atom/dev/pickup-patchbay; write only under this worktree'; exit 1; fi; uv run python -m checks.blender_trial --job-dir jobs/chain-chomp-blender --require-modular --ref /home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp/refs/ref-side.png; rc=$?; uv run python -m viz.progress --job-dir jobs/chain-chomp-blender --label PPB-B02 --notify --viewer-url 'https://ciara-ai.taile7260b.ts.net:8445/web/r2p-viewer/?job=PPB-B02--chain-chomp-blender' >/dev/null 2>&1; exit $rc"
+check: "cd pipelines/ref-to-print && if [ -n \"$(git -C /home/atom/dev/pickup-patchbay status --porcelain -- pipelines/ref-to-print/jobs/chain-chomp-blender)\" ]; then echo 'FAILED: files were written into the main checkout /home/atom/dev/pickup-patchbay; write only under this worktree'; exit 1; fi; uv run python -m checks.blender_trial --job-dir jobs/chain-chomp-blender --require-modular --ref /home/atom/dev/pickup-patchbay/pipelines/ref-to-print/jobs/chain-chomp/refs/ref-side.png; rc=$?; uv run python -m viz.progress --job-dir jobs/chain-chomp-blender --label PPB-B02 --notify --viewer-url 'https://<viewer-host>:8445/web/r2p-viewer/?job=PPB-B02--chain-chomp-blender' >/dev/null 2>&1; exit $rc"
 title: Chain Chomp head in Blender, print prep (team)
 model: flash
 team: scout-impl-check
