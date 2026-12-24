@@ -16,3 +16,9 @@ VFX production software. The pipeline here is `pipelines/ref-to-print/` (referen
 - To drive a job, run `uv run python -m r2p status <job>` and follow `skills/ref-to-print/SKILL.md`. Never edit
   `job.state.json`, a manifest or a report by hand.
 - Units are millimetres. The pipeline imports no code from other repos and calls no paid API.
+
+## Shared routine
+- Start with `uname -s` and `git status -sb`. One writer per branch.
+- End with: Result, Checked, Where, Next. Label claims verified or unverified.
+- Ask before you push, merge, delete or spend money, unless Atom already asked for it.
+- Log failures in docs/failure-log.md and decisions in decisions/.
