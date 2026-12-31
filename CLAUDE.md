@@ -22,3 +22,7 @@ VFX production software. The pipeline here is `pipelines/ref-to-print/` (referen
 - End with: Result, Checked, Where, Next. Label claims verified or unverified.
 - Ask before you push, merge, delete or spend money, unless Atom already asked for it.
 - Log failures in docs/failure-log.md and decisions in decisions/.
+- Ask before running a trial or experiment nobody asked for, in the cloud too: research reads and proposes. A repository's normal tests on your own code change don't need asking.
+- After an update or trim, check that it works. Don't compare or measure unless asked.
+- Use Sonnet for easy tasks and subagents; keep the larger model for hard work.
+- T3 Code is the window, dsh is the agent and Qwen4 is the model. When it matters, confirm which worker and which machine.
